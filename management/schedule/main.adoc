@@ -1,0 +1,34 @@
+= Release and milestone schedule
+ifndef::root[:root: ../../]
+:status: Planning draft
+:lead: unassigned
+:rows: 4.1.1
+
+The component release schedule is still to be written. The payment schedule already identifies what the team must demonstrate and by which project month. A payment milestone such as M11 groups the work for acceptance. A number such as 4.1.1 identifies a performance milestone in that schedule.
+
+== Reading the month-three commitments
+
+The planning calendar counts December 2026 as month 1, which puts month 3 in February 2027 and month 6 in May 2027. These dates assume the planned December start.
+
+[cols="1,1,4",options="header"]
+|===
+| Payment milestone | Performance milestone | Work covered here
+
+| M11 | 4.1.1 | The xref:{root}architecture/main.adoc[architecture book], xref:{root}management/plan/main.adoc[project plan], xref:{root}management/risk/main.adoc[risk assessment] and component release schedule.
+| M12 | 4.2.2 | Instructions, configuration and a test showing a job submitted at the Hub completing at a Spoke. See xref:{root}architecture/deployment/main.adoc[Deployment].
+| M13 | 5.1.1 | A register identifying the public datasets selected for onboarding and their planned validation. See xref:{root}architecture/data/main.adoc[Data].
+| M14 | 5.6.1 | Search prototype, technology evaluation, distributed-query specification and test evidence. See xref:{root}architecture/search/main.adoc[Search and cohorts].
+| M15 | 6.1.1 | Evidence that a workload ran at the Mass Open Cloud, a report on the deployment experience and the changes needed for that environment. See xref:{root}architecture/deployment/main.adoc[Deployment].
+| M16 | 6.4.1 | Developer environments at the Hub and Spokes, their network boundaries and the OpenShift options considered. See xref:{root}architecture/devenv/main.adoc[Developer environment].
+|===
+
+These entries cover the chapters discussed in this repository. The Milestone Payment Schedule gives the full exit criteria and deliverables. Broader numbers in chapter headers, such as 5.6 for search, refer to related schedule sections.
+
+== Work still to schedule
+
+For each component, the release schedule must identify what will be delivered and the dependencies that determine when it can be released. Record any proposed change to a milestone alongside the reason for it so that readers can distinguish the proposal from the agreed due month.
+
+[horizontal]
+Document status:: {status}
+Technical lead:: {lead}
+Related performance milestone:: {rows}

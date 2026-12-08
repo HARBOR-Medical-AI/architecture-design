@@ -1,0 +1,33 @@
+= Contribution and architecture review
+ifndef::root[:root: ../]
+
+[abstract]
+== Abstract
+
+The HARBOR team accepts contributions before their authors know what should change. Contributors with repository write access can push text files directly to `contrib/`. Rudolph Pienaar reviews submissions for design questions that belong in `decisions/`. Component leads review changes to the architecture in pull requests before they reach `main`.
+
+== Sharing a contribution
+
+Files in `contrib/` must be plain text. Clone the repository, write your note under `contrib/`, commit it, and push. Choose your own filename and structure. You can share an observation as soon as you make it, even if you do not yet know what should change.
+
+[source,shell]
+----
+git clone https://github.com/HARBOR-Medical-AI/architecture-design.git
+cd architecture-design
+# Write your note in contrib/site-notes.md.
+git add -- contrib/site-notes.md
+git commit -m "Add site notes"
+git push origin main
+----
+
+For a note drafted in Word, save the prose as plain text so GitHub can show the changed lines. If a drawing or other binary file supports your observation, describe what it shows and link to it from the note.
+
+== Bringing a question into decisions
+
+Rudolph reviews `contrib/` on an ongoing basis. When an upload raises an important design question, he opens a record in `decisions/` or adds the contribution to an existing record. The record links back to the original upload so others can examine the evidence. The xref:{root}docs/decisions.adoc[decision workflow] describes how the proposed skill would assist this review.
+
+`decisions/` is the usual staging ground for a proposed change to `architecture/`. Each record states the question, the options under consideration, and the outcome if Rudolph has settled it. For example, xref:{root}decisions/0001-adopt-tenets.adoc[decision 0001] links to the original tenets draft and records which questions about adoption and precedence remain open.
+
+== Changing the architecture
+
+The chapters under `architecture/` are the design of record. For every edit there, work on a branch and open a pull request against `main`. Link the decision record when one exists and request review from the affected component lead. If the chapter lists its lead as unassigned, identify the chapter in the pull request and ask Rudolph who should review it. Merge through the reviewed pull request. Do not push architecture edits directly to `main`.

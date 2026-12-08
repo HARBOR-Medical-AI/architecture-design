@@ -1,0 +1,158 @@
+# HARBOR architecture-design build system.
+#
+# Documents are discovered, not registered: adding a file in the right place
+# is enough. Derived from the intent-server document factory.
+#
+#   make            HTML for everything (needs asciidoctor; pandoc for Markdown)
+#   make help       all targets
+
+SHELL := /bin/bash
+BUILD := build
+TEMPLATE := templates/latex/document.tex
+BIB_FILES := $(wildcard bibliography/*.bib)
+FORMAT ?= html
+
+# tectonic if present, otherwise latexmk (pdflatex + bibtex).
+PDF_ENGINE ?= $(if $(shell command -v tectonic 2>/dev/null),tectonic,latexmk)
+
+ADOC_ATTRS := -a stem=latexmath -a allow-uri-read
+# A warning in a reviewed document fails its build.
+STRICT := --failure-level WARN
+HTML_ATTRS := $(ADOC_ATTRS) -a data-uri -a toc=left -a sectanchors -a icons=font
+PANDOC_FLAGS := -V lang=en --syntax-highlighting=none
+
+# ---------------------------------------------------------------- discovery
+
+DIMENSIONS := $(patsubst architecture/%/main.adoc,%,$(wildcard architecture/*/main.adoc))
+# The decisions target already names the records index in decisions/README.adoc.
+REPO_DOCS := $(patsubst docs/%.adoc,%,$(filter-out docs/decisions.adoc,$(wildcard docs/*.adoc)))
+MANAGEMENT := $(patsubst management/%/main.adoc,management-%,$(wildcard management/*/main.adoc))
+DECISION_SRCS := $(filter-out decisions/README.adoc,$(wildcard decisions/*.adoc))
+DECISIONS := $(addprefix decision-,$(basename $(notdir $(DECISION_SRCS))))
+
+# The reviewed documents. A failure here fails the build.
+TREE_DOCS := tenets guidelines $(REPO_DOCS) decisions-guide architecture $(DIMENSIONS) $(MANAGEMENT) decisions $(DECISIONS)
+
+.DEFAULT_GOAL := html
+export BUILD TEMPLATE PDF_ENGINE ADOC_ATTRS HTML_ATTRS PANDOC_FLAGS BIB_FILES
+
+.PHONY: all html pdf tex contrib list new check clean help
+
+$(BUILD)/xml $(BUILD)/tex $(BUILD)/pdf:
+	@mkdir -p $@
+
+# ------------------------------------------------------------------ factory
+
+# $(1) document name   $(2) main source   $(3) directory whose files it depends on
+#
+# HTML mirrors the source tree (build/html/architecture/identity/main.html) so
+# that links between documents keep working. PDF and LaTeX are flat and
+# named after the document (build/pdf/identity.pdf).
+define adoc_document
+.PHONY: $(1) $(1)-html $(1)-tex $(1)-pdf
+$(1): $(1)-html
+$(1)-html: $(BUILD)/html/$(basename $(2)).html
+$(1)-tex: $(BUILD)/tex/$(1).tex
+$(1)-pdf: $(BUILD)/pdf/$(1).pdf
+$(1)_SRCDIR := $(abspath $(dir $(2)))
+$(1)_DEPS := $(if $(3),$(shell find $(3) -type f 2>/dev/null))
+
+$(BUILD)/html/$(basename $(2)).html: $(2) $$($(1)_DEPS)
+	@mkdir -p $$(@D)
+	asciidoctor $(HTML_ATTRS) $(STRICT) -o $$@ $$<
+
+$(BUILD)/xml/$(1).xml: $(2) $$($(1)_DEPS) | $(BUILD)/xml
+	asciidoctor $(ADOC_ATTRS) $(STRICT) -b docbook -o $$@ $$<
+
+$(BUILD)/tex/$(1).tex: $(BUILD)/xml/$(1).xml $(TEMPLATE) $(BIB_FILES) scripts/cites_fix.py | $(BUILD)/tex
+	pandoc $$< -f docbook -t latex --template=$(TEMPLATE) --resource-path=$(dir $(2)):. $(PANDOC_FLAGS) -o $$@
+	python3 scripts/cites_fix.py $$@ $(BIB_FILES)
+endef
+
+$(eval $(call adoc_document,tenets,TENETS.adoc,))
+$(eval $(call adoc_document,guidelines,guidelines/main.adoc,guidelines))
+$(foreach d,$(REPO_DOCS),$(eval $(call adoc_document,$(d),docs/$(d).adoc,)))
+$(eval $(call adoc_document,decisions-guide,docs/decisions.adoc,))
+$(eval $(call adoc_document,architecture,architecture/main.adoc,architecture))
+$(foreach d,$(DIMENSIONS),$(eval $(call adoc_document,$(d),architecture/$(d)/main.adoc,architecture/$(d))))
+$(foreach m,$(MANAGEMENT),$(eval $(call adoc_document,$(m),management/$(patsubst management-%,%,$(m))/main.adoc,management/$(patsubst management-%,%,$(m)))))
+$(eval $(call adoc_document,decisions,decisions/README.adoc,))
+$(foreach s,$(DECISION_SRCS),$(eval $(call adoc_document,decision-$(basename $(notdir $(s))),$(s),)))
+
+# ---------------------------------------------------------------------- PDF
+
+# LaTeX writes a pile of intermediate files (.aux, .log, .bbl, ...). It is
+# compiled in a temporary directory outside the repository, which is removed
+# afterwards; only the PDF is kept. On failure the end of the log is shown.
+$(BUILD)/pdf/%.pdf: $(BUILD)/tex/%.tex $(BIB_FILES) | $(BUILD)/pdf
+	@work=$$(mktemp -d) && trap 'rm -rf "$$work"' EXIT && \
+	cp $< $(BIB_FILES) "$$work"/ && \
+	if [ "$(PDF_ENGINE)" = tectonic ]; then \
+		tectonic -Z search-path=$($*_SRCDIR) --outdir="$$work" "$$work/$*.tex" >"$$work/build.out" 2>&1; \
+	else \
+		(cd "$$work" && TEXINPUTS="$($*_SRCDIR):$$TEXINPUTS" \
+			latexmk -pdf -quiet -interaction=nonstopmode -halt-on-error $*.tex >build.out 2>&1); \
+	fi || { echo "LaTeX failed for $*:"; tail -n 25 "$$work/$*.log" 2>/dev/null || tail -n 25 "$$work/build.out"; exit 1; } && \
+	cp "$$work/$*.pdf" $@ && echo "built $@"
+
+# --------------------------------------------------------------- aggregates
+
+html: $(addsuffix -html,$(TREE_DOCS))
+	@$(MAKE) --no-print-directory contrib FORMAT=html
+
+pdf: $(addsuffix -pdf,$(TREE_DOCS))
+	@$(MAKE) --no-print-directory contrib FORMAT=pdf
+
+tex: $(addsuffix -tex,$(TREE_DOCS))
+
+all: html pdf
+
+# contrib/ is built by a script, one note at a time and on a best-effort
+# basis: a note that fails is reported and skipped, never failing the build.
+# The index of notes is taken from the git history.
+contrib:
+	@scripts/contrib_build.sh $(FORMAT)
+	@mkdir -p $(BUILD)/html/contrib
+	@python3 scripts/contrib_index.py contrib | asciidoctor -o $(BUILD)/html/contrib/index.html -
+
+# ------------------------------------------------------------------ helpers
+
+list:
+	@echo "Reviewed documents:"; for d in $(TREE_DOCS); do echo "  $$d"; done
+	@echo "Notes in contrib/ (built by: make contrib):"
+	@find contrib -maxdepth 1 -type f \( -name '*.adoc' -o -name '*.md' \) ! -name 'README.*' | sort | sed 's/^/  /'
+
+# make new TITLE="My idea"   ->   contrib/my-idea.adoc
+new:
+	@if [ -z "$(TITLE)" ]; then echo 'usage: make new TITLE="My idea"'; exit 1; fi
+	@slug=$$(echo "$(TITLE)" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$$//g'); \
+	file="contrib/$$slug.adoc"; \
+	if [ -e "$$file" ]; then echo "$$file already exists"; exit 1; fi; \
+	printf '= %s\n%s\n\nWrite here.\n' "$(TITLE)" "$$(git config user.name)" > "$$file"; \
+	echo "created $$file"
+
+check:
+	ruff check scripts
+	ruff format --check scripts
+	python3 scripts/style_check.py scripts
+	python3 -m doctest scripts/cites_fix.py scripts/contrib_index.py
+
+clean:
+	rm -rf $(BUILD)
+
+help:
+	@echo "Build (output in $(BUILD)/<format>/; HTML mirrors the source tree):"
+	@echo "  make                 HTML for reviewed documents and renderable notes"
+	@echo "  make tex             LaTeX for reviewed documents in $(BUILD)/tex/"
+	@echo "  make pdf             PDF for reviewed documents and renderable notes"
+	@echo "  make all             HTML and PDF"
+	@echo "  make NAME            HTML for one document     (see: make list)"
+	@echo "  make NAME-pdf        PDF for one document      (also -tex)"
+	@echo "  make contrib         notes in contrib/, best effort, plus their index"
+	@echo "Other:"
+	@echo "  make list            documents the build has found"
+	@echo "  make new TITLE=\"..\"  start a note in contrib/"
+	@echo "  make check           lint and test the scripts"
+	@echo "  make clean           remove $(BUILD)/"
+	@echo "Variables:"
+	@echo "  PDF_ENGINE=tectonic|latexmk   (current: $(PDF_ENGINE))"

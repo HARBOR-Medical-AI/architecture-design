@@ -1,0 +1,29 @@
+[[security-chapter]]
+= Security
+ifndef::root[:root: ../../]
+:status: Planning draft
+:institution: unassigned
+:lead: unassigned
+:rows: 4.4, 5.3
+
+A provider needs to know when a study is ready for analysis and what an application may send out of its Trusted Domain. The security design must specify the controls at each step and the evidence an auditor can use to check them.
+
+[horizontal]
+Chapter status:: {status}
+Lead institution:: {institution}
+Technical lead:: {lead}
+Related schedule sections:: {rows}
+
+== Protecting images and results
+
+Before an image is used, the site may need to remove identifying metadata, detect identifiers embedded in the pixels, or obscure a recognizable face. The xref:{root}architecture/data/main.adoc[data chapter] covers where these processing steps run. This chapter covers which protections a dataset requires and how the site verifies them.
+
+Outbound access raises two distinct questions. Which services may an application contact, and which results may leave the site? Reviewing a result can involve removing identifying detail, enforcing a quota, or suppressing a count small enough to reveal an individual.
+
+The design also needs to identify which credentials each host holds, how activity is logged, and which benchmark results or external audits demonstrate that the controls work.
+
+== Questions for the security design
+
+* Which protections can the site demonstrate in software now, and which still depend on operating procedures? See the privacy proposal in xref:{root}TENETS.adoc[tenet 5] and the earlier concerns in xref:{root}decisions/0001-adopt-tenets.adoc[decision 0001].
+* With outbound calls denied by default, who can grant an exception for a particular application, destination and purpose? How would a site handle a search query sent to a hosted language model?
+* How will the site remove identifying information from linked clinical text and other non-image data?

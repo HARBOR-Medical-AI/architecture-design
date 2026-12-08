@@ -1,0 +1,25 @@
+= Why the HARBOR team documents the architecture on GitHub
+ifndef::root[:root: ../]
+:ref-review: (https://docs.github.com/en/pull-requests/reference/pull-request-reviews[GitHub pull request reviews])
+:ref-link: (https://docs.github.com/en/repositories/working-with-files/using-files/getting-permanent-links-to-files[GitHub permanent links])
+ifdef::backend-docbook5[]
+:ref-review: pass:[\cite{githubReviews}]
+:ref-link: pass:[\cite{githubPermalinks}]
+endif::[]
+
+[abstract]
+== Abstract
+
+A developer implementing a design needs to know which wording was reviewed and which questions remain open. The HARBOR team keeps its architecture in Git so that a path and commit identify the exact text. GitHub connects proposed edits to the review discussion. A developer or coding agent can follow those links before turning a proposal into an implementation assumption.
+
+== Finding the wording behind a decision
+
+A shared Google Doc lets several people draft together. Months later, the developer implementing the result may need to find the particular sentence a reviewer challenged. On GitHub a reviewer can comment on that sentence in a pull request. A link to the file at its commit preserves the wording even after the working branch changes {ref-review} {ref-link}.
+
+For example, xref:{root}decisions/0001-adopt-tenets.adoc[decision 0001] refers to tenet 4 in an earlier draft. In that draft the rule concerned exposing services through APIs. The current tenet 4 concerns internal services. The reader can recover the actual proposal in the https://github.com/HARBOR-Medical-AI/architecture-design/blob/428a2ccc2ff1882e38d72b3a492577359f0bb120/TENETS.adoc[original revision of the nine tenets].
+
+== Using the record during implementation
+
+Suppose a developer is adding account creation at a Spoke, the institution that will run a researcher's job. A coding agent working from the same checkout can read the xref:{root}architecture/identity/main.adoc[Identity chapter] and find the proposal to link a local account to a federation identifier.
+
+Who issues that identifier is an open question in xref:{root}decisions/0003-identity-mint-authority.adoc[decision 0003]. If the agent proposes code that always calls the Hub to create an identifier, the developer has a precise question for review. That dependency follows from one of the options and would fail on first use when the Hub is unreachable.

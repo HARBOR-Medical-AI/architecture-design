@@ -1,0 +1,69 @@
+= Authoring the HARBOR documents
+ifndef::root[:root: ../]
+:toc: left
+
+Informal contributions go directly in `contrib/`. Files there must be plain text. The xref:{root}docs/hygiene.adoc[contribution guide] explains how to push a note and how to request review for an architecture change. The conventions below apply to the documents the team maintains together.
+
+== Where to edit
+
+[cols="1,4",options="header"]
+|===
+| Directory | What to edit there
+
+| `architecture/` | One AsciiDoc chapter per component. For an architecture change, open a pull request against `main` and request review by the component lead.
+| `management/` | The project plan, risk assessment and release schedule. Coordinate changes with the lead responsible for the document.
+| `decisions/` | The question, evidence, options and outcome for a design choice. The xref:{root}decisions/README.adoc[decision index] explains how to contribute evidence.
+| `docs/` | Guides to using this repository, including how to build the documents and why the team uses AsciiDoc.
+|===
+
+== Writing for a new team member
+
+Open a substantive document with an abstract that states its argument and can be read on its own. Introduce the problem before using an example or an abbreviation that depends on it. In a short chapter, one paragraph that explains the reader's problem may be enough.
+
+Distinguish what an existing system does from what someone proposes to build. Cite the source of a technical claim or milestone obligation. Attribute design choices to the person or team making them and runtime behavior to the software component responsible for it. The xref:{root}docs/glossary.adoc[glossary] defines terms shared across chapters.
+
+Keep each prose paragraph on one source line and leave a blank line between paragraphs. Avoid em dashes, stock transitions and lists whose only purpose is rhetorical rhythm. Contributors may write free-form notes in their own style.
+
+== Adding a component chapter
+
+Each component has a directory under `architecture/`. Its `main.adoc` is the chapter a contributor edits, and its `figures/` directory holds any figures it uses. A chapter may include additional source files from its own directory.
+
+For a new component, add the chapter and include it in `architecture/main.adoc`. Add a link to the book's chapter table so people browsing on GitHub can find it. The Makefile discovers the new chapter from the directory name.
+
+The chapter header records the lead institution in `:institution:`, the technical lead in `:lead:`, and related schedule sections in `:rows:`. An unassigned field identifies an open responsibility. It does not establish that anyone has agreed to lead.
+
+== Linking between chapters
+
+The Identity chapter sits two directories below the repository root. Its header sets `root` to `../../` when it is read alone. The assembled book supplies its own value. A link using that attribute can therefore reach the same decision record from either document.
+
+[source,asciidoc]
+----
+\ifndef::root[:root: ../../]
+----
+
+[source,asciidoc]
+----
+xref:{root}decisions/0003-identity-mint-authority.adoc[decision 0003]
+----
+
+== Equations and references
+
+Write an inline equation as `\stem:[E = mc^2]`. Use a `[stem]` block for a displayed equation. The local HTML and PDF builds render the mathematics. On GitHub readers see the AsciiDoc source or its text representation.
+
+Add scholarly references to a BibTeX file in `bibliography/`. Use a stable key such as `voisin2021passport`. To give GitHub and HTML readers a clickable source and PDF readers a numbered citation, define the reference in the document header and cite its attribute in the prose.
+
+[source,asciidoc]
+----
+:ref-passport: (https://doi.org/10.1016/j.xgen.2021.100030[Voisin et al.])
+\ifdef::backend-docbook5[]
+:ref-passport: pass:[\cite{voisin2021passport}]
+\endif::[]
+----
+
+Write `+{ref-passport}+` where the reference belongs. The PDF build uses DocBook as its intermediate format, which selects the BibTeX citation. A bare LaTeX citation in a Markdown note is resolved in the PDF. An undefined key produces a warning when the LaTeX is generated.
+
+== Building and checking changes
+
+The xref:{root}docs/building.adoc[build guide] shows how to preview one chapter and build the collection. Commit the sources. Generated HTML, LaTeX and PDFs go under the ignored `build/` directory.
+
+For changes to the Python publishing scripts, run `make check` to run the linters and script tests. The scripts follow the project's https://github.com/rudolphpienaar/style-guides[Python style guide].

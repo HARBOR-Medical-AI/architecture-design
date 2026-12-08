@@ -1,0 +1,82 @@
+= 0001: Adopt the tenets
+ifndef::root[:root: ../]
+:status: open
+:opened: 2026-12-07
+// Built contribution pages keep the original filename before the .html suffix.
+:archive-file: original-tenets.adoc
+ifeval::["{backend}" == "html5"]
+ifndef::env-github[:archive-file: original-tenets.adoc.html]
+endif::[]
+
+Status: *{status}*
+
+== Question
+
+Should Rudolph adopt the xref:{root}TENETS.adoc[ten proposed tenets], and what precedence, if any, should apply when two point to different choices?
+
+== Why it matters
+
+If adopted, the tenets will guide choices the Milestone Payment Schedule leaves open. Until adoption, an architecture chapter can cite them as proposals.
+
+On 2026-12-08 Rudolph selected the revised text as the draft for team review. It distinguishes file-based processing by apps from capabilities exposed through internal APIs. The order presents the principles for discussion. Adoption and precedence remain open.
+
+== Input so far
+
+The findings below use the numbering of the link:{root}contrib/{archive-file}[original nine-tenet draft]. They were gathered on 2026-12-07 from working sessions that hold the milestone schedule, the plan, the ChRIS backend and the Trusted Domain tooling. These are the objections as raised against that draft. Their ranking comments refer to the old rule that a lower number took precedence. The archived copy carries a draft banner. The https://github.com/HARBOR-Medical-AI/architecture-design/blob/428a2ccc2ff1882e38d72b3a492577359f0bb120/TENETS.adoc[commit containing the original text] preserves what the reviewers saw.
+
+[cols="1,6",options="header"]
+|===
+| Tenet | Points raised
+
+| 1
+| "The Hub never holds studies" is stronger than the plan: a test PACS and a viewer are planned on the Hub, some objects are explicitly permitted to move between Trusted Domains, and public datasets have no Spoke. "Where it lives" is in practice the provider-controlled Trusted Domain, which may be Hub-managed in a cloud, not the hospital.
+
+| 2
+| "Every study" is true only once de-identification milestones land, which are phased over many months; face anonymisation is planned for head CT and MRI only. Default-deny egress conflicts with planned per-application network policy. A developer shell that can read cohort data rests on policy until a gate is designed.
+
+| 3
+| An open-weight release is already a planned deliverable, so the marked decision is partly settled. FHIR at rest and OCI go beyond the plan. Some model weights in use are not open. DICOMweb is only partly built.
+
+| 4
+| The least grounded tenet: client libraries and an agent interface for every capability appear nowhere in the plan, and most exit criteria are a reviewer using a web interface. This is a design choice with a cost, not a requirement.
+
+| 5
+| Matches how the programme is paid, on demonstrated exit criteria. Ranked low for that.
+
+| 6
+| Applications are identified by tag, not digest, and platform images are not pinned, so runs are not yet reproducible to a version. The backend cannot yet say what changed in a cohort.
+
+| 7
+| "Runs unchanged" is true of the interface, not of the package: there are two foundations today. The fleet role runs on a host that is not a Trusted Domain. Rollback is not possible today. "The site's own staff" contradicts the plan's default, in which the Hub stands up Trusted Domains for providers. Hospital on-premises and HPC hosting are uncertain.
+
+| 8
+| "The platform chooses where compute runs" has no basis in the plan: compute runs where the data is, and the user approves a plan and its cost. Developers do work close to infrastructure.
+
+| 9
+| Matches the plan, and is a contractual commitment. Ranked last for that.
+|===
+
+Principles the plan implies that no tenet states:
+
+* The provider controls its data: sets policy, price and access, and can withdraw.
+* Core functions are replaceable applications on one runtime.
+* Applications are vetted before they are trusted.
+* Every action and every resource used is attributed and auditable.
+* No host holds more credential than its task needs.
+* Existing tools are composed before new ones are built; no vendor lock-in.
+
+== What changed in the December 8 draft
+
+Old tenets 1, 2 and 3 correspond to current tenets 1, 5 and 2. The revision covers the subject of old tenet 4 in two principles, now numbered 3 and 4. Old tenets 5 through 9 correspond, in order, to current tenets 6 through 10.
+
+The revision removes the blanket statement that the Hub never holds studies and puts the provider in control of what leaves its site. It distinguishes file-processing apps from services, makes MCP optional, and describes what to record when a run cannot be repeated. It also drops the assumption that a site's own staff must perform each installation.
+
+Two schedule provisions clarify the earlier comments. M4 requires a strategy for at least 20 percent free data. M155 requires public release of one specified model. Other claims in the historical table still need to be checked individually against their sources. The general release policy is under review in xref:{root}decisions/0002-open-weight-release.adoc[decision 0002].
+
+== Choices still open
+
+Rudolph can adopt the revised text after team review, request further changes to specific tenets, or leave the document as a proposal. A separate question is whether to assign precedence in advance or explain how competing principles were weighed in each decision. The numbering in the revised draft establishes no priority.
+
+== Decision
+
+None yet. The ten-tenet draft is under review.

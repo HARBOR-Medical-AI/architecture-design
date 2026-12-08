@@ -1,0 +1,27 @@
+[[data-chapter]]
+= Data
+ifndef::root[:root: ../../]
+:status: Planning draft
+:institution: University of Utah (UoU)
+:lead: unassigned
+:rows: 5.1 to 5.5, 5.7
+
+The data design follows an imaging study from its arrival at a site to the point where an application can find and read it. A Spoke must be able to identify the study, track its custody and apply its provider's retention policy.
+
+[horizontal]
+Chapter status:: {status}
+Lead institution:: {institution}
+Technical lead:: {lead}
+Related schedule sections:: {rows}
+
+== Receiving and storing studies
+
+An ingestion pipeline accepts provider data and prepares it for local processing. The design must specify the storage formats, how equivalent inputs are represented consistently, and how a study already held at one or more sites is recognized. The xref:{root}architecture/security/main.adoc[security chapter] sets the conditions for de-identification. This chapter locates the processing steps that satisfy them.
+
+For public datasets, the ingestion register identifies the source, access requirements, owner, planned ingestion date and validation status. Milestone M13 (5.1.1) calls for the register of selected datasets in project month three.
+
+== Access after ingestion
+
+* Which formats must every site support, and which can a site choose internally?
+* How do storage names and object identifiers let a viewer or application retrieve the correct image?
+* Which copies may be cached outside the Trusted Domain holding the original, under whose authority, and for how long?

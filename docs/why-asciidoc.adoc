@@ -1,0 +1,93 @@
+= Why the HARBOR team writes in AsciiDoc
+ifndef::root[:root: ../]
+:ref-learning: (https://doi.org/10.5070/T581020118[Baumer et al., 2014])
+:ref-review: (https://docs.github.com/en/pull-requests/reference/pull-request-reviews[GitHub pull request reviews], https://git-scm.com/book/en/v2/Customizing-Git-Git-Attributes[Pro Git])
+:ref-issue: (https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-an-issue#creating-an-issue-from-code[GitHub Issues])
+:ref-manubot: (https://doi.org/10.1371/journal.pcbi.1007128[Himmelstein et al., 2019])
+:ref-export: (https://pandoc.org/MANUAL.html[Pandoc User's Guide], https://support.google.com/docs/answer/6055139[Google Docs Editors Help])
+:ref-typeset: (https://docs.asciidoctor.org/asciidoc/latest/[AsciiDoc Language Documentation], https://www.latex-project.org/about/[The LaTeX Project])
+:ref-syntax: (https://spec.commonmark.org/0.31.2/[CommonMark specification], https://docs.asciidoctor.org/asciidoc/latest/[AsciiDoc Language Documentation])
+:ref-include: (https://docs.asciidoctor.org/asciidoc/latest/directives/include/[AsciiDoc includes])
+ifdef::backend-docbook5[]
+:ref-learning: pass:[\cite{baumer2014markdown}]
+:ref-review: pass:[\cite{githubReviews,chacon2014attributes}]
+:ref-issue: pass:[\cite{githubIssueFromCode}]
+:ref-manubot: pass:[\cite{himmelstein2019manubot}]
+:ref-export: pass:[\cite{pandocManual,googleOfficeFiles}]
+:ref-typeset: pass:[\cite{asciidocLanguage,latexIntroduction}]
+:ref-syntax: pass:[\cite{commonmark0312,asciidocLanguage}]
+:ref-include: pass:[\cite{asciidoctorIncludes}]
+endif::[]
+
+[abstract]
+== Abstract
+
+Plain text makes technical and scientific documents easier to write and revise. Authors can edit a paragraph in any text editor, collaborators can open a GitHub issue directly from it, and an agent can retrieve the exact passage under discussion. For its architecture and other reviewed documents, the team chose AsciiDoc because it adds chapter structure and mathematical notation at little cost to a writer familiar with Markdown. A single manuscript can then supply an editable Word document or a paper typeset with LaTeX.
+
+== Why write in plain text?
+
+To add a paragraph to a HARBOR document, open the file in any text editor and type. A blank line starts the next paragraph. Typing `== Methods` marks a section heading. The publishing template sets the type size and spacing for every heading of that rank, so the author can reorganize the argument without reformatting the page.
+
+Typing markup can feel unfamiliar to someone accustomed to a formatting toolbar. Baumer and colleagues studied that adjustment in an introductory statistics course using R Markdown. Early in the course, students already favored it over copying their results into Word. Among the 56 students surveyed at both ends of the semester, frustration with R Markdown declined, and students rated their reports easier to read {ref-learning}.
+
+On GitHub, the paragraph itself becomes the unit of review. Contributors keep each paragraph on one source line, so a pull request shows the wording a contributor proposes to change. A reviewer can suggest replacement text on that line, and Git preserves the accepted wording in the commit history. Git can store a Word file too, but producing a comparable text diff for a `.docx` requires a conversion step {ref-review}.
+
+A passage can also become a ticket while the reader has it in view. In GitHub's source view, select the relevant lines of the `.adoc` file and choose *Reference in new issue*. GitHub puts the excerpt in the issue. An agent with repository access can follow the same reference back to the source {ref-issue}.
+
+Himmelstein and colleagues traced one such revision in a published scientific review. A contributor used issue 575 to identify missing coverage of protein interactions, then submitted the text in pull request 638. After four rounds of review, a maintainer merged the change. A later reader can recover both the scientific objection and the wording that resolved it {ref-manubot}.
+
+== From plain text to LaTeX
+
+A `.txt` file is enough for a field note. Its author can put a heading on a line by itself, but the format gives a publishing tool no rule for distinguishing that heading from a short paragraph. Markdown (`.md`) supplies such a rule with a leading `#`. It is a familiar default for notes and READMEs.
+
+At the other end of the spectrum, LaTeX (`.tex`) gives authors precise control over mathematical typesetting and page layout. That control earns its place in a journal manuscript. An architecture contributor editing an account policy usually needs only a heading and a few paragraphs.
+
+AsciiDoc (`.adoc`) occupies the ground between Markdown and LaTeX. An author can write ordinary prose with as little markup as in Markdown, then draw on a richer document structure when a design grows beyond one file.
+
+== Markdown and AsciiDoc side by side
+
+Someone who knows Markdown can edit most of an AsciiDoc chapter after learning a few punctuation changes. In both formats, a blank line starts a new paragraph. The table shows the source an author would type.
+
+[cols="2,3l,3l",options="header"]
+|===
+| Element | Markdown | AsciiDoc
+
+| Section heading |## Methods |== Methods
+| Subsection |### Sampling |=== Sampling
+| Bold text |**required** |*required*
+| Italic text |*optional* |_optional_
+| Inline code m|+`sample_id`+ m|+`sample_id`+
+| Unordered list item |- Record the dose |* Record the dose
+| Ordered list item |1. Fit the model |. Fit the model
+| Link to a file |[Data](data.csv) |link:data.csv[Data]
+|===
+
+== What AsciiDoc adds beyond Markdown
+
+CommonMark defines the Markdown syntax used for comparison here. Markdown publishing tools can add the capabilities below through extensions or build options. AsciiDoc authors can express them in the document itself {ref-syntax}.
+
+*File inclusion.* The xref:{root}architecture/main.adoc[architecture book] uses the following line to insert the xref:{root}architecture/identity/main.adoc[identity chapter] one heading level below its standalone title. An author edits the chapter once. GitHub displays the source file on its own, and the local build expands the include when it assembles the book {ref-include}.
+
+----
+\include::identity/main.adoc[leveloffset=+1]
+----
+
+*Table of contents.* The `:toc:` attribute asks Asciidoctor to generate a table of contents from the headings. The architecture book sets `:toclevels: 2` to show two levels. Moving a chapter also moves its entry in the published contents.
+
+*Section numbering.* The `:sectnums:` attribute numbers sections in document order. An author can insert a methods section before the results and let the processor renumber the sections that follow.
+
+*Cross-references.* An author can give a section the ID `+[#sampling]+` and refer to it elsewhere with `+<<sampling>>+`. Asciidoctor supplies the section title as the link text by default. Renaming the heading updates the displayed reference wherever the author used that ID.
+
+== Publishing from the same source
+
+AsciiDoc can express the material a scientific author would ordinarily arrange in a visual editor, including figures with captions, tables with spanning cells, and displayed equations. The xref:{root}docs/building.adoc[document build] carries that structure into LaTeX. A publisher can apply a journal's document class to set a multiline derivation and place its accompanying figure according to the journal's rules. The author can continue editing the science in AsciiDoc {ref-typeset}.
+
+A collaborator who wants tracked changes in Word can receive an editable copy. For this guide, run the following commands from the repository root. Google Docs can open the resulting Word file or convert it into a native Google document for a shared editing session {ref-export}.
+
+[source,shell]
+----
+make why-asciidoc
+pandoc build/html/docs/why-asciidoc.html -o build/why-asciidoc.docx
+----
+
+The conversion is easier in that direction. When Asciidoctor assembles the architecture book, the include directive above becomes the text of the identity chapter. The Word copy contains the chapter and its heading. It no longer records which file supplied them. Keeping the AsciiDoc source preserves that information each time a collaborator needs another edition.

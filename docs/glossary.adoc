@@ -1,0 +1,33 @@
+= Terms used in the HARBOR architecture
+ifndef::root[:root: ../]
+
+== Sites in the federation
+
+Trusted Domain:: An environment running the standard software package under its operator's access and release policies. The central Hub and the participating Spokes are Trusted Domains.
+Hub:: The central Trusted Domain that registers sites and coordinates requests across them.
+Spoke:: A participating institution's Trusted Domain. The provider controls how its data may be used and which results may leave.
+ChRIS:: The software platform used to run containerized applications on medical images. A ChRIS instance manages local user accounts and jobs.
+Marketplace:: The catalog where participants find applications and datasets offered for use.
+
+== Working with studies
+
+PACS:: A picture archiving and communication system, which a hospital uses to store and retrieve imaging studies.
+DICOM and DICOMweb:: DICOM specifies how medical images and related information are represented and exchanged. DICOMweb provides web services for querying, retrieving and storing them.
+FHIR:: Fast Healthcare Interoperability Resources, a standard for exchanging clinical data.
+Application (app):: A processing step packaged as a container. The Open Container Initiative (OCI) publishes standards for container images and runtimes.
+Cohort:: The studies or participants selected for an analysis. A cohort definition gives the selection criteria. A manifest identifies the matching items at a particular point in time.
+Provenance:: The record of how a result was produced, including its inputs, software versions and processing steps.
+Federated training:: Participating sites use local data to contribute updates to a shared model. The model's weights are its learned parameters. Releasing open weights allows others to obtain those parameters and run the trained model.
+
+== Protecting data
+
+De-identification:: Removing or transforming information that could identify an individual. In medical images this can include text embedded in the pixels, known as a burned-in identifier.
+Egress:: Information or network traffic leaving a Trusted Domain. Site policy determines which destinations an application may contact and which results can be released.
+Small-group suppression:: Withholding a result, such as a count for a rare condition, when the group is small enough to risk identifying a person.
+Identity provider:: A service that verifies a person's identity and can issue a signed statement about them. The xref:{root}architecture/identity/main.adoc[Identity chapter] explains how a site could use that statement.
+
+== Reading the project documents
+
+API, CLI and MCP:: An application programming interface (API) exposes a software capability to a caller. A command-line interface (CLI) makes operations available in a terminal or script. The Model Context Protocol (MCP) is an optional way to expose tools to an agent in the draft tenets.
+Milestone Payment Schedule:: The project schedule that specifies deliverables, due months and exit criteria. Exit criteria describe what must be demonstrated for acceptance. See the xref:{root}management/schedule/main.adoc[schedule guide] for examples.
+Component and chapter:: A component is an area of the architecture, such as identity or deployment. Its chapter is the document describing that area. A planning draft can contain a proposed design and open questions while the implementation and ownership are still being worked out.

@@ -1,0 +1,27 @@
+= Architecture decision records
+ifndef::root[:root: ../]
+
+A decision record follows one design question from the proposal to the outcome. Contributors supply evidence and compare options. Rudolph Pienaar makes the final design decision and records the rationale so that anyone implementing the architecture can see how the evidence influenced it.
+
+== Find a record
+
+[cols="1,4",options="header"]
+|===
+| Record | Question
+
+| xref:{root}decisions/0001-adopt-tenets.adoc[0001] | Should the team adopt the ten proposed design principles, and how should it resolve a conflict between them?
+| xref:{root}decisions/0002-open-weight-release.adoc[0002] | Which federated training runs should result in a public release of the model weights?
+| xref:{root}decisions/0003-identity-mint-authority.adoc[0003] | Who issues the identifier that lets a Spoke recognize a requester?
+|===
+
+== Raise a question or supply evidence
+
+Put your observation in `contrib/`. If it bears on an open record, identify that record and the option your evidence affects. Rudolph reviews submissions and brings relevant material into `decisions/`. The xref:{root}docs/decisions.adoc[workflow guide] describes how a proposed skill could assist with that review.
+
+A numbered file such as `0003-identity-mint-authority.adoc` states the question, explains why the choice matters, and compares the options and their costs. The outcome includes the reasoning and the date of the decision.
+
+== Read the status
+
+`open`:: The options are still under discussion. A contributor can submit evidence or another option.
+`decided`:: Rudolph has selected an option. The record preserves the decision as made.
+`superseded`:: A later record has replaced the decision. The earlier record links to its successor and preserves the reasoning behind the original choice.

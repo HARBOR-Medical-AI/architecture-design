@@ -1,0 +1,27 @@
+[[marketplace-chapter]]
+= Marketplace
+ifndef::root[:root: ../../]
+:status: Planning draft
+:institution: unassigned
+:lead: unassigned
+:rows: 6.1, 4.5
+
+The Marketplace is where a participant can discover an application or dataset and see the conditions for using it. This chapter covers what a listing tells the user, how an application is vetted and how usage is priced.
+
+[horizontal]
+Chapter status:: {status}
+Lead institution:: {institution}
+Technical lead:: {lead}
+Related schedule sections:: {rows}
+
+== What a listing needs to identify
+
+A container listing needs to identify the software being offered and the evidence behind its trust level. That evidence may include a software bill of materials, which lists the components in the image, and the results of vulnerability scanning. Dataset listings also need to distinguish publicly available data from data offered under a provider's terms.
+
+When a listed application is run, metering supplies the usage figures needed to charge credits and pay providers. The xref:{root}architecture/execution/main.adoc[execution chapter] covers how a run records the image actually used.
+
+== Open design choices
+
+* Should a listing identify a container by its tag, its content digest, or both? A digest identifies the image contents even if the publisher moves the tag.
+* Which applications must have publicly available source code? The xref:{root}TENETS.adoc[proposed open-source tenet] covers core pipelines.
+* Should pricing, credit settlement and the share of data offered free of charge have their own design chapter?

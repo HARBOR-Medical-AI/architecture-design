@@ -1,0 +1,26 @@
+= 0002: Which federated models should have public weights?
+ifndef::root[:root: ../]
+:status: open
+:opened: 2026-12-07
+
+Status: *{status}*
+
+== Question
+
+Which weights produced by federated training should the HARBOR team release as open weights? Weights are the learned parameters that let others run a trained model. In federated training, participating sites contribute to a shared model using data held locally.
+
+== Why a release policy is needed
+
+The proposed open-source tenet covers the software used in the core pipelines. Publishing trained weights is a separate choice. Other researchers can use the model, but providers lose control over the distributed copies, and the weights can reveal information about the training data. See xref:{root}TENETS.adoc[tenets 1, 2 and 5].
+
+One case already has a scheduled outcome. Month-18 milestone M155 (6.5.12) requires the public release of the foundation model trained with a named healthcare network and a test of the retrieved weights through the Marketplace. The general policy for other models remains open.
+
+== Options for other models
+
+. Release all federated-training weights. Researchers can reuse each model, and every participating provider would need to accept public distribution.
+. Release weights by default and allow a provider to opt a model out. The design would need to specify how an opt-out is recorded and honored before release.
+. Let the providers whose data trained each model decide its release terms. Each model would need a recorded decision before its weights could be distributed.
+
+== Decision
+
+The general release policy is open.

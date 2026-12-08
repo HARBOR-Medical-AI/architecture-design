@@ -1,0 +1,30 @@
+[[search-chapter]]
+= Search and cohorts
+ifndef::root[:root: ../../]
+:status: Planning draft
+:institution: University of Utah (UoU)
+:lead: unassigned
+:rows: 5.6
+
+A researcher may want to know how many studies meet eligibility criteria across several hospitals before running an analysis. Each site can evaluate the criteria where the data are held. The search design must specify how the Hub combines the replies and what the researcher can conclude from them.
+
+[horizontal]
+Chapter status:: {status}
+Lead institution:: {institution}
+Technical lead:: {lead}
+Related schedule sections:: {rows}
+
+== From a count to a cohort
+
+A cohort definition states the selection criteria. A live count answers how many studies match now. A saved cohort manifest records the selection at a point in time so it can be used for later work. The same criteria may yield a different result on a later search. See xref:{root}TENETS.adoc[tenets 4 and 7].
+
+The distributed-query protocol specifies the requests and replies exchanged by the Hub and Spokes. It must distinguish a site that found zero matches from one that did not answer. The design must also specify how a site suppresses counts small enough to disclose information about an individual.
+
+== Month-three search evidence
+
+Milestone M14 (5.6.1) calls for a comparison of search technologies, the selected approach and a versioned protocol specification. In the accompanying prototype, browser and federated queries must return the expected records from public test data, and the test must confirm that patient-level data are not retained.
+
+== Open design choices
+
+* Which metadata should the Hub index centrally, and which can it request only from a Spoke?
+* If a researcher enters a plain-language query, could the query or its metadata leave the federation for processing by a hosted model? The release policy belongs in xref:{root}architecture/security/main.adoc[Security].
