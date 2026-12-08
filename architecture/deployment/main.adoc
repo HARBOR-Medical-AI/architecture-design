@@ -1,0 +1,32 @@
+[[deployment-chapter]]
+= Deployment
+ifndef::root[:root: ../../]
+:status: Planning draft
+:institution: Boston Children's Hospital (BCH)
+:lead: unassigned
+:rows: 4.2, 6.1.1
+
+A new site needs a repeatable way to install a Trusted Domain and keep it working as other sites upgrade. This chapter covers the software package and its versioned deployment configuration, often called infrastructure as code.
+
+[horizontal]
+Chapter status:: {status}
+Lead institution:: {institution}
+Technical lead:: {lead}
+Related schedule sections:: {rows}
+
+== Installing and operating a site
+
+The xref:{root}TENETS.adoc[proposed standard-package tenet] calls for common interfaces and deployment checks. The design must identify which parts of the package can be shared across a public cloud, a hospital cluster, a single virtual machine and a high-performance computing facility.
+
+The operating plan must assign the work of installing each site, specify how to register and monitor the sites as a group, and identify which host holds the credentials for those operations.
+
+== Month-three deployment demonstration
+
+For milestone M12 (4.2.2), Boston Children's Hospital is to provide instructions, configuration and a test plan for deploying one Trusted Domain. The test begins with a user logging into the Hub and submitting a job to a Spoke. The returned feedback must verify that the job ran successfully.
+
+== Questions about releases and recovery
+
+* Which configuration varies by site, and can local staff or a Hub operator perform the installation on the provider's behalf?
+* How are platform image versions recorded so that operators can restore a known release?
+* Can a database migration be reversed, and can the old and new Hub and Spoke versions communicate during rollback? Both capabilities need a demonstration.
+* If an operator had to manage thirty sites, which fleet operations would warrant a separate design chapter?

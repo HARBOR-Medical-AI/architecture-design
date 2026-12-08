@@ -1,0 +1,24 @@
+= 0003: Who issues a federation user identifier?
+ifndef::root[:root: ../]
+:status: open
+:opened: 2026-12-07
+
+Status: *{status}*
+
+== Question
+
+Under the xref:{root}architecture/identity/main.adoc[proposed identity design], a user would have an identifier that a Spoke can link to a local account. Who creates that identifier?
+
+== Why the choice matters
+
+Consider a researcher signing in at a hospital for the first time while the Hub is unreachable. The choice of issuing authority determines whether the Spoke can recognize the researcher and attribute a job to them before connectivity returns.
+
+== Options
+
+. *The Hub issues the identifier.* It maintains one mapping from identifier to person. A site seeing a new identity depends on being able to reach the Hub for issuance.
+. *Each Trusted Domain derives the same identifier.* A site could generate a name-based UUID from the identity provider that vouched for the user (the issuer) and the provider's own identifier for the user (the subject). Sites can derive it without a central lookup. A person signing in through two different providers would receive two identifiers unless their accounts are linked.
+. *Each Trusted Domain issues a local identifier.* The Hub would map the local identifiers to one another. This option gives up the proposed single identifier and adds the work of maintaining the mapping.
+
+== Decision
+
+The issuing authority remains open.

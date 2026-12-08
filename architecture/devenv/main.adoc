@@ -1,0 +1,31 @@
+[[devenv-chapter]]
+= Developer environment
+ifndef::root[:root: ../../]
+:status: Planning draft
+:institution: Boston Children's Hospital (BCH)
+:lead: unassigned
+:rows: 6.4
+
+A developer may write code in one place and need to test it on studies held at several Spokes. The environment must give the developer useful feedback while each institution retains control over which data the code can read and which results can leave.
+
+[horizontal]
+Chapter status:: {status}
+Lead institution:: {institution}
+Technical lead:: {lead}
+Related schedule sections:: {rows}
+
+== From an interactive session to a distributed run
+
+The design considers a login host that controls access to the network (a bastion) and a separate container for each developer. It must describe what the developer can inspect from an interactive shell and what requires a submitted job. See xref:{root}TENETS.adoc[tenet 9] for the intended developer experience.
+
+A released container can be tied to a particular reviewed version. Source sent from a live session can change between runs. The design must specify how a Spoke checks each form of work, how it runs code unattended across the sites serving a cohort, and how it returns permitted outputs.
+
+== Month-three developer architecture
+
+Milestone M16 (6.4.1) calls for diagrams of the Hub and Spoke development environments, showing how the OpenShift container platform connects to ChRIS and which data may enter or leave a developer's container. The deliverable also identifies the OpenShift development tools considered and records the reasons for the selection.
+
+== Open design choices
+
+* Which service runs a submitted job, and which checks determine whether its results can leave the Spoke?
+* How should the xref:{root}architecture/execution/main.adoc[run record] capture commands or code from an interactive session?
+* Which vendor tools support editing in one cluster and running at remote sites? An initial survey identified a gap here. The comparison for M16 needs to identify the products tested and the remaining work for the team.

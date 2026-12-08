@@ -1,0 +1,13 @@
+= Sharing material in contrib
+
+Use this directory when you have something worth sharing, even if you have no architecture change to propose. Files in `contrib/` must be plain text. Choose your own filename and structure. A plain note, a Markdown or AsciiDoc draft, or a CSV table all fit here. With repository write access, you can publish it directly on `main`.
+
+If you wrote the note in Word, export it as plain text first. GitHub can then show which lines changed and let reviewers cite them directly. To share supporting material in a binary format, link to it from your note.
+
+On GitHub, open `contrib/`, choose *Add file*, and create or upload the file. In a clone, add your file under `contrib/`, commit it, and push. If you want an AsciiDoc starting point, running `make new TITLE="Site notes"` at the repository root creates `contrib/site-notes.adoc` with a title line.
+
+Rudolph Pienaar reviews the incoming material. When a contribution raises a design question or bears on an existing decision, the record links back to its source. See the link:../docs/hygiene.adoc[contribution guide].
+
+One file here preserves an earlier proposal. link:original-tenets.adoc[The original nine tenets] are the source for the objections in link:../decisions/0001-adopt-tenets.adoc[decision 0001]. The link:../TENETS.adoc[current draft] contains ten tenets.
+
+Running `make contrib` renders top-level AsciiDoc and Markdown notes and writes `build/html/contrib/index.html`. That index gets each note's author and dates from Git. Other text files are available as submitted.

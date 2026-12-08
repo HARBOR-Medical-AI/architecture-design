@@ -1,0 +1,123 @@
+= Building the HARBOR documents
+ifndef::root[:root: ../]
+
+[abstract]
+== Abstract
+
+You can write a new document in any text editor or directly on GitHub. Editing and submitting it requires no build tools. The HARBOR team commits the source files, so readers who want the assembled architecture book build it from those sources. The Makefile produces an HTML edition for browsing across chapters and a PDF for reviewing the typeset mathematics and bibliography.
+
+== See the document as you write
+
+In *VS Code*, open Extensions and install *AsciiDoc* by *asciidoctor*. Open an `.adoc` file, open the Command Palette and choose *AsciiDoc: Open Preview to the Side*. The preview updates as you type. The extension includes its own renderer. See the https://docs.asciidoctor.org/vscode-extension/[AsciiDoc extension guide].
+
+In *Neovim* 0.10 or newer, one option is `tigion/nvim-asciidoc-preview`. It uses Node.js, npm and curl. Follow the plugin's installation instructions for your plugin manager, including its npm install step. Open an `.adoc` file and run `:AsciiDocPreview` to open it in your browser. Each `:write` refreshes the preview. Run `:AsciiDocPreviewStop` to close the preview server. See the https://github.com/tigion/nvim-asciidoc-preview#installation[plugin installation guide].
+
+== What the Makefile records
+
+GitHub previews one AsciiDoc file at a time. Opening `architecture/main.adoc` there shows the chapter list, but GitHub does not expand the includes into a book or run the team's mathematics and bibliography tools. To produce the PDF, Asciidoctor expands the includes and writes DocBook XML. Pandoc converts that XML to LaTeX using the team's template. The Python script `scripts/cites_fix.py` restores citation commands that Pandoc escaped and attaches the bibliography if the document cites any entries. A TeX engine then typesets the document and processes its BibTeX references. For HTML, Asciidoctor can render the source directly.
+
+The team keeps these instructions in the versioned `Makefile` so anyone reviewing a revision can build it the same way. GNU Make reads that file. Each rule names an output, the files it depends on and the commands that produce it. When you request an edition, Make checks those dependencies and runs the commands for files that are missing or older than their inputs.
+
+For example, if you correct an entry in `bibliography/references.bib` and request the PDF again, Make reuses the existing DocBook XML, regenerates the LaTeX and typesets a new PDF. Make keeps its outputs under `build/`. Git ignores this directory.
+
+== Install the tools for a local build
+
+For the HTML edition of an architecture chapter or the book, install GNU Make and Asciidoctor. To build the whole collection, including contributed Markdown notes, add Git, Python 3 and Pandoc 3.11 or newer. The PDF edition also needs a TeX engine. The commands below use each platform's package manager.
+
+=== Linux
+
+On Debian or Ubuntu, install the HTML tools with the following commands.
+
+[source,shell]
+----
+sudo apt update
+sudo apt install make asciidoctor
+----
+
+For the full collection, run the commands below and check `pandoc --version`. If the distribution provides an older Pandoc, download the current `.deb` for your processor and install it with `sudo apt install ./pandoc-*.deb` from the download directory. See the https://pandoc.org/installing.html#linux[Pandoc Linux installation instructions].
+
+[source,shell]
+----
+sudo apt install git python3 pandoc
+# For PDF
+sudo apt install latexmk texlive-latex-extra texlive-fonts-recommended cm-super
+----
+
+On Arch Linux or Manjaro, the corresponding packages are available through pacman.
+
+[source,shell]
+----
+sudo pacman -Syu --needed make asciidoctor
+# For the full HTML collection
+sudo pacman -S --needed git python pandoc-cli
+# For PDF
+sudo pacman -S --needed tectonic
+----
+
+=== macOS
+
+With Homebrew installed, run the commands below in Terminal. Homebrew provides GNU Make as `gmake`, so use `gmake` wherever this guide says `make`. For example, `gmake identity` builds the Identity chapter. See the https://brew.sh/[Homebrew installation instructions].
+
+[source,shell]
+----
+brew install make asciidoctor
+# For the full HTML collection
+brew install git python pandoc
+# For PDF
+brew install tectonic
+----
+
+=== Windows
+
+The Makefile uses Bash. On Windows 10 version 2004 or later (build 19041 or later), or Windows 11, install Ubuntu through Windows Subsystem for Linux (WSL). Open PowerShell as Administrator and run the following command.
+
+[source,powershell]
+----
+wsl --install -d Ubuntu
+----
+
+Restart if prompted, open Ubuntu and complete its account setup. Use the Debian and Ubuntu commands above in the Ubuntu terminal. Open your repository there and run the same `make` commands as on Linux. See https://learn.microsoft.com/en-us/windows/wsl/install[Microsoft's WSL installation guide].
+
+== Preview one architecture chapter
+
+Suppose you edited the xref:{root}architecture/identity/main.adoc[Identity chapter]. It describes how a participating hospital identifies the person who requested a job. Its source is `architecture/identity/main.adoc`. The directory name, `identity`, is also the name the Makefile gives this chapter.
+
+To preview the chapter, run the following command from the repository root, where the Makefile lives.
+
+[source,shell]
+----
+make identity
+----
+
+Open `build/html/architecture/identity/main.html` in your browser. If Make reports that the chapter is up to date, you can open the existing file. After editing the chapter source, run the same command again. To read Identity alongside the other eight chapters, run `make architecture` and open `build/html/architecture/main.html`.
+
+== Choose a document and an output format
+
+Make calls the name you request a _target_. Run `make list` to see the available document names. For each reviewed document, `make NAME` builds HTML, `make NAME-pdf` builds the PDF and `make NAME-tex` produces the intermediate LaTeX. Use `make help` for the full list of commands.
+
+The Makefile discovers chapters by looking for `architecture/*/main.adoc`. Adding a component directory with its own `main.adoc` gives the chapter all three targets automatically. To put the new chapter in the book, add its include to `architecture/main.adoc` in reading order. The Makefile also discovers guides under `docs/`. The decision workflow guide has the name `decisions-guide` because `decisions` already names the index of decision records.
+
+[cols="2,3,3",options="header"]
+|===
+| Document | Command | File to open
+
+| Identity chapter, PDF | `make identity-pdf` | `build/pdf/identity.pdf`
+| Identity chapter, LaTeX | `make identity-tex` | `build/tex/identity.tex`
+| Architecture book, PDF | `make architecture-pdf` | `build/pdf/architecture.pdf`
+| Decision-record index | `make decisions` | `build/html/decisions/README.html`
+| Guide to the decision workflow | `make decisions-guide` | `build/html/docs/decisions.html`
+|===
+
+== Typeset and check a PDF
+
+To build LaTeX, install Pandoc and Python 3 in addition to the HTML tools. For PDF, Make uses Tectonic when available and otherwise runs latexmk with pdfLaTeX and BibTeX. To select that toolchain explicitly, run `make PDF_ENGINE=latexmk identity-pdf`.
+
+Use the full HTML collection to follow links between local documents. In the PDF edition, some cross-document links retain paths to the intermediate XML files.
+
+If a citation prints as a question mark, inspect its key in the generated LaTeX and look for the corresponding entry under `bibliography/`. Correct the AsciiDoc or BibTeX source and rebuild. Make regenerates the files under `build/`.
+
+== Build the collection
+
+Run `make` for HTML, `make pdf` for PDFs, or `make all` for both. These targets also attempt to render top-level Markdown and AsciiDoc files in `contrib/`. The contribution scripts use Bash, Python 3 and Git, with Pandoc for Markdown. Run `make tex` for the LaTeX sources of the architecture, management, decision and repository documents.
+
+The build treats an Asciidoctor warning in a reviewed document as a failure so the team can fix the source before circulating the result. Working notes in `contrib/` can enter discussion as soon as they are written. If a note fails to render, the build reports the filename, skips that note and continues with the others. Submitting a plain-text contribution requires no build.

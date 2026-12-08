@@ -1,0 +1,41 @@
+[[identity-chapter]]
+= Identity
+ifndef::root[:root: ../../]
+:status: Planning draft
+:institution: unassigned
+:lead: unassigned
+:rows: 4.4
+:chris: https://github.com/HARBOR-Medical-AI/ChRIS_ultron_backEnd/blob/8e14defa61a1104e0f346bf72af313ce1986916f/chris_backend
+:ref-uuid: (https://www.rfc-editor.org/rfc/rfc9562[RFC 9562])
+:ref-passport: (https://doi.org/10.1016/j.xgen.2021.100030[Voisin et al.])
+ifdef::backend-docbook5[]
+:ref-uuid: pass:[\cite{rfc9562}]
+:ref-passport: pass:[\cite{voisin2021passport}]
+endif::[]
+
+When a researcher requests a job at another institution, that site's Spoke needs to establish who sent the request and associate the run with a local account. The identity design must also cover requests made through the command-line interface (CLI) by scripts and software agents.
+
+[horizontal]
+Chapter status:: {status}
+Lead institution:: {institution}
+Technical lead:: {lead}
+Related schedule sections:: {rows}
+
+== Proposed account model
+
+The proposal assigns one universally unique identifier (UUID) to an identity across the federation. A Trusted Domain seeing that identity for the first time would create a local account linked to the UUID. Before accepting a request, the site would verify a signed statement from an identity provider it trusts. The UUID alone proves nothing about the caller {ref-uuid}.
+
+== Constraints in ChRIS
+
+ChRIS manages the local accounts used to run imaging applications. In the backend revision examined here, the user API exposes an integer ID and accepts usernames of up to 32 characters. The username is also part of the user's storage path. A conventional 36-character UUID will not fit in that field. See the {chris}/users/serializers.py[user API] and {chris}/users/models.py[account and folder model].
+
+The backend can authenticate against an LDAP directory and create the local account on first login. The production settings examined here configure LDAP and Django authentication. The federation design still needs a way to accept an identity provider's OpenID Connect assertion and link it to that account. See the {chris}/config/settings/production.py[authentication settings].
+
+The current design notes place user attribution in the ChRIS database. How the compute service receives or recovers the requester's identity during a run still needs verification.
+
+== Decisions still open
+
+* Who issues the federation identifier? xref:{root}decisions/0003-identity-mint-authority.adoc[Decision 0003] compares issuance by the Hub, independent derivation from identity-provider claims, and issuance by individual Trusted Domains.
+* Which system grants permissions through groups and roles? How quickly must each Spoke honor a revocation?
+* If one person signs in through two institutions, how should the accounts be linked? A common identifier helps auditors trace activity but also allows activity to be linked across sites.
+* Which existing standards fit these tasks? Candidates include institutional identity federation, ORCID researcher identifiers and GA4GH Passports for communicating access permissions {ref-passport}.

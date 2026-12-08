@@ -1,0 +1,32 @@
+# Nothing derived is kept in this repository. The AsciiDoc and Markdown
+# sources are the only source of truth; everything else is built locally.
+build/
+
+# Generated formats, wherever they turn up.
+*.pdf
+*.docx
+*.html
+*.xml
+
+# Contributors may submit HTML and XML source files as plain text.
+!/contrib/**/*.html
+!/contrib/**/*.xml
+
+# LaTeX intermediates.
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.synctex.gz
+
+# Python and editor leftovers.
+__pycache__/
+*.py[cod]
+.ruff_cache/
+*.swp
+*~
+.DS_Store

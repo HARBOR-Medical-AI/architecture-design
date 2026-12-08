@@ -1,0 +1,27 @@
+[[federation-chapter]]
+= Federation
+ifndef::root[:root: ../../]
+:status: Planning draft
+:institution: unassigned
+:lead: unassigned
+:rows: to be confirmed
+
+A search entered at the Hub may need answers from several institutions. The federation design specifies how the Hub finds their Spokes, sends a request and receives the results each site permits it to return.
+
+[horizontal]
+Chapter status:: {status}
+Lead institution:: {institution}
+Technical lead:: {lead}
+Related schedule sections:: {rows}
+
+== Communication between sites
+
+A Spoke registers with the Hub so that the Hub can address it. The design needs to specify what the Hub records at registration, how the caller authenticates, and which messages the two sites exchange. It also needs to cover direct communication between Spokes.
+
+The federation protocol carries a request across sites. The xref:{root}architecture/execution/main.adoc[execution chapter] covers how a Spoke runs the job it receives, including a training job that contributes to a shared model. The xref:{root}architecture/security/main.adoc[security chapter] covers what the site may release in reply.
+
+== Questions about the Hub
+
+* Which studies, if any, may the Hub retain for testing or viewing? The earlier tenets draft said the Hub would never hold studies. The xref:{root}TENETS.adoc[current draft] puts the provider in control of what may leave its Trusted Domain. The design must also account for public datasets without a provider Spoke.
+* When the Hub calls a Spoke, should it act as the requesting user or use a service account? See xref:{root}architecture/identity/main.adoc[Identity].
+* During a staged software release, which protocol versions must older and newer sites support so that they can still exchange requests?

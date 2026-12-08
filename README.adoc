@@ -1,40 +1,32 @@
 = HARBOR architecture design
 
-*The architectural design of HARBOR: the tenets the design is held to, and the design documents that follow from them.*
+This repository is the central place for the HARBOR team's architecture work. Start with the link:architecture/main.adoc[architecture overview] to find the design chapter for each component. The link:TENETS.adoc[proposed tenets] describe the principles under review. The link:decisions/README.adoc[decision records] track open questions and preserve the reasoning when a decision is made.
 
-HARBOR is a federated registry for medical imaging: data stays where it lives, and compute travels to it.
+The link:management/plan/main.adoc[project plan], link:management/risk/main.adoc[risk assessment] and link:management/schedule/main.adoc[release and milestone schedule] cover the work of delivering the design.
 
-HARBOR is led by Boston Children's Hospital and the University of Utah, under a contract from the Advanced Research Projects Agency for Health (ARPA-H). The public site is at https://www.harborhealth.cloud.
+== Contributing
 
-== Start here: the tenets
+Anyone can contribute a working note or proposal under link:contrib/[contrib/]. *Files in this directory must be plain text.* A few sentences in a `.txt` file are enough. Markdown, AsciiDoc and CSV are also welcome. Choose your own filename and structure. Add the file from GitHub, or clone the repository, write the file under `contrib/`, commit it and push directly to `main`. You can share a note without building anything.
 
-*link:TENETS.adoc[HARBOR Tenets]* are the nine standing rules applied to design, scope and partnership decisions. They are ranked: when two good options conflict, the lower-numbered tenet wins. Design work in this repository starts from them.
+Please skip Word files. A `.docx` is a binary format, so GitHub cannot show which lines changed or let reviewers comment on the wording inline. Save your contribution as plain text.
 
-Read them here: link:TENETS.adoc[TENETS.adoc]
+Rudolph Pienaar reviews incoming contributions and brings important design questions into `decisions/`. For example, an observation about a hospital creating accounts while the Hub is offline belongs with the existing link:decisions/0003-identity-mint-authority.adoc[decision about who issues a federation identifier]. The link:docs/decisions.adoc[decision workflow] explains how evidence follows a question through to its outcome.
 
-== Terms used in the design
+To change a chapter under `architecture/`, open a pull request against `main` and request review from the component lead. The link:docs/hygiene.adoc[contribution guide] walks through both submission paths, and the link:guidelines/main.adoc[authoring guidelines] cover chapter layout and citations.
 
-These are the terms as the tenets use them.
+== Building the documents with Make
 
-[cols="1,4",options="header"]
-|===
-| Term | Meaning
+The repository holds the sources. You can read individual chapters on GitHub or use Make to assemble them into one book. The link:Makefile[Makefile] records the publishing steps so every reviewer can build the HTML or typeset PDF from the same revision. Run these commands from the repository root.
 
-| Trusted Domain
-| An environment running the standard HARBOR software package. The federation is a network of them: the Hub and the Spokes.
+[source,shell]
+----
+make                    # Build the HTML collection under build/html/
+make architecture       # Build just the book: build/html/architecture/main.html
+make architecture-pdf   # Typeset the book: build/pdf/architecture.pdf
+----
 
-| Spoke
-| An institution's Trusted Domain. Its patient data is held and processed here, and stays here.
+Run `make list` to find a particular document. The link:docs/building.adoc[build guide] covers live previews in VS Code and Neovim, setup on Linux, macOS and Windows, and building the Identity chapter. The team explains its publishing choices in link:docs/why-asciidoc.adoc[Why AsciiDoc] and link:docs/why-github.adoc[Why GitHub]. For terminology used across chapters, see the link:docs/glossary.adoc[architecture glossary].
 
-| Hub
-| The central Trusted Domain. It runs the same package plus the fleet role: it registers Spokes, rolls out releases and monitors every environment. It holds metadata, counts, prices, run records and provenance, never studies.
+== Licence
 
-| Marketplace
-| Where applications, packaged as containers, are listed.
-|===
-
-== Status
-
-This repository is new, and the tenets are its first document. Design documents will be added alongside them.
-
-One point in the tenets is still open: tenet 3 marks the open-weight release of federated-training weights as needing a decision.
+The project licence is pending. See link:LICENSE[LICENSE].

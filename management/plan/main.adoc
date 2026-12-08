@@ -1,0 +1,20 @@
+= Technical project management plan
+ifndef::root[:root: ../../]
+:status: Planning draft
+:lead: unassigned
+:rows: 4.1.1
+
+The plan will identify who leads each technical workstream and what each team needs from the others between project months 3 and 6. Until the leads and dependencies are recorded, this page describes the required plan. The xref:{root}management/schedule/main.adoc[schedule] explains how the project months are counted.
+
+== What the plan must establish
+
+For each workstream, name the responsible person and institution. Show the activities due in months 3 to 6, their dependencies across teams, and who is responsible when a dependency changes.
+
+Document the meeting cadence, how staff raise an issue that spans institutions, and the operating procedures the teams share. Link the xref:{root}management/risk/main.adoc[risk register] so that each mitigation has an owner.
+
+Milestone M11 (4.1.1) calls for a technical project management plan.
+
+[horizontal]
+Document status:: {status}
+Technical lead:: {lead}
+Related performance milestone:: {rows}

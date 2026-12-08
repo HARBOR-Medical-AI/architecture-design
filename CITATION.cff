@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you refer to this work, please cite it as below."
+title: "HARBOR architecture design"
+authors:
+  - name: "The HARBOR Team"
+  - family-names: Pienaar
+    given-names: Rudolph
+    affiliation: "Boston Children's Hospital"
+repository-code: "https://github.com/HARBOR-Medical-AI/architecture-design"
+url: "https://www.harborhealth.cloud"
+abstract: >
+  Design and architecture documents for HARBOR, a federated registry for
+  medical imaging in which data stays where it lives and compute travels to it.
+keywords:
+  - federated computing
+  - medical imaging
+  - software architecture

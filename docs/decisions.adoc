@@ -1,0 +1,32 @@
+= How contributions become decision records
+ifndef::root[:root: ../]
+
+[abstract]
+== Abstract
+
+A contribution can supply evidence for a design choice without proposing a solution. Rudolph Pienaar reviews submissions to `contrib/` and brings relevant questions into `decisions/`. A proposed agent skill would help him find that evidence and connect it to the right record. The skill and the GitHub workflow that would run it are proposals.
+
+== Where an observation belongs
+
+An engineer might observe that a hospital cannot create a new user's account while its connection to the Hub is down. Putting the observation in `contrib/` makes it available immediately. It also bears on xref:{root}decisions/0003-identity-mint-authority.adoc[decision 0003], which compares ways to issue a federation identifier.
+
+The observation belongs with the existing question. Rudolph can link the report to record 0003 so that readers can inspect the evidence in its original context. A contribution raising a different unresolved design choice can give rise to a new record.
+
+== What the proposed skill would do
+
+A skill is a set of instructions for a software agent. In this proposal a GitHub Action, an automated job triggered by a repository event, would run the agent after a push to `main` that changed `contrib/`. The agent would read the changed text, the differences from the previous revision, and the existing records. Contributors would use the same submission process they use today.
+
+[cols="2,3",options="header"]
+|===
+| What the agent finds | Proposed action
+
+| A wording edit with no bearing on a design choice | Finish without filing anything.
+| Evidence about an open question, such as the hospital's account-creation report | Identify the record, quote the relevant passage and link to that revision of the source.
+| A distinct unresolved design question | Describe the choice, cite the contribution that raised it and propose a new open record.
+|===
+
+A separate filing step would use the source revision to avoid filing the same evidence twice. Whether to send candidates to GitHub issues for review or write them directly to open records remains an open design choice.
+
+== Who settles the question
+
+Rudolph makes the final design decision after considering the evidence and the alternatives. The record preserves the rationale and date. When the decision changes the architecture, the author links the record in a pull request against the affected chapter. See the xref:{root}decisions/README.adoc[record index and status definitions] and the xref:{root}docs/hygiene.adoc[architecture review instructions].

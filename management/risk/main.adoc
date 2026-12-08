@@ -1,0 +1,18 @@
+= Risk assessment
+ifndef::root[:root: ../../]
+:status: Planning draft
+:lead: unassigned
+:rows: 4.1.1
+
+This assessment will document the operational and technical risks that could prevent the team from delivering the architecture. The risk register and its findings are still to be completed.
+
+== Recording and reporting a risk
+
+For each risk, record what could go wrong, how likely it is, what the consequence would be, and who owns the mitigation. For example, an untested upgrade at a Spoke poses a different risk from an outage that prevents the Hub from reaching an otherwise healthy site.
+
+The assessment report summarizes the risks and mitigations. If the findings warrant a change to a release or milestone, record the proposed change and its reason in the xref:{root}management/schedule/main.adoc[schedule]. Milestone M11 (4.1.1) calls for these deliverables.
+
+[horizontal]
+Document status:: {status}
+Technical lead:: {lead}
+Related performance milestone:: {rows}

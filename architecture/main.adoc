@@ -1,0 +1,49 @@
+= HARBOR architecture
+:root: ../
+:toc: left
+:toclevels: 2
+
+A researcher can submit a request through the Hub, the central environment that coordinates the federation. Each participating institution operates a Spoke where its data are held and processed. The chapters below describe the decisions needed to make that interaction work. All nine are planning drafts. The xref:{root}docs/glossary.adoc[architecture glossary] defines terms shared across chapters.
+
+== Find a chapter
+
+On GitHub, open a chapter from the table. In a local build, the same files are assembled into one book. Run `make architecture` from the repository root to produce `build/html/architecture/main.html`. To follow links to other local documents as well, run `make` to build the full HTML collection.
+
+[cols="1,4",options="header"]
+|===
+| Chapter | Question it addresses
+
+| xref:federation/main.adoc#federation-chapter[Federation] | How does a request travel from the Hub to participating sites?
+| xref:identity/main.adoc#identity-chapter[Identity] | How can each site recognize the requester and attribute a job to them?
+| xref:security/main.adoc#security-chapter[Security] | What protections apply to medical data and to results leaving a site?
+| xref:deployment/main.adoc#deployment-chapter[Deployment] | How does an operator install, update and recover a site's software?
+| xref:execution/main.adoc#execution-chapter[Execution] | How does a site run an application and record what it did?
+| xref:data/main.adoc#data-chapter[Data] | How are images ingested, stored and identified?
+| xref:search/main.adoc#search-chapter[Search and cohorts] | How can a researcher find eligible studies across sites?
+| xref:devenv/main.adoc#devenv-chapter[Developer environment] | Where can a developer write code and test it on data held elsewhere?
+| xref:marketplace/main.adoc#marketplace-chapter[Marketplace] | How are applications and datasets listed, vetted and priced?
+|===
+
+== Relationship to the project schedule
+
+Milestone M11, due in project month three, calls for an architecture document covering the components, their lead institutions and the technology choices. The accompanying xref:{root}management/plan/main.adoc[project plan], xref:{root}management/risk/main.adoc[risk assessment] and xref:{root}management/schedule/main.adoc[schedule] cover ownership, risks and timing.
+
+A chapter's header lists the lead institution, named technical lead and related schedule sections. Several chapters can contribute to the same section. An unassigned lead or an open question marks work that still needs an owner or a decision.
+
+include::federation/main.adoc[leveloffset=+1]
+
+include::identity/main.adoc[leveloffset=+1]
+
+include::security/main.adoc[leveloffset=+1]
+
+include::deployment/main.adoc[leveloffset=+1]
+
+include::execution/main.adoc[leveloffset=+1]
+
+include::data/main.adoc[leveloffset=+1]
+
+include::search/main.adoc[leveloffset=+1]
+
+include::devenv/main.adoc[leveloffset=+1]
+
+include::marketplace/main.adoc[leveloffset=+1]

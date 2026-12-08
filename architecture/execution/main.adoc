@@ -1,0 +1,27 @@
+[[execution-chapter]]
+= Execution
+ifndef::root[:root: ../../]
+:status: Planning draft
+:institution: unassigned
+:lead: unassigned
+:rows: 4.3
+
+Once a Spoke accepts a job, it must run the requested application under the site's rules and report what happened. This chapter follows a run from dispatch through recovery if an application or site fails.
+
+[horizontal]
+Chapter status:: {status}
+Lead institution:: {institution}
+Technical lead:: {lead}
+Related schedule sections:: {rows}
+
+== Running a job
+
+The proposed application interface in xref:{root}TENETS.adoc[tenet 3] describes a processing step in terms of the files it reads and writes and the services it needs. A pipeline connects several such steps. A federated training job also needs to coordinate work across sites to train a shared model.
+
+The xref:{root}architecture/federation/main.adoc[federation chapter] covers how a request reaches a Spoke. Here the design question is how the Spoke schedules the work, applies its policy, and records the requester, inputs, software versions and results. That history is the run's provenance.
+
+== Reproducing and interpreting a run
+
+* Does the run record identify the exact container image by its content digest? A tag can later point to a different image. The xref:{root}architecture/marketplace/main.adoc[Marketplace chapter] covers how the image is listed.
+* What should the run record retain after a provider withdraws the underlying data?
+* If a Spoke fails during execution, how should the Hub record the failure so that a researcher can distinguish an incomplete result from a successful run with no matches?
