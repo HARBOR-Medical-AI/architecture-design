@@ -19,6 +19,9 @@ A decision record follows one design question from the proposal to the outcome. 
 | xref:{root}decisions/0008-berths-on-cluster.adoc[0008] | Do berths run on a cluster?
 | xref:{root}decisions/0009-berth-uid-on-openshift.adoc[0009] | Which user ID does a berth on OpenShift run under?
 | xref:{root}decisions/0010-orthanc-ingress.adoc[0010] | How do studies from outside reach a site's Orthanc?
+| xref:{root}decisions/0011-one-run-from-chris.adoc[0011] | When the chosen place does not exist yet, how many runs stand up the site?
+| xref:{root}decisions/0012-porter-in-every-chris.adoc[0012] | Is porter an optional part of a ChRIS deployment?
+| xref:{root}decisions/0013-local-machine-first.adoc[0013] | On which kind of foundation is the target contract proven first?
 |===
 
 == Raise a question or supply evidence

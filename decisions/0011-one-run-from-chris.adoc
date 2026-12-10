@@ -1,0 +1,31 @@
+= 0011: When the chosen place does not exist yet, how many runs stand up the site?
+ifndef::root[:root: ../]
+:status: decided
+:opened: 2026-12-10
+:decided: 2026-12-10
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/f928bd0358e9892d5576ca601faa6ae3d4225067
+
+Status: *{status}* on {decided}
+
+== Question
+
+Under xref:{root}decisions/0005-standup-journey.adoc[decision 0005], an operator creating a ChRIS may choose a foundation that has yet to be built. Does the operator then build the foundation as one task and return to deploy the ChRIS as another, or does one run do both?
+
+== Why the choice matters
+
+xref:{root}decisions/0004-foundation-and-chris.adoc[Decision 0004] separates a foundation from the ChRIS on it. If that separation reached the operator as two tasks, a person who began by asking for a ChRIS would be sent away to build infrastructure and would have to remember to come back. A single run hides the separation at the moment it matters least. It must not hide the cost of the foundation, and it must not make a failed build look like a failed ChRIS.
+
+== Options
+
+. *Two runs.* The operator builds the foundation, then starts the deploy. Each run has one subject. The operator carries the connection between them.
+. *One run started from the ChRIS.* A single confirmation builds the foundation and then deploys the ChRIS. The steps stay separate underneath.
+
+== Decision
+
+The second option was put to Rudolph Pienaar as a proposal on 2026-12-10, and he answered: "agree".
+
+Before anything is asked of the operator, the tool shows the foundation's specification and its cost. The specification is sized from the minimum that the chosen profile needs, and the operator can edit it. One confirmation then runs the foundation's build followed by the ChRIS's deploy, its seeding and its smoke test. The progress of the whole run is shown with the ChRIS, and the progress of the build is also shown with the foundation.
+
+Underneath, the build and the deploy remain separate steps, each written as a line of the deployment script. A replay, or a run that resumes after a failure, starts at the line that failed. A build that fails is reported as the foundation's failure, and the ChRIS is shown as waiting on its foundation.
+
+The {mise}/docs/stratus.adoc#d18-split[stratus design] records the ruling. None of this is built.
