@@ -5,7 +5,7 @@ ifndef::root[:root: ../../]
 :institution: Boston Children's Hospital (BCH)
 :lead: unassigned
 :rows: 4.2, 6.1.1
-:mise: https://github.com/HARBOR-Medical-AI/mise/blob/907c7ae1dd3c3125f30748f7fce032d66ecf9c34
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/352a0fba9a14cf6697f2a50291fe542015b9bdb0
 :ocpdocs: https://github.com/openshift/openshift-docs/blob/d389e92a7ed074de883098323cd4f610a55fd5ce/modules
 :ocpapi: https://github.com/openshift/api/blob/3e5cec41451c4adf9642fe6fb80a71c2fd4e6b3c
 :ref-orthanc: (https://orthanc.uclouvain.be/book/users/docker-orthancteam.html[Orthanc Book])
@@ -158,7 +158,7 @@ The design has limits that follow from what is built. Only one kind of foundatio
 
 The design also has limits that follow from its choices. A person who loses a password needs an administrator, because the package carries no service for recovery. A sender that speaks only the classic DICOM network protocol, such as a scanner, cannot deliver studies to a site directly. Every person and every study enters through porter, so a site is unreachable while porter is down. A high-performance computing facility is not among the three kinds of foundation, although an earlier draft of this chapter named it as a place a site might run.
 
-The chapter's evidence has limits too. Its statements about existing software rest on one repository that a reader outside the project cannot open, at a commit that is not yet on that repository's main branch. The Background does not yet compare the design with other installers, with deployment standards, or with the published descriptions of ChRIS. Both have to be remedied before the chapter can be submitted as a paper. The chapter also has no worked example that a reader can run. An appendix is planned that includes a site's script and the commands and answers of one stand-up, taken from scripts that run under continuous integration at a pinned revision.
+The chapter's evidence has limits too. Its statements about existing software rest on one repository that a reader outside the project cannot open. The Background does not yet compare the design with other installers, with deployment standards, or with the published descriptions of ChRIS. Both have to be remedied before the chapter can be submitted as a paper. The chapter also has no worked example that a reader can run. An appendix is planned that includes a site's script and the commands and answers of one stand-up, taken from scripts that run under continuous integration at a pinned revision.
 
 The following questions are open.
 

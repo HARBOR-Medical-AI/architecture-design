@@ -5,7 +5,7 @@ ifndef::root[:root: ../../]
 :institution: unassigned
 :lead: unassigned
 :rows: 4.4
-:mise: https://github.com/HARBOR-Medical-AI/mise/blob/907c7ae1dd3c3125f30748f7fce032d66ecf9c34
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/352a0fba9a14cf6697f2a50291fe542015b9bdb0
 :chris: https://github.com/HARBOR-Medical-AI/ChRIS_ultron_backEnd/blob/8e14defa61a1104e0f346bf72af313ce1986916f/chris_backend
 :ref-uuid: (https://www.rfc-editor.org/rfc/rfc9562[RFC 9562])
 :ref-passport: (https://doi.org/10.1016/j.xgen.2021.100030[Voisin et al.])

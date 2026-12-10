@@ -3,7 +3,7 @@ ifndef::root[:root: ../]
 :status: decided
 :opened: 2026-12-10
 :decided: 2026-12-10
-:mise: https://github.com/HARBOR-Medical-AI/mise/blob/907c7ae1dd3c3125f30748f7fce032d66ecf9c34
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/352a0fba9a14cf6697f2a50291fe542015b9bdb0
 :push: https://github.com/FNNDSC/pl-orthanc_push/blob/3361de9bf2c518ece32cd5ba036575c7d586d179
 
 Status: *{status}* on {decided}
