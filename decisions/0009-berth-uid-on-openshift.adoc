@@ -13,7 +13,7 @@ xref:{root}decisions/0008-berths-on-cluster.adoc[Decision 0008] puts berths on t
 
 == Why the choice matters
 
-Under OpenShift's default restricted security context constraint, a pod's user ID is taken from a range recorded on its namespace, so a pod cannot simply ask for the ID that CUBE holds. The source offered for this is the https://docs.redhat.com/en/documentation/openshift_container_platform/4.21/html/authentication_and_authorization/managing-pod-security-policies[OpenShift documentation on security context constraints]. Its wording is to be confirmed before the statement enters a chapter. Running under CUBE's IDs would therefore require a custom constraint that a cluster administrator has to accept at every site.
+OpenShift's `restricted-v2` security context constraint is the one used by default for authenticated users. Its user ID strategy sets no range of its own, so admission takes the range from an annotation on the pod's namespace, and that annotation holds a single block of IDs. A pod therefore cannot simply ask for the ID that CUBE holds. The sources are the OpenShift documentation modules https://github.com/openshift/openshift-docs/blob/d389e92a7ed074de883098323cd4f610a55fd5ce/modules/security-context-constraints-about.adoc[about security context constraints] and https://github.com/openshift/openshift-docs/blob/d389e92a7ed074de883098323cd4f610a55fd5ce/modules/security-context-constraints-pre-allocated-values.adoc[pre-allocated values], read at the 4.19 branch. Running under CUBE's IDs would therefore require a custom constraint that a cluster administrator has to accept at every site.
 
 == Options
 
@@ -22,7 +22,7 @@ Under OpenShift's default restricted security context constraint, a pod's user I
 
 == Decision
 
-Rudolph Pienaar chose the second option on 2026-12-10: "agree -- lock that in".
+The second option was put to Rudolph Pienaar as a proposal on 2026-12-10, and he answered: "agree -- lock that in".
 
 A berth on a cluster runs under the cluster's default restricted constraint, as the user ID that OpenShift assigns from the namespace's range and not as the person's CUBE user ID. The pod's `fsGroup` gives the person's home and work volume claims to the pod on mount. No custom constraint is needed, and neither is the short-lived root helper that prepares new volumes on a single host.
 

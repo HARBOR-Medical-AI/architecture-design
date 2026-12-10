@@ -67,8 +67,9 @@ $(BUILD)/xml/$(1).xml: $(2) $$($(1)_DEPS) | $(BUILD)/xml
 $(BUILD)/tex/$(1).tex: $(BUILD)/xml/$(1).xml $(TEMPLATE) $(BIB_FILES) scripts/cites_fix.py | $(BUILD)/tex
 	pandoc $$< -f docbook -t latex --template=$(TEMPLATE) --resource-path=$(dir $(2)):. $(PANDOC_FLAGS) -o $$@
 	python3 scripts/cites_fix.py $$@ $(BIB_FILES)
-	@# LaTeX is compiled outside the repository, so a chapter figure is named by its full path.
-	sed -i -E 's#\{(\.\./)+(architecture/[^}]*/figures/)#{$(CURDIR)/\2#g' $$@
+	@# LaTeX is compiled outside the repository. A chapter figure is named from the
+	@# repository root, which the PDF rule puts on the search path.
+	sed -i -E 's#\{(\.\./)+(architecture/[^}]*/figures/)#{\2#g' $$@
 endef
 
 $(eval $(call adoc_document,tenets,TENETS.adoc,))
@@ -90,9 +91,9 @@ $(BUILD)/pdf/%.pdf: $(BUILD)/tex/%.tex $(BIB_FILES) | $(BUILD)/pdf
 	@work=$$(mktemp -d) && trap 'rm -rf "$$work"' EXIT && \
 	cp $< $(BIB_FILES) "$$work"/ && \
 	if [ "$(PDF_ENGINE)" = tectonic ]; then \
-		tectonic -Z search-path=$($*_SRCDIR) --outdir="$$work" "$$work/$*.tex" >"$$work/build.out" 2>&1; \
+		tectonic -Z "search-path=$($*_SRCDIR)" -Z "search-path=$(CURDIR)" --outdir="$$work" "$$work/$*.tex" >"$$work/build.out" 2>&1; \
 	else \
-		(cd "$$work" && TEXINPUTS="$($*_SRCDIR):$$TEXINPUTS" \
+		(cd "$$work" && TEXINPUTS="$(CURDIR):$($*_SRCDIR):$$TEXINPUTS" \
 			latexmk -pdf -quiet -interaction=nonstopmode -halt-on-error $*.tex >build.out 2>&1); \
 	fi || { echo "LaTeX failed for $*:"; tail -n 25 "$$work/$*.log" 2>/dev/null || tail -n 25 "$$work/build.out"; exit 1; } && \
 	cp "$$work/$*.pdf" $@ && echo "built $@"

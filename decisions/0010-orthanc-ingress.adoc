@@ -14,12 +14,12 @@ The `complete` profile of xref:{root}decisions/0006-chris-profiles.adoc[decision
 
 == Why the choice matters
 
-The classic DICOM network protocol, whose store operation is called C-STORE, is not HTTP and conventionally uses port 4242 on Orthanc. The target contract of xref:{root}decisions/0004-foundation-and-chris.adoc[decision 0004] gives a cluster's way in as a Route. A Route is understood to carry HTTP, HTTPS and TLS traffic that names its host, and not an arbitrary TCP protocol. The source offered for this is the https://docs.redhat.com/en/documentation/openshift_container_platform/4.21/html/ingress_and_load_balancing/routes[OpenShift documentation on Routes]. Its wording is to be confirmed before the statement enters a chapter. Admitting classic DICOM from outside would therefore add a second way in on a cluster and a second open port on every foundation.
+The classic DICOM network protocol, whose store operation is called C-STORE, is not HTTP and conventionally uses port 4242 on Orthanc. The target contract of xref:{root}decisions/0004-foundation-and-chris.adoc[decision 0004] gives a cluster's way in as a Route. OpenShift's API describes a Route as exposing a service through a load balancing and proxy layer that is aware of HTTP and HTTPS, with a passthrough mode that selects the destination by the server name in a TLS connection (https://github.com/openshift/api/blob/3e5cec41451c4adf9642fe6fb80a71c2fd4e6b3c/route/v1/types.go[route types, 4.19 branch]). Classic DICOM without TLS offers the router neither. Admitting classic DICOM from outside would therefore add a second way in on a cluster and a second open port on every foundation.
 
 == Options
 
 . *A load balancer for the DICOM port.* Any DICOM sender can deliver. The site exposes a port that carries no authentication of its own.
-. *DICOM over TLS through a passthrough Route.* The port is not opened in clear text. The sender has to support DICOM over TLS and present the host's name.
+. *DICOM over TLS through a passthrough Route.* The port is not opened in clear text. The sender would have to support DICOM over TLS and present the host's name. Whether a given DICOM sender can do so has not been established.
 . *HTTPS only.* Studies arrive as web requests through the entry point the site already has. A sender that speaks only classic DICOM cannot deliver directly.
 
 == Decision
