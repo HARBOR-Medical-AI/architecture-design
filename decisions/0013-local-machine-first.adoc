@@ -1,0 +1,33 @@
+= 0013: On which kind of foundation is the target contract proven first?
+ifndef::root[:root: ../]
+:status: decided
+:opened: 2026-12-10
+:decided: 2026-12-10
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/352a0fba9a14cf6697f2a50291fe542015b9bdb0
+
+Status: *{status}* on {decided}
+
+== Question
+
+xref:{root}decisions/0004-foundation-and-chris.adoc[Decision 0004] defines a target contract and three kinds of foundation. The contract has to be shown to work on a second kind before the claim that ChRIS installs the same way everywhere means anything. Which kind comes first in the order of work?
+
+== Why the choice matters
+
+The first proof sets the pace of everything after it. A proof on a cloud cluster costs money for each attempt and takes long enough that few attempts are made. The earlier order of work placed hosts on the metal last, after the controllers for ChRIS and for a foundation.
+
+A second concern is that ChRIS already has a separate deployment for a single development machine, the https://github.com/FNNDSC/miniChRIS-docker[miniChRIS-docker repository], which describes itself as the easiest way to run ChRIS locally. It carries its own definition of the services. Two definitions can drift apart, so that software tested on a developer's machine meets a different arrangement at a site.
+
+== Options
+
+. *Hosts on the metal last.* The work on controllers proceeds first. The contract is exercised only on foundations that bill.
+. *The operator's own machine first.* Deploying to the local machine follows directly after the work that stores a ChRIS under its own name and implements the contract.
+
+== Decision
+
+The second option was put to Rudolph Pienaar as a proposal on 2026-12-10, and he answered: "agree".
+
+Deploying a ChRIS on the operator's own machine moves up in the order of work. It follows the stage that keeps a ChRIS's record under its name and implements the target contract, and it precedes the ChRIS controller. It is the cheapest proof of the contract: it needs no cloud, incurs no cloud charge and is expected to take minutes. It also becomes the development loop for every later stage.
+
+The miniChRIS-docker deployment then becomes a thin wrapper over this path and keeps the interface that other repositories' automated tests use. A laptop, a site's virtual machine and a cluster then share one definition of the services.
+
+Hosts reached over SSH remain the last stage. The {mise}/docs/stratus.adoc#d18-split[stratus design] gives the full order. None of these stages is built.

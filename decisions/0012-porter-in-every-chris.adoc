@@ -1,0 +1,31 @@
+= 0012: Is porter an optional part of a ChRIS deployment?
+ifndef::root[:root: ../]
+:status: decided
+:opened: 2026-12-10
+:decided: 2026-12-10
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/352a0fba9a14cf6697f2a50291fe542015b9bdb0
+
+Status: *{status}* on {decided}
+
+== Question
+
+porter is the service through which people enter a site. Is it a service that an operator may leave out of a deployment, or is it part of every ChRIS?
+
+== Why the choice matters
+
+Earlier records give porter a growing set of duties. Under xref:{root}decisions/0006-chris-profiles.adoc[decision 0006] no profile carries a user interface for ChRIS, so the interface people use is reached through porter. Under xref:{root}decisions/0007-site-local-accounts.adoc[decision 0007] porter is the only way in and stands in front of the Orthanc viewers. Under xref:{root}decisions/0008-berths-on-cluster.adoc[decision 0008] it shows each person to a berth. Under xref:{root}decisions/0010-orthanc-ingress.adoc[decision 0010] it is the entry point for studies arriving over HTTPS. A ChRIS deployed without porter would have none of these, and a site would differ from the others in the one place where people and data come in.
+
+== Options
+
+. *porter as an option of the deploy.* A site that wants only the ChRIS API can omit it. The standard package then has deployments with and without an entry point.
+. *porter in every ChRIS.* Both profiles list it among their services. The operator has one setting less to choose.
+
+== Decision
+
+The second option was put to Rudolph Pienaar as a proposal on 2026-12-10, and he answered: "agree".
+
+porter is part of every ChRIS. It carries everything a person touches: the user interface, which is the ARGUS interface and the shell of the mise stack; the berths; the Orthanc viewers; and the HTTPS entry for studies. Both the `minimal` and the `complete` profile of decision 0006 list porter among their services, and this record adds it to the lists given there.
+
+porter takes its name from the address of the foundation, so the operator does not set it. One setting remains: whether berths are on or off, for a foundation that cannot carry them. On a cluster, porter is installed by the same Helm chart release as ChRIS, beside the ChRIS backend, and not as a separate installation.
+
+The {mise}/docs/stratus.adoc#d18-split[stratus design] records the ruling. porter on a cluster is not built (https://github.com/HARBOR-Medical-AI/mise/issues/1098[mise issue 1098]).

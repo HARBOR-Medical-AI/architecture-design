@@ -5,7 +5,7 @@ ifndef::root[:root: ../../]
 :institution: Boston Children's Hospital (BCH)
 :lead: unassigned
 :rows: 4.2, 6.1.1
-:mise: https://github.com/HARBOR-Medical-AI/mise/blob/907c7ae1dd3c3125f30748f7fce032d66ecf9c34
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/352a0fba9a14cf6697f2a50291fe542015b9bdb0
 :ocpdocs: https://github.com/openshift/openshift-docs/blob/d389e92a7ed074de883098323cd4f610a55fd5ce/modules
 :ocpapi: https://github.com/openshift/api/blob/3e5cec41451c4adf9642fe6fb80a71c2fd4e6b3c
 :ref-orthanc: (https://orthanc.uclouvain.be/book/users/docker-orthancteam.html[Orthanc Book])
@@ -36,7 +36,7 @@ Related schedule sections:: {rows}
 [abstract]
 == Abstract
 
-A site that joins the HARBOR federation has to install the same software as every other site, on infrastructure that differs from one institution to the next. This chapter proposes a design in which the place the software runs, called a foundation, is separate from the ChRIS deployment that runs on it, and the two meet at a contract of seven facts. An operator states what is wanted before choosing where it runs: a named ChRIS, one of two service profiles, and then a foundation that fits. The site's accounts are held by ChRIS itself. People, and medical images arriving from outside, enter through a single service over HTTPS. One part of this exists: the smaller profile has been installed on a virtual machine. The contract, the second profile, installation on a cluster by the same command, and per-person work sessions on a cluster are proposals. The chapter covers installation only. Upgrade, recovery and the registration of a site with the Hub are not yet designed.
+A site that joins the HARBOR federation has to install the same software as every other site, on infrastructure that differs from one institution to the next. This chapter proposes a design in which the place the software runs, called a foundation, is separate from the ChRIS deployment that runs on it, and the two meet at a contract of seven facts. An operator states what is wanted before choosing where it runs: a named ChRIS, one of two service profiles, and then a foundation that fits. The site's accounts are held by ChRIS itself. People, and medical images arriving from outside, enter through a single service over HTTPS, and that service is part of every deployment. When the chosen foundation does not exist yet, one run builds it and then installs ChRIS. One part of this exists: the smaller profile has been installed on a virtual machine. The contract, the second profile, installation on a cluster by the same command, and per-person work sessions on a cluster are proposals. The chapter covers installation only. Upgrade, recovery and the registration of a site with the Hub are not yet designed.
 
 == Introduction
 
@@ -46,7 +46,7 @@ A _Trusted Domain_ is an environment that runs the standard software package und
 
 The constraint is that institutions do not share infrastructure. One has a cluster running OpenShift, Red Hat's distribution of the Kubernetes container platform. Another has an account with a cloud provider, and a third has a single server in a machine room. The xref:{root}TENETS.adoc[proposed tenet 8] nevertheless asks for one standard package stood up by automation. An installation procedure written separately for each kind of infrastructure would produce sites that differ in ways nobody chose.
 
-The contribution of this chapter is a design that confines those differences to one layer. It defines a foundation, the contract through which a ChRIS deployment reads a foundation, the order of the operator's choices, two named sets of services, and the way a site's people are given accounts and a place to work. Seven decision records, xref:{root}decisions/0004-foundation-and-chris.adoc[0004] to xref:{root}decisions/0010-orthanc-ingress.adoc[0010], hold the rulings that the design rests on.
+The contribution of this chapter is a design that confines those differences to one layer. It defines a foundation, the contract through which a ChRIS deployment reads a foundation, the order of the operator's choices, two named sets of services, and the way a site's people are given accounts and a place to work. Ten decision records, xref:{root}decisions/0004-foundation-and-chris.adoc[0004] to xref:{root}decisions/0013-local-machine-first.adoc[0013], hold the rulings that the design rests on.
 
 == Background
 
@@ -108,11 +108,13 @@ A profile is a named, tested set of services, and an operator chooses one and do
 
 Studies from outside are to reach Orthanc only over HTTPS through porter, so the `complete` profile opens no port beyond those of `minimal`, and a cluster's Route remains its only way in. xref:{root}decisions/0010-orthanc-ingress.adoc[Decision 0010] gives the reasons. The route in porter is proposed and not built.
 
-Neither profile contains a user interface for ChRIS. People reach the site through porter. A variant that a site needs, such as one that carries its own identity provider, is a further named profile with a suffix and is never an individually selected addition.
+Neither profile contains a user interface for ChRIS. People reach the site through porter, and for that reason porter is to be part of every ChRIS, listed among the services of both profiles, where today it is an option of the deploy (xref:{root}decisions/0012-porter-in-every-chris.adoc[decision 0012]). It takes its name from the foundation's address. On a cluster it is to be installed by the same Helm chart release as ChRIS. The one setting left to the operator is whether berths are on, for a foundation that cannot carry them. A variant that a site needs, such as one that carries its own identity provider, is a further named profile with a suffix and is never an individually selected addition.
 
 === Choosing where, and deploying
 
 With the profile chosen, the tool asks where the ChRIS is to run (step 3). It reads each foundation it knows through the contract and compares the foundation's room with the profile's minimum. Foundations that already stand and fit are listed first, then the ones that could be built, so that reuse is seen before a new cluster is paid for. A foundation that is too small is reported with its shortfall and is not offered. In the representative case the hospital's cluster reports its free capacity, its name, a Route, Kubernetes, and that stratus did not build it.
+
+When the operator chooses a virtual machine or a cluster that has yet to be built, one run builds it and then deploys the ChRIS. A host on the metal has no build, so for a host the run is the deploy alone. The tool first shows the foundation's specification, sized from the profile's minimum and open to editing, together with its cost. A single confirmation then starts the build, the deploy, the loading of initial accounts and settings, and a short test that the site answers. The build and the deploy remain separate lines of the site's script, so a replay or a resumed run starts at the line that failed, and a failed build is reported as the foundation's failure while the ChRIS is shown as waiting. xref:{root}decisions/0011-one-run-from-chris.adoc[Decision 0011] records the choice, which keeps the separation of decision 0004 out of the operator's way without hiding the foundation's cost.
 
 One command, `chris deploy`, installs the ChRIS on the chosen foundation (step 4). Where the contract reports Compose, the command renders a Compose definition and starts it on the host. Where the contract reports Kubernetes, it installs the ChRIS Helm chart, which is a packaged description of the Kubernetes resources that make up ChRIS. Installation on a cluster by this command is proposed. At the cited revision a cluster's build installs ChRIS as its own last steps ({mise}/docs/stratus.adoc#d18[stratus decision D18]{cite-stratus}).
 
@@ -146,6 +148,8 @@ The design is shown to work when the representative case can be replayed from a 
 
 The project schedule sets a related test. For milestone M12 (4.2.2), Boston Children's Hospital is to provide instructions, configuration and a test plan for deploying one Trusted Domain. That test begins with a user logging into the Hub and submitting a job to a Spoke, and the returned feedback must verify that the job ran successfully. The checks above cover the standing up of the Spoke. The job itself depends on the xref:{root}architecture/federation/main.adoc[federation] and xref:{root}architecture/execution/main.adoc[execution] designs.
 
+The checks that apply to a single machine are to be run first on the operator's own machine. That foundation needs no cloud, incurs no cloud charge and is expected to answer in minutes, so it is the cheapest proof of the contract and the place where each later stage is developed. The check that a recreated berth can still use its storage belongs on an OpenShift cluster. The existing single-machine development deployment of ChRIS is then to become a wrapper over the same path, so that a laptop, a site's virtual machine and a cluster share one definition of the services (xref:{root}decisions/0013-local-machine-first.adoc[decision 0013]).
+
 The HARBOR team has not run these checks. What exists is the record in the stratus design, described in the Background, of trials on 2026-11-01: a second plan of an unchanged virtual machine found nothing to do, and a `minimal` ChRIS on a virtual machine accepted a login to CUBE and a plugin upload. This bears on the second check for one kind of foundation. It did not exercise porter, a profile's minimum, berths or the contract.
 
 == Discussion
@@ -154,7 +158,7 @@ The design has limits that follow from what is built. Only one kind of foundatio
 
 The design also has limits that follow from its choices. A person who loses a password needs an administrator, because the package carries no service for recovery. A sender that speaks only the classic DICOM network protocol, such as a scanner, cannot deliver studies to a site directly. Every person and every study enters through porter, so a site is unreachable while porter is down. A high-performance computing facility is not among the three kinds of foundation, although an earlier draft of this chapter named it as a place a site might run.
 
-The chapter's evidence has limits too. Its statements about existing software rest on one repository that a reader outside the project cannot open, at a commit that is not yet on that repository's main branch. The Background does not yet compare the design with other installers, with deployment standards, or with the published descriptions of ChRIS. Both have to be remedied before the chapter can be submitted as a paper. The chapter also has no worked example that a reader can run. An appendix is planned that includes a site's script and the commands and answers of one stand-up, taken from scripts that run under continuous integration at a pinned revision.
+The chapter's evidence has limits too. Its statements about existing software rest on the design documents and source of one repository, written by the same people who propose this design. The Background does not yet compare the design with other installers, with deployment standards, or with the published descriptions of ChRIS. That comparison has to be made before the chapter can be submitted as a paper. The chapter also has no worked example that a reader can run. An appendix is planned that includes a site's script and the commands and answers of one stand-up, taken from scripts that run under continuous integration at a pinned revision.
 
 The following questions are open.
 
@@ -166,4 +170,4 @@ The following questions are open.
 
 == Conclusion
 
-The chapter proposes that a site is stood up by naming a ChRIS, choosing one of two profiles and then choosing a foundation, with every difference between institutions confined to the foundation and read through a contract of seven facts. People and studies enter the site through one service, and the site's accounts live in ChRIS. One part of this, the smaller profile on a virtual machine, is recorded as working in the software the design extends. The remainder is a proposal whose test is the replay of one script on three kinds of foundation.
+The chapter proposes that a site is stood up by naming a ChRIS, choosing one of two profiles and then choosing a foundation, with every difference between institutions confined to the foundation and read through a contract of seven facts. A foundation that does not exist yet is built in the same run, and the first proof of the contract is to be made on the operator's own machine. People and studies enter the site through one service, and the site's accounts live in ChRIS. One part of this, the smaller profile on a virtual machine, is recorded as working in the software the design extends. The remainder is a proposal whose test is the replay of one script on three kinds of foundation.
