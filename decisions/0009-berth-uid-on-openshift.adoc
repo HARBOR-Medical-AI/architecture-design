@@ -22,7 +22,7 @@ The restricted security context constraint that OpenShift applies by default to 
 
 == Decision
 
-The second option was put to Rudolph Pienaar as a proposal on 2026-12-10, and he answered: "agree -- lock that in".
+The second option was put to Rudolph Pienaar as a proposal on 2026-12-10, and he answered: "agree \-- lock that in".
 
 A berth on a cluster runs under the cluster's default restricted constraint, as the user ID that OpenShift assigns from the namespace's range and not as the person's CUBE user ID. The pod's `fsGroup` gives the person's home and work volume claims to the pod on mount. This places a requirement on the cluster's storage. The storage behind both volumes has to support `fsGroup` and grant the group write access: Kubernetes applies `fsGroup` only to the types of volume that support it, and some storage drivers handle the change of ownership themselves (https://github.com/kubernetes/website/blob/5072539dd2a7ae4cd6ea8b661996ac7b3987b77f/content/en/docs/tasks/configure-pod-container/security-context.md[Kubernetes documentation, security context]). The planned check is that a berth writes a file in each volume under its assigned user ID and can read both after the berth is removed and started again. No custom constraint is needed, and neither is the short-lived root helper that prepares new volumes on a single host.
 

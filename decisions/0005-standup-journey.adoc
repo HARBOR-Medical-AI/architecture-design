@@ -24,7 +24,7 @@ The order decides what the operator must know before starting. A procedure that 
 
 Rudolph Pienaar chose the second option on 2026-12-09 and settled the last part on 2026-12-10.
 
-*The procedure starts from ChRIS.* Rudolph: "starting with 'ChRIS' which then checks/shows places this stratus knows ChRIS exists with an option to 'Create new ChRIS' or 'Manage existing ChRIS' ... The former then asks the user 'Where' and offers what stratus knows -- metal, VM, OpenShift".
+*The procedure starts from ChRIS.* Rudolph: "starting with 'ChRIS' which then checks/shows places this stratus knows ChRIS exists with an option to 'Create new ChRIS' or 'Manage existing ChRIS' ... The former then asks the user 'Where' and offers what stratus knows \-- metal, VM, OpenShift".
 
 *The profile is chosen before the place.* Rudolph: "yes, profile before where". The profile states the minimum capacity it needs, so the list of places can be checked against it. xref:{root}decisions/0006-chris-profiles.adoc[Decision 0006] defines the profiles.
 
