@@ -69,7 +69,7 @@ $(BUILD)/tex/$(1).tex: $(BUILD)/xml/$(1).xml $(TEMPLATE) $(BIB_FILES) scripts/ci
 	python3 scripts/cites_fix.py $$@ $(BIB_FILES)
 	@# LaTeX is compiled outside the repository. A chapter figure is named from the
 	@# repository root, which the PDF rule puts on the search path.
-	sed -i -E 's#\{(\.\./)+(architecture/[^}]*/figures/)#{\2#g' $$@
+	sed -E 's#\{(\.\./)+(architecture/[^}]*/figures/)#{\2#g' $$@ > $$@.tmp && mv $$@.tmp $$@
 endef
 
 $(eval $(call adoc_document,tenets,TENETS.adoc,))
