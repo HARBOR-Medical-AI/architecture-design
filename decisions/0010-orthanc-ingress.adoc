@@ -28,7 +28,7 @@ Rudolph Pienaar chose the third option on 2026-12-10: "sure option 3... agreed".
 
 Studies reach a site's Orthanc from outside only over HTTPS, through porter, the same service that carries the Orthanc viewers to a browser. The sender uses Orthanc's REST upload (`POST /instances`) or the DICOMweb store transaction (STOW-RS), and authenticates with a token issued by porter. No DICOM port is opened to the internet. Classic DICOM runs only inside the foundation, where Orthanc forwards studies to oxidicom and so into CUBE. The {mise}/docs/stratus.adoc#d18-split[stratus design] records the ruling.
 
-The choice matches how an existing ChRIS plugin already delivers studies. The `pl-orthanc_push` plugin uploads each file to Orthanc's REST interface through the `orthanc-api-client` library and then asks Orthanc to send the instances on to a named DICOM peer ({push}/orthanc_push/orthanc_push.py[orthanc_push.py]).
+The choice matches how an existing ChRIS plugin already delivers studies. The `pl-orthanc_push` plugin signs in to Orthanc's REST interface with a user name and password through the `orthanc-api-client` library and uploads each file. When a remote DICOM peer is named, it then asks Orthanc to send the instances on to that peer ({push}/orthanc_push/orthanc_push.py[orthanc_push.py]). The plugin shows that delivery over HTTPS already works. It does not show delivery with a porter token, which is new.
 
 Two consequences follow.
 
