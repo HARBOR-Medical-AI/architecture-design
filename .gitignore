@@ -12,6 +12,9 @@ build/
 !/contrib/**/*.html
 !/contrib/**/*.xml
 
+# Chapter figures are kept as HTML source beside their rendered PNG.
+!/architecture/*/figures/*.html
+
 # LaTeX intermediates.
 *.aux
 *.bbl

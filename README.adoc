@@ -25,7 +25,7 @@ make architecture       # Build just the book: build/html/architecture/main.html
 make architecture-pdf   # Typeset the book: build/pdf/architecture.pdf
 ----
 
-Run `make list` to find a particular document. The link:docs/building.adoc[build guide] covers live previews in VS Code and Neovim, setup on Linux, macOS and Windows, and building the Identity chapter. The team explains its publishing choices in link:docs/why-asciidoc.adoc[Why AsciiDoc] and link:docs/why-github.adoc[Why GitHub]. For terminology used across chapters, see the link:docs/glossary.adoc[architecture glossary].
+Run `make list` to find a particular document. The link:docs/building.adoc[build guide] covers live previews in VS Code and Neovim, setup on Linux, macOS and Windows, and building the Identity chapter. The team explains its publishing choices in link:docs/why-asciidoc.adoc[Why AsciiDoc] and link:docs/why-github.adoc[Why GitHub]. For terminology used across chapters, see the link:docs/glossary.adoc[architecture glossary]. Architecture chapters are to be written in the form of short papers; the link:docs/writing-style.adoc[chapter writing guide] sets their structure, evidence and figures.
 
 == Licence
 
