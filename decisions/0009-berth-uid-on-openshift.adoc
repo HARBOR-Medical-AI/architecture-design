@@ -1,0 +1,31 @@
+= 0009: Which user ID does a berth on OpenShift run under?
+ifndef::root[:root: ../]
+:status: decided
+:opened: 2026-12-10
+:decided: 2026-12-10
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/907c7ae1dd3c3125f30748f7fce032d66ecf9c34
+
+Status: *{status}* on {decided}
+
+== Question
+
+xref:{root}decisions/0008-berths-on-cluster.adoc[Decision 0008] puts berths on the cluster as pods. On a single host, the launcher starts each berth with the user ID and group ID that the ChRIS backend (CUBE) holds for that person ({mise}/docs/berths.adoc#settled[berth design]). Does a berth pod on OpenShift need the same IDs, and if so how does it obtain them?
+
+== Why the choice matters
+
+The restricted security context constraint that OpenShift applies by default to authenticated users has a user ID strategy that sets no range of its own, so admission takes the range from an annotation on the pod's namespace, and that annotation holds a single block of IDs. A pod therefore cannot simply ask for the ID that CUBE holds. The sources are the OpenShift documentation modules https://github.com/openshift/openshift-docs/blob/d389e92a7ed074de883098323cd4f610a55fd5ce/modules/security-context-constraints-about.adoc[about security context constraints] and https://github.com/openshift/openshift-docs/blob/d389e92a7ed074de883098323cd4f610a55fd5ce/modules/security-context-constraints-pre-allocated-values.adoc[pre-allocated values], read at the 4.19 branch. The name of the default constraint differs between releases, so this record does not depend on it. Running under CUBE's IDs would therefore require a custom constraint that a cluster administrator has to accept at every site.
+
+== Options
+
+. *A narrow security context constraint.* It allows a fixed range of user IDs that covers CUBE's, with no privilege and no access to the host, and it is granted only to the service account that runs berth pods.
+. *The user ID that OpenShift assigns.* The berth runs under the default constraint. The pod's `fsGroup` setting gives the person's volumes to the pod when they are mounted.
+
+== Decision
+
+The second option was put to Rudolph Pienaar as a proposal on 2026-12-10, and he answered: "agree -- lock that in".
+
+A berth on a cluster runs under the cluster's default restricted constraint, as the user ID that OpenShift assigns from the namespace's range and not as the person's CUBE user ID. The pod's `fsGroup` gives the person's home and work volume claims to the pod on mount. This places a requirement on the cluster's storage. The storage behind both volumes has to support `fsGroup` and grant the group write access: Kubernetes applies `fsGroup` only to the types of volume that support it, and some storage drivers handle the change of ownership themselves (https://github.com/kubernetes/website/blob/5072539dd2a7ae4cd6ea8b661996ac7b3987b77f/content/en/docs/tasks/configure-pod-container/security-context.md[Kubernetes documentation, security context]). The planned check is that a berth writes a file in each volume under its assigned user ID and can read both after the berth is removed and started again. No custom constraint is needed, and neither is the short-lived root helper that prepares new volumes on a single host.
+
+The reason is that a berth touches only its own volumes. It downloads the data a person works on and uploads results through CUBE's API with that person's token, so no storage outside the berth checks the number the berth runs under. The {mise}/docs/berths.adoc#settled[berth design] records this among its settled points.
+
+A narrow constraint becomes necessary only if berths ever mount shared storage that checks CUBE's numeric IDs, such as a laboratory's NFS share. That would be a separate decision.

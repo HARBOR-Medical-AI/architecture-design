@@ -1,0 +1,34 @@
+= 0006: How does an operator choose which services a site runs?
+ifndef::root[:root: ../]
+:status: decided
+:opened: 2026-12-09
+:decided: 2026-12-09
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/907c7ae1dd3c3125f30748f7fce032d66ecf9c34
+
+Status: *{status}* on {decided}
+
+== Question
+
+A ChRIS deployment is a set of cooperating services. Does the operator select services one at a time, or choose from a short list of named sets?
+
+== Why the choice matters
+
+Every combination of services that an operator can select is a configuration that someone has to test and support. The xref:{root}TENETS.adoc[proposed tenet 8] asks for one standard package, and a site assembled from individually selected services may differ from every other site.
+
+The stratus tool already describes a profile as a data file that names its services and the minimum number of processors, memory and disk it needs. See {mise}/docs/stratus.adoc#foundations[ChRIS profiles under decision D16]. At the revision cited, the code deploys the `minimal` profile only ({mise}/packages/stratus/src/chris/profiles.ts[profiles.ts]).
+
+== Options
+
+. *Individually selected services.* This gives the most freedom and the largest number of configurations.
+. *Named profiles.* Each profile is a tested set. A variant is a new named profile and never an added selection.
+
+== Decision
+
+Rudolph Pienaar chose named profiles on 2026-12-09: "yes, two named profiles".
+
+`minimal`:: The ChRIS backend (CUBE) and its workers, the PostgreSQL database, the Dragonfly cache, the NATS message service and the pfcon compute service.
+`complete`:: Everything in `minimal`, with the Orthanc DICOM server, the pfdcm service that queries and retrieves from a PACS, and the oxidicom service that receives DICOM data into ChRIS. The DICOMweb interface and the Orthanc Explorer 2 and OHIF viewers are plugins of the `orthancteam/orthanc` image and are not separate services (https://orthanc.uclouvain.be/book/users/docker-orthancteam.html[Orthanc Book, image documentation]).
+
+Neither profile contains a ChRIS user interface. People reach a site through the porter service and the ARGUS interface of the mise stack.
+
+If a site ever needs an identity provider of its own, it is added as a variant profile named with a suffix, such as `complete-authentik`. It is never an individually selected service. xref:{root}decisions/0007-site-local-accounts.adoc[Decision 0007] explains why the base profiles carry none.

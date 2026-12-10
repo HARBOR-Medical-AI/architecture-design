@@ -5,6 +5,10 @@ ifndef::root[:root: ../../]
 :institution: University of Utah (UoU)
 :lead: unassigned
 :rows: 5.1 to 5.5, 5.7
+:ref-orthanc: (https://orthanc.uclouvain.be/book/users/docker-orthancteam.html[Orthanc Book])
+ifdef::backend-docbook5[]
+:ref-orthanc: pass:[\cite{orthancDockerImages}]
+endif::[]
 
 The data design follows an imaging study from its arrival at a site to the point where an application can find and read it. A Spoke must be able to identify the study, track its custody and apply its provider's retention policy.
 
@@ -19,6 +23,12 @@ Related schedule sections:: {rows}
 An ingestion pipeline accepts provider data and prepares it for local processing. The design must specify the storage formats, how equivalent inputs are represented consistently, and how a study already held at one or more sites is recognized. The xref:{root}architecture/security/main.adoc[security chapter] sets the conditions for de-identification. This chapter locates the processing steps that satisfy them.
 
 For public datasets, the ingestion register identifies the source, access requirements, owner, planned ingestion date and validation status. Milestone M13 (5.1.1) calls for the register of selected datasets in project month three.
+
+== Receiving DICOM at a site
+
+A site that receives studies directly runs the `complete` profile defined in xref:{root}decisions/0006-chris-profiles.adoc[decision 0006]. That profile adds three services to ChRIS: the Orthanc DICOM server, the pfdcm service that queries and retrieves studies from a PACS, and the oxidicom service that receives DICOM data into ChRIS. The `orthancteam/orthanc` image carries the DICOMweb interface and the Orthanc Explorer 2 and OHIF viewers as plugins {ref-orthanc}. The xref:{root}architecture/deployment/main.adoc[deployment chapter] describes how the profile is installed, and the xref:{root}architecture/identity/main.adoc[identity chapter] describes who may open the viewers.
+
+Studies from outside reach a site's Orthanc only over HTTPS, through the service that people sign in through, as an upload to Orthanc's REST interface or a DICOMweb store request. No DICOM port is opened to the internet, and the classic DICOM protocol runs only inside the site, where Orthanc forwards studies to oxidicom. xref:{root}decisions/0010-orthanc-ingress.adoc[Decision 0010] gives the reasons and the evidence from an existing plugin. The route through that service is proposed and not built.
 
 == Access after ingestion
 

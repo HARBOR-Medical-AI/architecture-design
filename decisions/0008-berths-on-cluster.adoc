@@ -1,0 +1,29 @@
+= 0008: Do berths run on a cluster?
+ifndef::root[:root: ../]
+:status: decided
+:opened: 2026-12-10
+:decided: 2026-12-10
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/907c7ae1dd3c3125f30748f7fce032d66ecf9c34
+
+Status: *{status}* on {decided}
+
+== Question
+
+A _berth_ is one signed-in person's client session, running in a container of its own beside ChRIS. Berths run today as containers on a single host. Does a site on an OpenShift cluster have berths?
+
+== Why the choice matters
+
+The berth is where a person works on data without holding a shell on the machine that runs ChRIS; {mise}/docs/berths.adoc[the berth design] gives the topology. The target contract of xref:{root}decisions/0004-foundation-and-chris.adoc[decision 0004] lets a foundation report that it cannot carry berths. If a cluster reported that permanently, the sites with the most capacity would lack the place where people work.
+
+== Options
+
+. *Berths only on a single host.* No new work is needed. A site on a cluster has no berths, or keeps a separate virtual machine for them.
+. *Berths as pods on the cluster.* The service that starts berths, and porter itself, have to run on Kubernetes.
+
+== Decision
+
+Rudolph Pienaar chose the second option on 2026-12-10: "Berths are crucial to TDs and will for surely run on a cluster".
+
+The design that follows is a proposal, and none of it is built. A launcher pod runs under a service account that can create berth pods in its own namespace and can do nothing else. Each person has two persistent volume claims, one for a home directory and one for work. A network policy lets a berth reach CUBE and porter only. Processor and memory requests and limits come from site policy. The porter service also has to run on the cluster. At the revision cited it runs only under Docker Compose on a virtual machine, and https://github.com/HARBOR-Medical-AI/mise/issues/1098[mise issue 1098] tracks the work.
+
+xref:{root}decisions/0009-berth-uid-on-openshift.adoc[Decision 0009] settles the user ID a berth pod runs under.

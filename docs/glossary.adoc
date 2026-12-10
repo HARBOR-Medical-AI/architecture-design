@@ -7,11 +7,18 @@ Trusted Domain:: An environment running the standard software package under its 
 Hub:: The central Trusted Domain that registers sites and coordinates requests across them.
 Spoke:: A participating institution's Trusted Domain. The provider controls how its data may be used and which results may leave.
 ChRIS:: The software platform used to run containerized applications on medical images. A ChRIS instance manages local user accounts and jobs.
+CUBE:: The backend service of ChRIS. It holds a site's accounts, groups, files and job records.
+Foundation:: A place where a site's software can run and that has no application on it: a virtual machine, an OpenShift cluster, or a host the institution already operates. See xref:{root}decisions/0004-foundation-and-chris.adoc[decision 0004].
+Profile:: A named, tested set of services that makes up one ChRIS deployment. See xref:{root}decisions/0006-chris-profiles.adoc[decision 0006].
+stratus:: The tool that builds a foundation and installs ChRIS on it from a script.
+porter:: The service through which people sign in to a site.
+Berth:: One signed-in person's client session, running in a container of its own beside ChRIS.
 Marketplace:: The catalog where participants find applications and datasets offered for use.
 
 == Working with studies
 
 PACS:: A picture archiving and communication system, which a hospital uses to store and retrieve imaging studies.
+Orthanc:: An open-source DICOM server. The `complete` profile includes it to receive and serve studies.
 DICOM and DICOMweb:: DICOM specifies how medical images and related information are represented and exchanged. DICOMweb provides web services for querying, retrieving and storing them.
 FHIR:: Fast Healthcare Interoperability Resources, a standard for exchanging clinical data.
 Application (app):: A processing step packaged as a container. The Open Container Initiative (OCI) publishes standards for container images and runtimes.
