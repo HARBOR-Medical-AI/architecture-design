@@ -26,6 +26,8 @@ The second option was put to Rudolph Pienaar as a proposal on 2026-12-10, and he
 
 Before anything is asked of the operator, the tool shows the foundation's specification and its cost. The specification is sized from the minimum that the chosen profile needs, and the operator can edit it. One confirmation then runs the foundation's build followed by the ChRIS's deploy, its seeding and its smoke test. The progress of the whole run is shown with the ChRIS, and the progress of the build is also shown with the foundation.
 
+A host on the metal has no build, so the run on a newly declared host is the deploy alone.
+
 Underneath, the build and the deploy remain separate steps, each written as a line of the deployment script. A replay, or a run that resumes after a failure, starts at the line that failed. A build that fails is reported as the foundation's failure, and the ChRIS is shown as waiting on its foundation.
 
 The {mise}/docs/stratus.adoc#d18-split[stratus design] records the ruling. None of this is built.

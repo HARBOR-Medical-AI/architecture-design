@@ -26,7 +26,7 @@ A second concern is that ChRIS already has a separate deployment for a single de
 
 The second option was put to Rudolph Pienaar as a proposal on 2026-12-10, and he answered: "agree".
 
-Deploying a ChRIS on the operator's own machine moves up in the order of work. It follows the stage that keeps a ChRIS's record under its name and implements the target contract, and it precedes the ChRIS controller. It is the cheapest proof of the contract: it needs no cloud, costs nothing and takes minutes. It also becomes the development loop for every later stage.
+Deploying a ChRIS on the operator's own machine moves up in the order of work. It follows the stage that keeps a ChRIS's record under its name and implements the target contract, and it precedes the ChRIS controller. It is the cheapest proof of the contract: it needs no cloud, incurs no cloud charge and is expected to take minutes. It also becomes the development loop for every later stage.
 
 The miniChRIS-docker deployment then becomes a thin wrapper over this path and keeps the interface that other repositories' automated tests use. A laptop, a site's virtual machine and a cluster then share one definition of the services.
 

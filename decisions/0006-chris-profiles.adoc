@@ -29,6 +29,8 @@ Rudolph Pienaar chose named profiles on 2026-12-09: "yes, two named profiles".
 `minimal`:: The ChRIS backend (CUBE) and its workers, the PostgreSQL database, the Dragonfly cache, the NATS message service and the pfcon compute service.
 `complete`:: Everything in `minimal`, with the Orthanc DICOM server, the pfdcm service that queries and retrieves from a PACS, and the oxidicom service that receives DICOM data into ChRIS. The DICOMweb interface and the Orthanc Explorer 2 and OHIF viewers are plugins of the `orthancteam/orthanc` image and are not separate services (https://orthanc.uclouvain.be/book/users/docker-orthancteam.html[Orthanc Book, image documentation]).
 
+xref:{root}decisions/0012-porter-in-every-chris.adoc[Decision 0012] later adds the porter service to both lists.
+
 Neither profile contains a ChRIS user interface. People reach a site through the porter service and the ARGUS interface of the mise stack.
 
 If a site ever needs an identity provider of its own, it is added as a variant profile named with a suffix, such as `complete-authentik`. It is never an individually selected service. xref:{root}decisions/0007-site-local-accounts.adoc[Decision 0007] explains why the base profiles carry none.

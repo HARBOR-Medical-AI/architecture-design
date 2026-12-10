@@ -7,7 +7,7 @@
 <style>
   /* Rendered at 1000 CSS px wide, scale 3, so that the smallest label is about
      7 pt when the figure is printed 6.5 inches wide:
-     chromium --headless --screenshot=standup.png --window-size=1000,980 --force-device-scale-factor=3 standup.html */
+     chromium --headless --screenshot=standup.png --window-size=1000,1005 --force-device-scale-factor=3 standup.html */
   :root {
     --paper: #f8f7f4; --ink: #1f2228; --muted: #50545c; --rule: #b9b6af; --card: #fff;
     --mise: #2a4ea8; --chris: #8a8f9a; --redhat: #d9281f; --oci: #e8720c; --pacs: #6b3fa0;
@@ -17,7 +17,7 @@
   html, body { margin: 0; background: var(--paper); color: var(--ink); }
   body { font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.3; width: 1000px; }
   code { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 0.93em; }
-  .page { width: 1000px; height: 980px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+  .page { width: 1000px; height: 1005px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
   h2 { margin: 0 0 8px; font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
   h2 em { text-transform: none; letter-spacing: 0; font-style: normal; font-weight: 500; }
   .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 14px; }
@@ -59,7 +59,7 @@
       <div class="step"><div class="num">1</div><div><b>Start from ChRIS</b><span>Create one and name it, or manage one that stands.</span></div></div>
       <div class="step"><div class="num">2</div><div><b>Choose a profile</b><span>It names its services and the room they need.</span></div></div>
       <div class="step"><div class="num">3</div><div><b>Choose where</b><span>Foundations that stand and fit are offered first.</span></div></div>
-      <div class="step"><div class="num">4</div><div><b>Deploy</b><span>One run: build the foundation if new, then install by its runtime.</span></div></div>
+      <div class="step"><div class="num">4</div><div><b>Deploy</b><span>One run: build a new VM or cluster if needed, then install.</span></div></div>
       <div class="step"><div class="num">5</div><div><b>Declare accounts</b><span>Users and groups are script lines, held by CUBE.</span></div></div>
       <div class="step"><div class="num">6</div><div><b>A person signs in</b><span>Through porter, and is shown to a berth.</span></div></div>
     </div>
@@ -71,8 +71,8 @@
     <div class="row c4">
       <div class="card"><b>profile <code>minimal</code></b><span class="role">the base services</span><p>CUBE, workers, database, cache, messages, pfcon</p></div>
       <div class="card pacs proposed"><b>profile <code>complete</code></b><span class="role">minimal, with DICOM</span><p>adds Orthanc, pfdcm, oxidicom</p></div>
-      <div class="card mise"><b>porter</b><span class="role">the one door, in every ChRIS</span><p>keeps a CUBE token, never a password</p></div>
-      <div class="card mise proposed"><b>porter routes</b><span class="role">to Orthanc</span><p>viewers, and studies arriving over HTTPS</p></div>
+      <div class="card mise"><b>porter</b><span class="role">the one door; optional today</span><p>keeps a CUBE token, never a password</p></div>
+      <div class="card mise proposed"><b>porter in every ChRIS</b><span class="role">required in both profiles</span><p>adds routes to Orthanc: viewers, and studies over HTTPS</p></div>
     </div>
     <div class="row c4" style="margin-top:10px">
       <div class="card mise"><b>berth</b><span class="role">one person's session</span><p>a container on a single host</p></div>
