@@ -24,9 +24,11 @@ Distinguish what an existing system does from what someone proposes to build. Ci
 
 Keep each prose paragraph on one source line and leave a blank line between paragraphs. Avoid em dashes, stock transitions and lists whose only purpose is rhetorical rhythm. Contributors may write free-form notes in their own style.
 
+An architecture chapter follows a stricter form. The xref:{root}docs/writing-style.adoc[chapter writing guide] sets its structure, its standard of evidence, its figures and its length.
+
 == Adding a component chapter
 
-Each component has a directory under `architecture/`. Its `main.adoc` is the chapter a contributor edits, and its `figures/` directory holds any figures it uses. A chapter may include additional source files from its own directory.
+Each component has a directory under `architecture/`. Its `main.adoc` is the chapter a contributor edits, and its `figures/` directory holds the source and the rendered image of each figure it uses. A chapter may include additional source files from its own directory.
 
 For a new component, add the chapter and include it in `architecture/main.adoc`. Add a link to the book's chapter table so people browsing on GitHub can find it. The Makefile discovers the new chapter from the directory name.
 

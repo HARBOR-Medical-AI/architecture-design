@@ -1,0 +1,164 @@
+= Writing an architecture chapter
+ifndef::root[:root: ../]
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/898f99f3bafddb044ce96f3229dde36ca30dd303
+:ref-arc42: (https://docs.arc42.org/section-6/[arc42 runtime view])
+:ref-c4: (https://c4model.com/diagrams/dynamic[C4 dynamic diagram])
+:ref-ieeetran: (https://ctan.org/pkg/ieeetran[IEEEtran])
+ifdef::backend-docbook5[]
+:ref-arc42: pass:[\cite{arc42Runtime}]
+:ref-c4: pass:[\cite{c4Dynamic}]
+:ref-ieeetran: pass:[\cite{shell2015ieeetran}]
+endif::[]
+
+[abstract]
+== Abstract
+
+Each chapter under `architecture/` is written as a scientific paper. The agreed target is a standalone paper of about eight pages in two-column IEEE conference format; the build does not yet produce that format. The chapter is the design of record for one component, and the same source is intended to be submitted for publication once its claims have been demonstrated. This guide fixes the structure, the voice, the standard of evidence and the style of figures that make both uses possible. It applies to architecture chapters only. Notes in `contrib/`, decision records and the guides in `docs/` are outside its scope.
+
+== Introduction
+
+The architecture is divided into nine components, and more than one institution leads them. Without a common form, each chapter would settle its own order of presentation, its own threshold for a supported claim and its own drawing conventions, and a reader moving from Identity to Deployment would have to learn a new document each time. A common form also gives reviewers a fixed set of things to check.
+
+The HARBOR team chose the form of a conference paper. The choice is explained in the next section because it determines everything that follows: the parts a chapter must have, the requirement that it can be read alone, and the length it may reach.
+
+The guide is a default to argue with. An author who departs from it says why in the pull request, and the reviewer judges the reason. The xref:{root}guidelines/main.adoc[authoring guidelines] cover the mechanics that every document shares, such as links, citation syntax and the build.
+
+== One source for the design record and the paper
+
+A chapter serves two readers. The first is a team member who needs to know how a component works, what a neighboring component may rely on, and which questions remain open. The second is a reader outside the project who meets the design as a published paper and has no access to the repository. The team writes one text for both.
+
+A paper's form demands what a design record needs and what an internal document is allowed to omit. An introduction must state a contribution. A background section must place the design among existing systems and standards. An evaluation must show a result, and a discussion must state limits. A chapter that meets those demands has already answered the questions a new team member or a reviewing lead would ask.
+
+The architecture document is owed in any case, as the xref:{root}management/schedule/main.adoc[schedule] records. Writing it once in publishable form avoids a second authoring effort later. A definition, a figure or a piece of evidence is corrected once, in one place, and no separate draft of the paper exists to diverge from the chapter before submission.
+
+Publication exposes the design to review by people who have no stake in it. That scrutiny is consistent with the xref:{root}TENETS.adoc[proposed tenets] on evidence, open release and public benefit.
+
+A paper has named authors. The team's aim is that leads and contributors receive credit for the design work in the form their institutions recognize. Publication is an aim and not an assured outcome.
+
+A paper must stand alone, so a chapter cannot lean on the glossary or on another chapter for the meaning of its terms. Some definitions will therefore be repeated across chapters.
+
+A design record changes, while a paper is fixed at submission. The paper is a snapshot of the chapter at one commit, and the chapter continues to be revised afterward.
+
+A paper reports results. A planning draft has only planned checks, so a chapter becomes ready for submission when its verification section reports what was demonstrated.
+
+A paper's reader cannot open a private repository. Before submission, a citation to private source code has to be replaced by evidence that reader can inspect, and a detailed operational figure has to remain legible on a printed page.
+
+== The parts of a chapter
+
+The order below is the same in every chapter. The headings Abstract, Introduction, Background, Verification, Discussion and Conclusion are fixed, so that a reader can find the same part in any chapter. The sections that present the design are named for the mechanisms they describe.
+
+[cols="1,4",options="header"]
+|===
+| Part | What it does
+
+| Header
+| Records the chapter status, lead institution, technical lead and related schedule sections. This block belongs to the repository. The paper build, when it exists, is to omit it.
+
+| Abstract
+| States the problem, the design proposed and its present status in one paragraph that can be read alone.
+
+| Introduction
+| Identifies the actor, the boundary of the component and the constraint that makes the problem worth solving. It ends by stating the chapter's contribution.
+
+| Background
+| Places the design among existing systems, standards and prior work, with citations. Cited facts about the software HARBOR builds on belong here when they constrain several choices.
+
+| Design
+| Opens with the chapter's central figure and follows one representative case across the component, in sections named for each mechanism. Each choice is given with its reason.
+
+| Verification
+| States the observable result that would show the design works, how to check it, and what has been demonstrated so far.
+
+| Discussion
+| States the limits of the design and the questions that remain open.
+
+| Conclusion
+| Restates the contribution in light of the evidence, in a few sentences.
+|===
+
+Two further sections appear only when they have content. An Interfaces section is added when the author of another component needs a contract to build against. An Implementation section is added when a real deployment illustrates several mechanisms at once. A chapter never carries an empty heading.
+
+=== Following one case
+
+The design sections trace one concrete case from start to finish. For Identity the case might be a researcher's first request at a Spoke. For Deployment it might be the installation of one site through to its first job. Architecture documentation practice uses the same device: arc42 describes a system's behavior through scenarios in its runtime view {ref-arc42}, and the C4 model's dynamic diagram numbers the interactions among elements to show their order {ref-c4}. The case gives the figure a path to number, gives the text an order to follow, and gives the verification section something to test.
+
+=== The test of a finished chapter
+
+After reading the chapter, the author of a neighboring component should be able to explain what happens in the representative case, what they may rely on, and how anyone would check it. A chapter that fails this test is not finished, whatever its length.
+
+== How a section argues
+
+The opening sentences of every section answer three questions: what the section is, how it addresses the chapter's problem, and why the chapter needs it. The prose carries those answers. They are not printed as labels, and a section that cannot answer the third question is removed or merged into another.
+
+A constraint is stated beside the choice it constrains. If a field in an existing system is too short to hold a proposed identifier, that fact appears with the proposal for mapping the identifier, where the reader needs it to follow the reasoning.
+
+An alternative that was set aside is recorded only when the choice turned on it.
+
+Runtime behavior is attributed to the component that performs it, and design choices to the HARBOR team or the person responsible. Requirement words such as _must_ and _may_ are reserved for actual obligations: a contract between components, a schedule commitment, or a policy constraint. They are not used for emphasis.
+
+== Evidence and citation
+
+A chapter makes three kinds of statement, and the reader must be able to tell them apart.
+
+An observed fact describes something that exists: the behavior of a software release, the text of a standard, a published result. Every observed fact carries a citation.
+
+A proposal describes what the team intends to build. The decision carries a reason, and each factual premise it rests on carries a citation. Evidence from other systems may support a proposal before the team has tested it.
+
+A demonstrated result reports what the team has shown. It appears in the verification section with the evidence that supports it.
+
+=== What can be cited
+
+A source is acceptable when a reader can open it and confirm that it supports the sentence. Published papers and standards are cited by DOI or by their stable identifier. Documentation is cited by URL. Source code is cited by repository, file and commit, so that later changes to the code do not change what the citation shows.
+
+Personal communication is not a source. A fact known only from a conversation or a meeting stays out of the chapter until something citable records it. If the chapter needs that fact, it is listed in the Discussion as a question to resolve.
+
+=== Verifying a citation
+
+Every entry is stored in `bibliography/references.bib` and cited in the text as the xref:{root}guidelines/main.adoc[authoring guidelines] describe. Before adding an entry, the author opens the source and confirms that it says what the sentence claims. The reviewer opens it again. A citation added from memory, without the source in view, is treated as an error even when it turns out to be correct.
+
+== Figures
+
+A chapter's figures should tell its story to a reader who looks at nothing else. The central figure opens the design section. The sections that follow describe its regions in order, and numbered markers on the figure trace the representative case, matching the numbered steps in the text.
+
+The team's exemplar is the figure of the ChRIS backend in the mise repository, with the chapter written around it: see {mise}/docs/architecture/cube.adoc[the chapter] and {mise}/docs/images/cube-and-what-it-stands-on.html[the figure source]. A second exemplar, {mise}/docs/architecture/chris-as-a-machine.adoc[ChRIS as a machine], presents the same system as layers. The conventions below are taken from them, except where noted.
+
+* The figure is drawn on a light background in a sans-serif face, with a monospaced face for the names of real things such as programs, files and ports.
+* Each element is a card that gives its name, its role in a few words and two or three lines of fact.
+* Color identifies who owns or supplies an element, and tinted regions group the elements that run in one place. A legend explains both.
+* The legend and caption distinguish what exists from what is proposed. This is a team convention for design chapters; the exemplars describe existing systems only.
+* Solid and dashed lines carry different meanings, and the legend states them.
+* The caption allows the figure to be understood without the surrounding text.
+
+A figure in a paper may span both columns, and no wider. The exemplar was drawn for a wider canvas than a printed page allows, so a chapter figure uses fewer cards and larger type. The test is made on the typeset page at its printed width: a reader can follow the representative case and read every label and the legend.
+
+Figures are kept with their chapter in `architecture/<chapter>/figures/`. Each figure has a source file in HTML and a rendered PNG, and both are committed. This is the one exception to the rule that nothing generated is kept in the repository: GitHub can show a figure in a chapter only when the image is present. The author edits the source and renders it again. The PNG is never edited directly.
+
+== Language
+
+A chapter read alone is intelligible only if each term means one thing and is defined where the reader meets it. The rules in this section keep the vocabulary the same across chapters and the source easy to review.
+
+A term is defined where the chapter first uses it, even when the xref:{root}docs/glossary.adoc[glossary] also defines it. The chapter uses the glossary's term and its definition, so that the vocabulary stays the same across chapters while each chapter can still be read alone.
+
+An abbreviation is expanded at its first use in each chapter. A quantity is given with its unit and its source. Chapters use American spelling.
+
+Each paragraph occupies one source line, and a blank line separates paragraphs. Chapters do not use em dashes or stock transitions.
+
+== Length
+
+The target length of a chapter is about eight pages in two-column IEEE conference format, including its figures and references. The length is the chief architect's choice. The IEEEtran document class typesets that format {ref-ieeetran}. A word budget will be stated here once the first chapter has been typeset and measured. The limit is a discipline as well as a publishing constraint. A component that cannot be explained in that space is usually two components, or one whose design has not yet been decided.
+
+== Building and review
+
+A chapter is intended to be built in two ways. Alone, it is to be typeset as a two-column paper. Assembled with the other chapters, it becomes part of the architecture book, which remains a single-column report. Today both are built with the same single-column template, using the commands in the xref:{root}docs/building.adoc[build guide].
+
+A change to a chapter reaches `main` through a pull request, as the xref:{root}docs/hygiene.adoc[contribution guide] explains. Before opening it, the author confirms that the documents build without warnings. The reviewer then checks the chapter against this guide and its sources: that each cited source supports its sentence, that the representative case can be followed through the figure, and that observed facts, proposals and demonstrated results are distinguishable.
+
+== Not yet in place
+
+Three parts of this guide describe an intention that the repository does not yet support.
+
+The build does not yet produce the two-column paper. A chapter built alone is typeset with the single-column template used for the book, and it prints the repository header block.
+
+The build does not render figures. Until it does, the author renders the PNG by hand.
+
+No automatic check enforces the rules on length, em dashes or uncited bibliography entries. They are checked in review. The word budget and a minimum type size for figures are not yet set.
