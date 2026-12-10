@@ -1,0 +1,48 @@
+= 0004: Is a site's foundation a separate thing from the ChRIS that runs on it?
+ifndef::root[:root: ../]
+:status: decided
+:opened: 2026-12-09
+:decided: 2026-12-09
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/907c7ae1dd3c3125f30748f7fce032d66ecf9c34
+
+Status: *{status}* on {decided}
+
+== Question
+
+An operator who stands up a site builds somewhere for the software to run and then installs ChRIS there. Should the design treat these as one procedure for each kind of infrastructure, or as two separate things with a fixed contract between them?
+
+== Why the choice matters
+
+The xref:{root}TENETS.adoc[proposed tenet 8] asks for one standard package stood up by automation. A site may run on a virtual machine, on an OpenShift cluster or on a server the institution already owns. If the installation of ChRIS is written once for each of these, the package is no longer one package, and each new kind of infrastructure adds a new installation path to maintain and test.
+
+The stratus design in the mise repository first kept ChRIS as one panel of the controller for a machine or a cluster. Its own text records why that did not hold: ChRIS already reached targets that no controller built, and the record of a ChRIS was stored as part of the record of its virtual machine. See {mise}/docs/stratus.adoc#d18[decision D18 and its amendment of 2026-12-09].
+
+== Options
+
+. *One procedure for each kind of infrastructure.* Each procedure is simple to read. The ChRIS steps are repeated in each, and they can drift apart.
+. *Two things and a contract.* A _foundation_ is a place with no application on it. A ChRIS is a named deployment that targets a foundation and reads only a fixed set of facts about it.
+
+== Decision
+
+Rudolph Pienaar chose the second option on 2026-12-09. The decision has three parts.
+
+*A foundation and the ChRIS on it are separate.* After proposing a "substrate" part that specializes into a virtual machine and OpenShift and a "ChRIS" part that is the same across all of them, Rudolph ruled: "record the substrate/ChRIS split as a D18 amendment". The foundation has its own controls for its specification, its services and its teardown, and a cluster has one more for OpenShift. A ChRIS has one set of controls, identified by the name of that ChRIS, and they are the same on every foundation.
+
+*There are three kinds of foundation:* a virtual machine, an OpenShift cluster, and a host on the metal, which is either a host reached over SSH or the local machine. Rudolph: "This could also have a deployment target as a 'single machine' too, i.e. 'on the metal'". A host on the metal has no build step. Its teardown removes the ChRIS and never the host. In the present implementation a virtual machine or a cluster is built on Oracle Cloud Infrastructure.
+
+*The target contract is all that the ChRIS layer reads of a foundation.* The table follows the {mise}/docs/stratus.adoc#d18-split[amendment's table]. The wording here is a summary and was not dictated by Rudolph.
+
+[cols="1,4",options="header"]
+|===
+| Fact | Meaning
+
+| Room | The size of a machine or host, or the free capacity of a cluster. It is checked against the minimum that the chosen profile needs.
+| Address | The network address and DNS name.
+| Way in | Open ports on a machine or host, or a Route on a cluster.
+| Runtime | Docker Compose or Kubernetes. The ChRIS layer selects its installation method by runtime and never by the kind of foundation.
+| Berths | Whether the foundation can run a container for each signed-in person.
+| Owned | Whether the stratus tool built the foundation, and therefore whether a teardown may remove it.
+| Cost | What the foundation bills.
+|===
+
+The xref:{root}architecture/deployment/main.adoc[deployment chapter] carries the design that follows from this decision.

@@ -1,0 +1,38 @@
+= 0007: Which system owns a site's local accounts and groups?
+ifndef::root[:root: ../]
+:status: decided
+:opened: 2026-12-09
+:decided: 2026-12-09
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/907c7ae1dd3c3125f30748f7fce032d66ecf9c34
+
+Status: *{status}* on {decided}
+
+== Question
+
+A person who works at a site needs an account there, membership of groups, and a place to sign in. Does the standard package include an identity provider for this, or does ChRIS hold the accounts itself?
+
+== Scope
+
+This record concerns the local accounts of one site. It does not decide who issues the identifier that lets one site recognize a requester from another. That question remains open in xref:{root}decisions/0003-identity-mint-authority.adoc[decision 0003], and nothing here selects among its options.
+
+== Why the choice matters
+
+An identity provider is a service to install, configure, back up and upgrade at every site. It can give one sign-on across several web interfaces, at the cost of a further service and its database at the site.
+
+The ChRIS backend (CUBE) already holds accounts and groups, and the xref:{root}architecture/identity/main.adoc[identity chapter] cites the code. The porter service of the mise stack signs a person in by posting the password to CUBE's `auth-token/` endpoint and keeping only the token that CUBE returns ({mise}/apps/porter/src/cube/auth.ts[auth.ts]).
+
+== Options
+
+. *An identity provider in the base package.* One sign-on covers every web interface at the site. Every site runs and maintains the provider.
+. *CUBE owns accounts and groups, and porter is the only way in.* No further service is installed. Any web interface that CUBE does not protect has to be reached through porter.
+
+== Decision
+
+Rudolph Pienaar chose the second option on 2026-12-09. The proposal put to him was that the base package has no Authentik, that CUBE owns accounts and groups, and that porter is the one door. He answered: "agree".
+
+The consequences are these.
+
+* An operator creates accounts and assigns groups with lines of a deployment script, using the stratus commands `chris user add` and `chris user mod --groups`. The {mise}/docs/stratus.adoc#d17[stratus design] describes `chris user add`.
+* A person who has lost a password is helped by an administrator, who runs `chris passwd <user>`. There is no self-service recovery.
+* The Orthanc web interface, with its Explorer 2 and OHIF viewers, is reached only through a new route in porter. The route passes requests to Orthanc for a signed-in person who belongs to a named CUBE group. This route does not exist yet.
+* A site that needs an identity provider of its own takes a variant profile, as xref:{root}decisions/0006-chris-profiles.adoc[decision 0006] provides.

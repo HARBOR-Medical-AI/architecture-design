@@ -67,6 +67,8 @@ $(BUILD)/xml/$(1).xml: $(2) $$($(1)_DEPS) | $(BUILD)/xml
 $(BUILD)/tex/$(1).tex: $(BUILD)/xml/$(1).xml $(TEMPLATE) $(BIB_FILES) scripts/cites_fix.py | $(BUILD)/tex
 	pandoc $$< -f docbook -t latex --template=$(TEMPLATE) --resource-path=$(dir $(2)):. $(PANDOC_FLAGS) -o $$@
 	python3 scripts/cites_fix.py $$@ $(BIB_FILES)
+	@# LaTeX is compiled outside the repository, so a chapter figure is named by its full path.
+	sed -i -E 's#\{(\.\./)+(architecture/[^}]*/figures/)#{$(CURDIR)/\2#g' $$@
 endef
 
 $(eval $(call adoc_document,tenets,TENETS.adoc,))

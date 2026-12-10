@@ -1,0 +1,31 @@
+= 0005: In what order does an operator make the choices that stand up a site?
+ifndef::root[:root: ../]
+:status: decided
+:opened: 2026-12-09
+:decided: 2026-12-10
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/907c7ae1dd3c3125f30748f7fce032d66ecf9c34
+
+Status: *{status}* on {decided}
+
+== Question
+
+Standing up a site involves three choices: whether to create a ChRIS or manage one that exists, which set of services it runs, and where it runs. In what order does the tool ask for them?
+
+== Why the choice matters
+
+The order decides what the operator must know before starting. A procedure that begins with infrastructure asks a hospital's staff to choose a machine size before they know what the software needs. xref:{root}decisions/0004-foundation-and-chris.adoc[Decision 0004] separates the ChRIS from its foundation, which makes it possible to begin with either.
+
+== Options
+
+. *Begin with the foundation.* The operator builds or selects a place and then installs ChRIS on it. This is the order in which the work is carried out.
+. *Begin with ChRIS.* The operator states what is wanted, and the tool then offers the places that can hold it.
+
+== Decision
+
+Rudolph Pienaar chose the second option on 2026-12-09 and settled the last part on 2026-12-10.
+
+*The procedure starts from ChRIS.* Rudolph: "starting with 'ChRIS' which then checks/shows places this stratus knows ChRIS exists with an option to 'Create new ChRIS' or 'Manage existing ChRIS' ... The former then asks the user 'Where' and offers what stratus knows -- metal, VM, OpenShift".
+
+*The profile is chosen before the place.* Rudolph: "yes, profile before where". The profile states the minimum capacity it needs, so the list of places can be checked against it. xref:{root}decisions/0006-chris-profiles.adoc[Decision 0006] defines the profiles.
+
+*The places are listed with those that stand and fit first.* A new ChRIS is asked its name, then its profile, then where. The list gives first the foundations that already stand and have enough room, each with its room beside the profile's minimum. It then gives the new ones that could be made: a virtual machine on the cloud, a cluster on the cloud, or a host named by the operator. A place that is too small is reported as a fact, with the amount by which it falls short, and is not offered as a choice. Rudolph ruled on this on 2026-12-10: "agree". Reusing a foundation that stands is the cheapest answer, and the order puts it in view before anyone builds a new one. The {mise}/docs/stratus.adoc#d18-split[stratus design] records the ruling.

@@ -5,6 +5,7 @@ ifndef::root[:root: ../../]
 :institution: unassigned
 :lead: unassigned
 :rows: 4.4
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/907c7ae1dd3c3125f30748f7fce032d66ecf9c34
 :chris: https://github.com/HARBOR-Medical-AI/ChRIS_ultron_backEnd/blob/8e14defa61a1104e0f346bf72af313ce1986916f/chris_backend
 :ref-uuid: (https://www.rfc-editor.org/rfc/rfc9562[RFC 9562])
 :ref-passport: (https://doi.org/10.1016/j.xgen.2021.100030[Voisin et al.])
@@ -32,6 +33,14 @@ ChRIS manages the local accounts used to run imaging applications. In the backen
 The backend can authenticate against an LDAP directory and create the local account on first login. The production settings examined here configure LDAP and Django authentication. The federation design still needs a way to accept an identity provider's OpenID Connect assertion and link it to that account. See the {chris}/config/settings/production.py[authentication settings].
 
 The current design notes place user attribution in the ChRIS database. How the compute service receives or recovers the requester's identity during a run still needs verification.
+
+== Accounts within one site
+
+A site's own accounts are a separate matter from the federation identifier, and they are settled first because a site has to admit its own people before it can admit anyone else's. xref:{root}decisions/0007-site-local-accounts.adoc[Decision 0007] places a site's accounts and groups in ChRIS and installs no separate identity provider in the standard package. The decision does not select among the options of decision 0003.
+
+People enter a site through one service, called porter. It posts a person's password to the ChRIS backend's `auth-token/` endpoint once, keeps the token that is returned and retains no password ({mise}/apps/porter/src/cube/auth.ts[auth.ts]). An operator creates accounts and assigns groups with lines of the site's deployment script, as the xref:{root}architecture/deployment/main.adoc[deployment chapter] describes. An administrator resets a lost password; a person cannot recover one unaided.
+
+One consequence needs new software. The Orthanc DICOM server has a web interface that ChRIS does not protect. Under decision 0007, that interface is to be reached only through a route in porter that admits a signed-in member of a named ChRIS group. The route is proposed and not built.
 
 == Decisions still open
 

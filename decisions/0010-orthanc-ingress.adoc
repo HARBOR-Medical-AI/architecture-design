@@ -1,0 +1,36 @@
+= 0010: How do studies from outside reach a site's Orthanc?
+ifndef::root[:root: ../]
+:status: decided
+:opened: 2026-12-10
+:decided: 2026-12-10
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/907c7ae1dd3c3125f30748f7fce032d66ecf9c34
+:push: https://github.com/FNNDSC/pl-orthanc_push/blob/3361de9bf2c518ece32cd5ba036575c7d586d179
+
+Status: *{status}* on {decided}
+
+== Question
+
+The `complete` profile of xref:{root}decisions/0006-chris-profiles.adoc[decision 0006] includes the Orthanc DICOM server. A sender outside the site has studies to deliver to it. Which protocol carries them in, and through which entry point?
+
+== Why the choice matters
+
+The classic DICOM network protocol, whose store operation is called C-STORE, is not HTTP and conventionally uses port 4242 on Orthanc. The target contract of xref:{root}decisions/0004-foundation-and-chris.adoc[decision 0004] gives a cluster's way in as a Route. A Route is understood to carry HTTP, HTTPS and TLS traffic that names its host, and not an arbitrary TCP protocol. The source offered for this is the https://docs.redhat.com/en/documentation/openshift_container_platform/4.21/html/ingress_and_load_balancing/routes[OpenShift documentation on Routes]. Its wording is to be confirmed before the statement enters a chapter. Admitting classic DICOM from outside would therefore add a second way in on a cluster and a second open port on every foundation.
+
+== Options
+
+. *A load balancer for the DICOM port.* Any DICOM sender can deliver. The site exposes a port that carries no authentication of its own.
+. *DICOM over TLS through a passthrough Route.* The port is not opened in clear text. The sender has to support DICOM over TLS and present the host's name.
+. *HTTPS only.* Studies arrive as web requests through the entry point the site already has. A sender that speaks only classic DICOM cannot deliver directly.
+
+== Decision
+
+Rudolph Pienaar chose the third option on 2026-12-10: "sure option 3... agreed".
+
+Studies reach a site's Orthanc from outside only over HTTPS, through porter, the same service that carries the Orthanc viewers to a browser. The sender uses Orthanc's REST upload (`POST /instances`) or the DICOMweb store transaction (STOW-RS), and authenticates with a token issued by porter. No DICOM port is opened to the internet. Classic DICOM runs only inside the foundation, where Orthanc forwards studies to oxidicom and so into CUBE. The {mise}/docs/stratus.adoc#d18-split[stratus design] records the ruling.
+
+The choice matches how an existing ChRIS plugin already delivers studies. The `pl-orthanc_push` plugin uploads each file to Orthanc's REST interface through the `orthanc-api-client` library and then asks Orthanc to send the instances on to a named DICOM peer ({push}/orthanc_push/orthanc_push.py[orthanc_push.py]).
+
+Two consequences follow.
+
+* The plugin signs in to Orthanc with a user name and password today. Behind porter it is to present a porter token instead, which also removes the Orthanc password from the parameters of the pipelines that run the plugin. This change is not built.
+* A sender that can speak only C-STORE, such as a scanner that pushes directly, is a later variant: a network load balancer on port 4242 restricted to that sender's addresses. It is never part of the base package.

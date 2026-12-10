@@ -12,6 +12,13 @@ A decision record follows one design question from the proposal to the outcome. 
 | xref:{root}decisions/0001-adopt-tenets.adoc[0001] | Should the team adopt the ten proposed design principles, and how should it resolve a conflict between them?
 | xref:{root}decisions/0002-open-weight-release.adoc[0002] | Which federated training runs should result in a public release of the model weights?
 | xref:{root}decisions/0003-identity-mint-authority.adoc[0003] | Who issues the identifier that lets a Spoke recognize a requester?
+| xref:{root}decisions/0004-foundation-and-chris.adoc[0004] | Is a site's foundation a separate thing from the ChRIS that runs on it?
+| xref:{root}decisions/0005-standup-journey.adoc[0005] | In what order does an operator make the choices that stand up a site?
+| xref:{root}decisions/0006-chris-profiles.adoc[0006] | How does an operator choose which services a site runs?
+| xref:{root}decisions/0007-site-local-accounts.adoc[0007] | Which system owns a site's local accounts and groups?
+| xref:{root}decisions/0008-berths-on-cluster.adoc[0008] | Do berths run on a cluster?
+| xref:{root}decisions/0009-berth-uid-on-openshift.adoc[0009] | Which user ID does a berth on OpenShift run under?
+| xref:{root}decisions/0010-orthanc-ingress.adoc[0010] | How do studies from outside reach a site's Orthanc?
 |===
 
 == Raise a question or supply evidence

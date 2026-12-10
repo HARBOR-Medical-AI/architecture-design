@@ -1,0 +1,31 @@
+= 0009: Which user ID does a berth on OpenShift run under?
+ifndef::root[:root: ../]
+:status: decided
+:opened: 2026-12-10
+:decided: 2026-12-10
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/907c7ae1dd3c3125f30748f7fce032d66ecf9c34
+
+Status: *{status}* on {decided}
+
+== Question
+
+xref:{root}decisions/0008-berths-on-cluster.adoc[Decision 0008] puts berths on the cluster as pods. On a single host, the launcher starts each berth with the user ID and group ID that the ChRIS backend (CUBE) holds for that person ({mise}/docs/berths.adoc#settled[berth design]). Does a berth pod on OpenShift need the same IDs, and if so how does it obtain them?
+
+== Why the choice matters
+
+Under OpenShift's default restricted security context constraint, a pod's user ID is taken from a range recorded on its namespace, so a pod cannot simply ask for the ID that CUBE holds. The source offered for this is the https://docs.redhat.com/en/documentation/openshift_container_platform/4.21/html/authentication_and_authorization/managing-pod-security-policies[OpenShift documentation on security context constraints]. Its wording is to be confirmed before the statement enters a chapter. Running under CUBE's IDs would therefore require a custom constraint that a cluster administrator has to accept at every site.
+
+== Options
+
+. *A narrow security context constraint.* It allows a fixed range of user IDs that covers CUBE's, with no privilege and no access to the host, and it is granted only to the service account that runs berth pods.
+. *The user ID that OpenShift assigns.* The berth runs under the default constraint. The pod's `fsGroup` setting gives the person's volumes to the pod when they are mounted.
+
+== Decision
+
+Rudolph Pienaar chose the second option on 2026-12-10: "agree -- lock that in".
+
+A berth on a cluster runs under the cluster's default restricted constraint, as the user ID that OpenShift assigns from the namespace's range and not as the person's CUBE user ID. The pod's `fsGroup` gives the person's home and work volume claims to the pod on mount. No custom constraint is needed, and neither is the short-lived root helper that prepares new volumes on a single host.
+
+The reason is that a berth touches only its own volumes. It downloads the data a person works on and uploads results through CUBE's API with that person's token, so no storage outside the berth checks the number the berth runs under. The {mise}/docs/berths.adoc#settled[berth design] records this among its settled points.
+
+A narrow constraint becomes necessary only if berths ever mount shared storage that checks CUBE's numeric IDs, such as a laboratory's NFS share. That would be a separate decision.
