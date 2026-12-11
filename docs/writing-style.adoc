@@ -13,7 +13,7 @@ endif::[]
 [abstract]
 == Abstract
 
-Each chapter under `architecture/` is written as a scientific paper. The agreed target is a standalone paper of about eight pages in two-column IEEE conference format; the build does not yet produce that format. The chapter is the design of record for one component, and the same source is intended to be submitted for publication once its claims have been demonstrated. This guide fixes the structure, the voice, the standard of evidence and the style of figures that make both uses possible. It applies to architecture chapters only. Notes in `contrib/`, decision records and the guides in `docs/` are outside its scope.
+Each chapter under `architecture/` is written as a scientific paper. The agreed target is a standalone paper of about eight pages in two-column IEEE conference format; the build does not yet produce that format. The chapter is the design of record for one component, and the same source is intended to be submitted for publication once its claims have been demonstrated. This guide fixes the narrative that governs a chapter, the structure, the voice, the standard of evidence and the style of figures that make both uses possible. It applies to architecture chapters only. Notes in `contrib/`, decision records and the guides in `docs/` are outside its scope.
 
 == Introduction
 
@@ -27,7 +27,7 @@ The guide is a default to argue with. An author who departs from it says why in 
 
 A chapter serves two readers. The first is a team member who needs to know how a component works, what a neighboring component may rely on, and which questions remain open. The second is a reader outside the project who meets the design as a published paper and has no access to the repository. The team writes one text for both.
 
-A paper's form demands what a design record needs and what an internal document is allowed to omit. An introduction must state a contribution. A background section must place the design among existing systems and standards. An evaluation must show a result, and a discussion must state limits. A chapter that meets those demands has already answered the questions a new team member or a reviewing lead would ask.
+A paper's form demands what a design record needs and what an internal document is allowed to omit. An introduction must state a contribution and place the design among existing systems and standards. A results section must show a result, and a discussion must state limits. A chapter that meets those demands has already answered the questions a new team member or a reviewing lead would ask.
 
 The architecture document is owed in any case, as the xref:{root}management/schedule/main.adoc[schedule] records. Writing it once in publishable form avoids a second authoring effort later. A definition, a figure or a piece of evidence is corrected once, in one place, and no separate draft of the paper exists to diverge from the chapter before submission.
 
@@ -39,13 +39,31 @@ A paper must stand alone, so a chapter cannot lean on the glossary or on another
 
 A design record changes, while a paper is fixed at submission. The paper is a snapshot of the chapter at one commit, and the chapter continues to be revised afterward.
 
-A paper reports results. A planning draft has only planned checks, so a chapter becomes ready for submission when its verification section reports what was demonstrated.
+A paper reports results. A planning draft has only planned checks, so a chapter becomes ready for submission when its Results section reports what was demonstrated.
 
 A paper's reader cannot open a private repository. Before submission, a citation to private source code has to be replaced by evidence that reader can inspect, and a detailed operational figure has to remain legible on a printed page.
 
+== The narrative comes first
+
+A chapter tells one story in one voice. A chapter assembled from separate decisions, each given its own section as it arrived, reads as an inventory and loses the reader. The narrative file prevents that.
+
+Every chapter has a file `architecture/<chapter>/narrative.md` beside its `main.adoc`. The narrative is the argument of the chapter on about one page; `main.adoc` adds the detail, the figures and the references. The narrative can be read alone, by a person or by an agent, and after reading it the reader knows what the chapter claims and in what order.
+
+A narrative has these parts.
+
+* The spine: the claim the whole chapter argues, in a few sentences.
+* The reader: who the chapter is written for and what they want to learn.
+* The words: the few terms the chapter depends on, each with one meaning.
+* The arc: a numbered list of points under the fixed parts of a chapter. Each point states one claim and names the evidence or source that supports it.
+* What lies outside the chapter, and where that material belongs instead.
+* The voice and the target length.
+* The sources the chapter needs, marked as present in the bibliography or still to be added.
+
+The chief architect approves the narrative before the prose is written. The chapter is then drafted in one pass against it. A paragraph in `main.adoc` that serves no point in the narrative is cut. When the argument changes, the narrative is changed first and the affected sections are written again; a new decision is not patched into the chapter as an added paragraph. Decisions are recorded in `decisions/`, and a chapter narrates only those its story needs.
+
 == The parts of a chapter
 
-The order below is the same in every chapter. The headings Abstract, Introduction, Background, Verification, Discussion and Conclusion are fixed, so that a reader can find the same part in any chapter. The sections that present the design are named for the mechanisms they describe.
+A chapter as a whole answers three questions in order: what the thing is, how the team designs and builds it, and why it is done that way. The parts below carry that order and are the same in every chapter. The headings Abstract, Introduction, Methods, Results, Discussion and Conclusion are fixed, so that a reader can find the same part in any chapter. The sections inside Methods are named for the mechanisms they describe.
 
 [cols="1,4",options="header"]
 |===
@@ -55,32 +73,31 @@ The order below is the same in every chapter. The headings Abstract, Introductio
 | Records the chapter status, lead institution, technical lead and related schedule sections. This block belongs to the repository. The paper build, when it exists, is to omit it.
 
 | Abstract
-| States the problem, the design proposed and its present status in one paragraph that can be read alone.
+| States the problem, the design proposed and its present status in one paragraph that can be read alone. It is written last, from the finished chapter.
 
 | Introduction
-| Identifies the actor, the boundary of the component and the constraint that makes the problem worth solving. It ends by stating the chapter's contribution.
+| Says what the subject is and why it matters, what exists today and how it is done, with citations, and what this design does instead. It ends by stating the chapter's contribution.
 
-| Background
-| Places the design among existing systems, standards and prior work, with citations. Cited facts about the software HARBOR builds on belong here when they constrain several choices.
+| Methods
+| Presents the design: what the team builds and how. It opens with the chapter's central figure, follows one representative case, and shows real examples such as a script or a session. Each choice is given with its reason.
 
-| Design
-| Opens with the chapter's central figure and follows one representative case across the component, in sections named for each mechanism. Each choice is given with its reason.
-
-| Verification
-| States the observable result that would show the design works, how to check it, and what has been demonstrated so far.
+| Results
+| Reports what was run and what it showed, with the evidence. A check that has not been run is reported as planned and is kept apart from the checks that have.
 
 | Discussion
-| States the limits of the design and the questions that remain open.
+| Weighs the design: the considerations that cut across it, such as security and state, its limits, and the questions that remain open.
 
 | Conclusion
-| Restates the contribution in light of the evidence, in a few sentences.
+| Restates the spine in light of the evidence, in a few sentences. It adds no new material.
 |===
 
 Two further sections appear only when they have content. An Interfaces section is added when the author of another component needs a contract to build against. An Implementation section is added when a real deployment illustrates several mechanisms at once. A chapter never carries an empty heading.
 
+A chapter whose subject is a design argument and has nothing yet to run keeps the same headings, and its Results section states what would show the design works and what has been demonstrated so far.
+
 === Following one case
 
-The design sections trace one concrete case from start to finish. For Identity the case might be a researcher's first request at a Spoke. For Deployment it might be the installation of one site through to its first job. Architecture documentation practice uses the same device: arc42 describes a system's behavior through scenarios in its runtime view {ref-arc42}, and the C4 model's dynamic diagram numbers the interactions among elements to show their order {ref-c4}. The case gives the figure a path to number, gives the text an order to follow, and gives the verification section something to test.
+The Methods sections trace one concrete case from start to finish. For Identity the case might be a researcher's first request at a Spoke. For Deployment it might be the installation of one site through to its first job. Architecture documentation practice uses the same device: arc42 describes a system's behavior through scenarios in its runtime view {ref-arc42}, and the C4 model's dynamic diagram numbers the interactions among elements to show their order {ref-c4}. The case gives the figure a path to number, gives the text an order to follow, and gives the Results section something to test.
 
 === The test of a finished chapter
 
@@ -88,7 +105,7 @@ After reading the chapter, the author of a neighboring component should be able 
 
 == How a section argues
 
-The opening sentences of every section answer three questions: what the section is, how it addresses the chapter's problem, and why the chapter needs it. The prose carries those answers. They are not printed as labels, and a section that cannot answer the third question is removed or merged into another.
+Each section makes one claim, the one its point in the narrative states, and gives the evidence for it. The questions of what, how and why are answered by the chapter as a whole, across its parts; they are not asked again at the head of every section, where the repeated opening reads as a form being filled in. A section that serves no point in the narrative is removed or merged into another.
 
 A constraint is stated beside the choice it constrains. If a field in an existing system is too short to hold a proposed identifier, that fact appears with the proposal for mapping the identifier, where the reader needs it to follow the reasoning.
 
@@ -104,7 +121,9 @@ An observed fact describes something that exists: the behavior of a software rel
 
 A proposal describes what the team intends to build. The decision carries a reason, and each factual premise it rests on carries a citation. Evidence from other systems may support a proposal before the team has tested it.
 
-A demonstrated result reports what the team has shown. It appears in the verification section with the evidence that supports it.
+A demonstrated result reports what the team has shown. It appears in the Results section with the evidence that supports it.
+
+Whether a section describes what exists or what is proposed is stated once, at its head. The qualification is not repeated in each sentence, and a claim that a citation already supports is not hedged again.
 
 === What can be cited
 
@@ -118,7 +137,7 @@ Every entry is stored in `bibliography/references.bib` and cited in the text as 
 
 == Figures
 
-A chapter's figures should tell its story to a reader who looks at nothing else. The central figure opens the design section. The sections that follow describe its regions in order, and numbered markers on the figure trace the representative case, matching the numbered steps in the text.
+A chapter's figures should tell its story to a reader who looks at nothing else. The central figure opens the Methods section. The sections that follow describe its regions in order, and numbered markers on the figure trace the representative case, matching the numbered steps in the text.
 
 The team's exemplar is the figure of the ChRIS backend in the mise repository, with the chapter written around it: see {mise}/docs/architecture/cube.adoc[the chapter] and {mise}/docs/images/cube-and-what-it-stands-on.html[the figure source]. A second exemplar, {mise}/docs/architecture/chris-as-a-machine.adoc[ChRIS as a machine], presents the same system as layers. The conventions below are taken from them, except where noted.
 
@@ -139,9 +158,11 @@ A chapter read alone is intelligible only if each term means one thing and is de
 
 A term is defined where the chapter first uses it, even when the xref:{root}docs/glossary.adoc[glossary] also defines it. The chapter uses the glossary's term and its definition, so that the vocabulary stays the same across chapters while each chapter can still be read alone.
 
+The name of a software tool is set in code type, in the lowercase form a person types at a command line: `ansible`, `terraform`, `helm`, `stratus`. The rule covers the narrative file and the chapter alike. Names of systems, platforms and organizations, such as ChRIS, OpenShift and Red Hat, are set as ordinary words.
+
 An abbreviation is expanded at its first use in each chapter. A quantity is given with its unit and its source. Chapters use American spelling.
 
-Each paragraph occupies one source line, and a blank line separates paragraphs. Chapters do not use em dashes or stock transitions.
+Each paragraph occupies one source line, and a blank line separates paragraphs. The rule holds for the narrative file as well. Chapters do not use em dashes or stock transitions.
 
 == Length
 
@@ -151,7 +172,7 @@ The target length of a chapter is about eight pages in two-column IEEE conferenc
 
 A chapter is intended to be built in two ways. Alone, it is to be typeset as a two-column paper. Assembled with the other chapters, it becomes part of the architecture book, which remains a single-column report. Today both are built with the same single-column template, using the commands in the xref:{root}docs/building.adoc[build guide].
 
-A change to a chapter reaches `main` through a pull request, as the xref:{root}docs/hygiene.adoc[contribution guide] explains. Before opening it, the author confirms that the documents build without warnings. The reviewer then checks the chapter against this guide and its sources: that each cited source supports its sentence, that the representative case can be followed through the figure, and that observed facts, proposals and demonstrated results are distinguishable.
+A change to a chapter reaches `main` through a pull request, as the xref:{root}docs/hygiene.adoc[contribution guide] explains. Before opening it, the author confirms that the documents build without warnings. The reviewer then checks the chapter against its narrative, this guide and its sources: that every paragraph serves a point in the narrative, that each cited source supports its sentence, that the representative case can be followed through the figure, and that observed facts, proposals and demonstrated results are distinguishable.
 
 == Not yet in place
 
