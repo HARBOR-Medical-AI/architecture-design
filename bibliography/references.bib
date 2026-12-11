@@ -141,38 +141,94 @@
   note   = {Design document \texttt{docs/stratus.adoc}, HARBOR-Medical-AI/mise, commit 352a0fba. \url{https://github.com/HARBOR-Medical-AI/mise/blob/352a0fba9a14cf6697f2a50291fe542015b9bdb0/docs/stratus.adoc}}
 }
 
-@manual{miseBerths,
-  author = {{HARBOR-Medical-AI}},
-  title  = {Berths: one person's place in a spoke},
-  note   = {Design document \texttt{docs/berths.adoc}, HARBOR-Medical-AI/mise, commit 352a0fba. \url{https://github.com/HARBOR-Medical-AI/mise/blob/352a0fba9a14cf6697f2a50291fe542015b9bdb0/docs/berths.adoc}}
+@inproceedings{pahl2025iac,
+  author    = {Pahl, Claus and Gunduz, Niyazi Gokberk and Sezen, {\"O}vg{\"u}m Can and Ghamgosar, Ali and El Ioini, Nabil},
+  title     = {Infrastructure as Code: Technology Review and Research Challenges},
+  booktitle = {Proceedings of the 15th International Conference on Cloud Computing and Services Science ({CLOSER}), Volume 1},
+  publisher = {SciTePress},
+  year      = {2025},
+  pages     = {151--158},
+  doi       = {10.5220/0013247700003950}
 }
 
-@manual{misePorterAuth,
-  author = {{HARBOR-Medical-AI}},
-  title  = {porter: trading a password for a {CUBE} token},
-  note   = {Source file \texttt{apps/porter/src/cube/auth.ts}, HARBOR-Medical-AI/mise, commit 352a0fba. \url{https://github.com/HARBOR-Medical-AI/mise/blob/352a0fba9a14cf6697f2a50291fe542015b9bdb0/apps/porter/src/cube/auth.ts}}
+@article{rahman2019iacmapping,
+  author  = {Rahman, Akond and Mahdavi-Hezaveh, Rezvan and Williams, Laurie},
+  title   = {Where Are The Gaps? {A} Systematic Mapping Study of Infrastructure as Code Research},
+  journal = {Information and Software Technology},
+  year    = {2019},
+  doi     = {10.1016/j.infsof.2018.12.004},
+  note    = {Preprint: arXiv:1807.04872}
 }
 
-@manual{miseProfiles,
-  author = {{HARBOR-Medical-AI}},
-  title  = {stratus: {ChRIS} deployment profiles},
-  note   = {Source file \texttt{packages/stratus/src/chris/profiles.ts}, HARBOR-Medical-AI/mise, commit 352a0fba. \url{https://github.com/HARBOR-Medical-AI/mise/blob/352a0fba9a14cf6697f2a50291fe542015b9bdb0/packages/stratus/src/chris/profiles.ts}}
+@manual{ansiblePlaybooks,
+  author = {{Ansible project contributors}},
+  title  = {Ansible playbooks},
+  note   = {Ansible documentation, source file \texttt{playbooks\_intro.rst}, ansible/ansible-documentation, commit f345cdf4. \url{https://github.com/ansible/ansible-documentation/blob/f345cdf4469ffe7ed6691121a46b6cae0add6eac/docs/docsite/rst/playbook_guide/playbooks_intro.rst}}
 }
 
-@manual{openshiftScc,
+@manual{ansibleCommand,
+  author = {{Ansible project contributors}},
+  title  = {ansible.builtin.command module: execute commands on targets},
+  note   = {Ansible documentation, \url{https://docs.ansible.com/ansible/latest/collections/ansible/builtin/command_module.html}}
+}
+
+@manual{redhatAnsiblePlatform,
   author = {{Red Hat}},
-  title  = {About pre-allocated security context constraints values},
-  note   = {OpenShift Container Platform documentation, 4.19 branch, module \texttt{security-context-constraints-pre-allocated-values.adoc}, commit d389e92a. \url{https://github.com/openshift/openshift-docs/blob/d389e92a7ed074de883098323cd4f610a55fd5ce/modules/security-context-constraints-pre-allocated-values.adoc}}
+  title  = {{Red Hat Ansible Automation Platform}},
+  note   = {Product page, \url{https://www.redhat.com/en/technologies/management/ansible}}
 }
 
-@manual{openshiftRoute,
-  author = {{Red Hat}},
-  title  = {{OpenShift} {API}: route types},
-  note   = {Source file \texttt{route/v1/types.go}, openshift/api, 4.19 branch, commit 3e5cec41. \url{https://github.com/openshift/api/blob/3e5cec41451c4adf9642fe6fb80a71c2fd4e6b3c/route/v1/types.go}}
+@manual{terraformIntro,
+  author = {{HashiCorp}},
+  title  = {What is {Terraform}?},
+  note   = {Terraform documentation, \url{https://developer.hashicorp.com/terraform/intro}}
 }
 
-@manual{kubernetesSecurityContext,
-  author = {{The Kubernetes Authors}},
-  title  = {Configure a Security Context for a Pod or Container},
-  note   = {Kubernetes documentation, commit 5072539d. \url{https://github.com/kubernetes/website/blob/5072539dd2a7ae4cd6ea8b661996ac7b3987b77f/content/en/docs/tasks/configure-pod-container/security-context.md}}
+@manual{helmIntro,
+  author = {{The Helm Authors}},
+  title  = {Introduction to {Helm}},
+  note   = {Helm documentation, \url{https://helm.sh/docs/intro/introduction}}
 }
+
+@manual{assistedService,
+  author = {{OpenShift project contributors}},
+  title  = {assisted-service: a service that installs {OpenShift}},
+  note   = {Repository README, \url{https://github.com/openshift/assisted-service}}
+}
+
+@manual{ociResourceManager,
+  author = {{Oracle}},
+  title  = {Overview of {Resource Manager}},
+  note   = {Oracle Cloud Infrastructure documentation, \url{https://docs.oracle.com/en-us/iaas/Content/ResourceManager/Concepts/resourcemanager.htm}}
+}
+
+@manual{crossplaneDocs,
+  author = {{The Crossplane Authors}},
+  title  = {What's {Crossplane}?},
+  note   = {Crossplane documentation, \url{https://docs.crossplane.io/latest/whats-crossplane/}}
+}
+
+@manual{miseProfileFloor,
+  author = {{HARBOR-Medical-AI}},
+  title  = {mise: {ChRIS} profile offers and their floors},
+  note   = {Source file \texttt{packages/menu/src/script.ts}, HARBOR-Medical-AI/mise, commit 352a0fba. \url{https://github.com/HARBOR-Medical-AI/mise/blob/352a0fba9a14cf6697f2a50291fe542015b9bdb0/packages/menu/src/script.ts}}
+}
+
+@manual{miseClusterSpec,
+  author = {{HARBOR-Medical-AI}},
+  title  = {stratus: the specification a new cluster starts from},
+  note   = {Source file \texttt{packages/stratus/src/cluster/spec.ts}, HARBOR-Medical-AI/mise, commit 352a0fba. \url{https://github.com/HARBOR-Medical-AI/mise/blob/352a0fba9a14cf6697f2a50291fe542015b9bdb0/packages/stratus/src/cluster/spec.ts}}
+}
+
+@manual{chrisChart,
+  author = {{The FNNDSC Dev Team}},
+  title  = {{ChRIS} {Helm} chart, version 1.0.8: default values},
+  note   = {Source file \texttt{charts/chris/values.yaml}, FNNDSC/charts, commit ebed661e. \url{https://github.com/FNNDSC/charts/blob/ebed661ecb8eefa683dde0ef34fc2e367ee37dd4/charts/chris/values.yaml}}
+}
+
+@manual{bitnamiPresets,
+  author = {{Bitnami}},
+  title  = {Bitnami common library: resource presets},
+  note   = {Source file \texttt{bitnami/common/templates/\_resources.tpl}, bitnami/charts, commit 2aac71a9. \url{https://github.com/bitnami/charts/blob/2aac71a990b7e7c9a882bdce59855022894ac361/bitnami/common/templates/_resources.tpl}}
+}
+
