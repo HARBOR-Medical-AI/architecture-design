@@ -27,3 +27,4 @@ The design also needs to identify which credentials each host holds, how activit
 * Which protections can the site demonstrate in software now, and which still depend on operating procedures? See the privacy proposal in xref:{root}TENETS.adoc[tenet 5] and the earlier concerns in xref:{root}decisions/0001-adopt-tenets.adoc[decision 0001].
 * With outbound calls denied by default, who can grant an exception for a particular application, destination and purpose? How would a site handle a search query sent to a hosted language model?
 * How will the site remove identifying information from linked clinical text and other non-image data?
+* xref:{root}decisions/0016-policy-surfaced-at-chris.adoc[Decision 0016] has the operator see and set every policy at the ChRIS level. When OpenShift enforces a control, how does a setting made there reach the cluster, and how does the operator confirm that it is in force?
