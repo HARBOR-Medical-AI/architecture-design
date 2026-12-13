@@ -1,0 +1,76 @@
+= 0018: Where does an operator choose the type of a new foundation?
+ifndef::root[:root: ../]
+:status: decided
+:opened: 2026-12-12
+:decided: 2026-12-12
+
+Status: *{status}* on {decided}
+
+== Question
+
+xref:{root}decisions/0004-foundation-and-chris.adoc[Decision 0004] names three kinds of foundation, and more are expected, such as plain Kubernetes or a SLURM cluster. When an operator creates a ChRIS that needs a new foundation, where is the type of that foundation chosen, and how does the surface make room for types that do not exist yet?
+
+== Why the choice matters
+
+When this question was raised, the control for a new Trusted Domain opened only a virtual machine's specification, and an OpenShift cluster could be reached only by typing a command. A surface that knows one type has to be reworked for each type added.
+
+Where the choice sits also matters. xref:{root}decisions/0005-standup-journey.adoc[Decision 0005] begins with the ChRIS and asks the name, the profile and then the place, so that places can be checked against what the profile needs. xref:{root}decisions/0015-no-foundation-without-chris.adoc[Decision 0015] holds that the only thing an operator creates is a ChRIS. A procedure that opened with the type of foundation would put the place first and would read as building a foundation for its own sake.
+
+== Options
+
+. *Type first.* Creating a Trusted Domain opens with a pane of types. The name and the profile follow. Decision 0005 would be replaced.
+. *Type inside "where".* The procedure of decision 0005 stands. The type pane opens only when the operator, at the step that asks where, chooses a new foundation over one that stands.
+
+== Decision
+
+Rudolph Pienaar ruled in two steps on 2026-12-12. The `mise` session that works on `stratus` relayed his words.
+
+*The type gets a pane of its own.* "Yes exactly... When creating a new TD the first decision point is the TYPE. I suggets this be a pane of its own so that possible future types (k8, slurm, etc) can be accommodated".
+
+*The pane sits inside "where".* That ruling, read as the first option, did not fit decisions 0005, 0011 and 0015. The two options above were put to him and he answered: "I lean b too.. the point of this is to create a Chris not to create a cluster without a Chris." His answer is a lean and is recorded here as the decision in force.
+
+The procedure is therefore unchanged in its order. The operator names the ChRIS and chooses its profile. At the step that asks where, the foundations that stand and fit are listed first, and one further choice offers a new foundation. That choice opens the type pane. Choosing a type opens its specification, sized from the minimum the profile needs. One confirmation then builds the foundation and deploys the ChRIS, as xref:{root}decisions/0011-one-run-from-chris.adoc[decision 0011] provides.
+
+Decisions 0005, 0011 and 0015 stand.
+
+The pane is not built. It was being written on a branch of the `mise` repository that had not been pushed when this record was written.
+
+== How the `mise` session reads the ruling
+
+The two points below are that session's design. They are not Rudolph's words and he has not ruled on them.
+
+* The pane lists only what can be built now, which today is a virtual machine and an OpenShift cluster. A type is not drawn until it can be built.
+* The list is declared, one entry for each type, so adding a type adds one entry.
+
+== A host on the metal
+
+Rudolph raised the metal as a type on 2026-12-12: "other types include ON THE METAL right? Which would require sudo less docker. Maybe ON THE METAL DOCKER and ON THE METAL PODMAN". He then added: "Each of the on the metal choice can show lcars help text of how to setup requirements on various Linux, Mac, windows". The `mise` session relayed both.
+
+*The metal is two types.* One is a host that runs Docker and one is a host that runs `podman`. Each is a row of its own in the type pane.
+
+*Neither needs administrator rights to run.* The Docker row requires that the operator's account can use Docker without `sudo`. The `podman` row requires `podman` run without root.
+
+*Each row carries help for setting up its requirements,* for the Linux families, for macOS and for Windows.
+
+*The help follows the host.* The `mise` session proposed tying the help to the first check made of a host, and Rudolph answered: "Agree". Before the check, a row shows the help for every operating system. After it, the row shows only that host's system and only the steps still missing, each with its remedy, until the host is ready.
+
+None of this is built.
+
+The `mise` session reported three facts that bear on the two rows. They were not checked against a source for this record.
+
+* An account that may use Docker without `sudo` has the equivalent of administrator rights on that host, so a key kept for such an account is as powerful as the administrator's.
+* `podman` run without root cannot listen on ports 80 and 443 unless the host's setting for the lowest unprivileged port is lowered.
+* The service that starts a berth for each signed-in person speaks the Docker interface. Whether it works against `podman`'s compatible interface is untested.
+
+== A third runtime
+
+xref:{root}decisions/0004-foundation-and-chris.adoc[Decision 0004] gives the runtime of a foundation as Docker Compose or Kubernetes. Asked on 2026-12-13 whether a host that runs `podman` without root is a further runtime in that contract, Rudolph answered: "rootless podman should be runtime, yes".
+
+The target contract therefore has three runtimes: Docker Compose, Kubernetes, and `podman` without root. A runtime is not a type. The pane of this record offers four types, which are a virtual machine, an OpenShift cluster, a host on the metal with Docker and a host on the metal with `podman`, and they stand on those three runtimes: a virtual machine and a host with Docker both run Docker Compose. The table in decision 0004 predates this ruling and lists two.
+
+== Not settled
+
+*What the third runtime needs.* How ChRIS is installed under `podman` without root, and whether such a host can carry berths, are not designed. The three facts listed above remain unverified.
+
+
+*When the metal appears in the pane.* xref:{root}decisions/0013-local-machine-first.adoc[Decision 0013] makes the operator's own machine the first proof of the target contract. Under the `mise` session's reading the two rows are not drawn until a local deployment can be built, which https://github.com/HARBOR-Medical-AI/mise/issues/1423[mise issue 1423] tracks.

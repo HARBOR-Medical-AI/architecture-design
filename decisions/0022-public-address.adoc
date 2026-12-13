@@ -1,0 +1,92 @@
+= 0022: At what name is a ChRIS on a cluster reached?
+ifndef::root[:root: ../]
+:status: decided
+:opened: 2026-12-13
+:decided: 2026-12-13
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/5a2973cc4173ddf3e68b851836f1949362a2dadc
+
+Status: *{status}* on {decided}
+
+== Question
+
+A ChRIS on a cluster answers at a name derived from the cluster's own, of the form `cube.apps.<cluster>.<zone>`, under a certificate that no browser trusts. At what name should people reach it, who chooses that name, and who makes it resolve and be trusted?
+
+== Why the choice matters
+
+The name of a cluster is its identity inside the substrate. It names its compartment, its tags and its own interface, and it cannot change without rebuilding. The name people type is a different thing. It belongs to the site, it should be short, and it should survive a rebuild of the cluster underneath. If the two are one name, the site's public address is fixed by a choice made for other reasons.
+
+A certificate that browsers do not trust teaches every user to click through a warning.
+
+== Options
+
+. *The derived name only.* Nothing to build. The address is long, tied to the cluster, and untrusted.
+. *A name set by hand after the build,* outside `stratus`. The address is right, and the deployment is no longer written down in one place.
+. *A name the operator chooses, carried by `stratus`,* with the derived name as the default, and a trusted certificate obtained as part of the deployment.
+
+== Decision
+
+Rudolph Pienaar chose the third option on 2026-12-13. The `mise` session that works on `stratus` relayed his words in its digest of that date: "the whole point is to have a cube accessible, say <site>.chrisproject.org ... set something now and change later ... should be in stratus". The digest gives the quotation with those omissions, and with the site's name replaced as shown.
+
+*The cluster's name and the public name are separate.* The cluster's name stays its identity. The public name belongs to the ChRIS and is chosen apart from it.
+
+*The public name is an option of the deployment and may change later.* It is given with `chris deploy <name> --on <cluster> --cube-host <name>`. Without it, the derived name is used. A later deployment with a different name changes it.
+
+*Who writes the DNS record depends on where the name lies.* Inside the DNS zone the cluster already has, `stratus` writes the record. Outside it, `stratus` writes nothing and prints the exact record for the operator to add at the registrar. Writing to an outside registrar through its interface is a later step, and each write needs the operator's consent.
+
+*The certificate is from a public authority.* `stratus` installs the certificate manager from Red Hat's catalogue of operators and obtains a certificate from Let's Encrypt, which the cluster's router then serves and the manager renews.
+
+*The email for the certificate account is supplied by the operator and is never guessed.* The digest reports Rudolph's condition: fine "as long as it's clear in Argus what it is for".
+
+The mechanism is section D20 of {mise}/docs/stratus.adoc[stratus.adoc]. In `argus` the public address is a field beside the name of a new Trusted Domain (pull request 1660 in the `mise` repository, merged at the pinned commit).
+
+== One name for a site, and it is the porter
+
+The decision above left a question: with a porter in every ChRIS (xref:{root}decisions/0012-porter-in-every-chris.adoc[decision 0012]), do people reach a site at the name of the ChRIS server, at the porter's name, or at one name that serves both? The `mise` session put three arrangements to Rudolph on 2026-12-13.
+
+. *Two names.* The site's own name is the porter and is for people. A second name, `cube.<site>`, is the interface of the ChRIS server and is for programs.
+. *One name, the porter in front.* The porter passes requests for the server's interface through, and the server is reachable only inside the foundation.
+. *One name, the server alone.* The ChRIS server answers at the site's name.
+
+Rudolph first leaned to the first arrangement and then ruled for the second, the same day: "Ok, let's do B and not expose cube only porter. This internal cube token issues etc we can park. Open sign in should be off and new accounts via chris user add in container like the VM." Asked whether to record it, he answered: "Yes". The first arrangement is withdrawn.
+
+*A site has one public name, and the porter answers at it.* The operator chooses the name, as decided above. The porter's route carries it, with the trusted certificate.
+
+*The ChRIS server is never exposed to the internet.* It is reachable only inside the foundation.
+
+*Programs reach the server through the porter.* The porter passes requests for the server's interface (the paths under `/api/v1/`) through to it and carries the client's token unchanged. The server still checks the token. The clients that remain are the older Python ones.
+
+*The porter's limits on sign-in cover the server's too.* The porter limits attempts to sign in by address and by name, and the same limits apply to requests for a token from the server.
+
+*People do not create their own accounts.* Sign-up is off on every deployment. An operator makes each account with `chris user add`, on a virtual machine and on a cluster alike. This is consistent with xref:{root}decisions/0007-site-local-accounts.adoc[decision 0007]. The `mise` session reports that the change in `stratus` is in progress.
+
+*Until a cluster has a porter, a ChRIS on it has no public entry.* A porter on a cluster is not built (issue 1098 in the `mise` repository). Until it is, an operator reaches such a ChRIS through the cluster's own interface.
+
+=== What this changes in earlier text
+
+*Decision 0012* said that the porter takes its name from the address of the foundation and that the operator does not set it. The operator now sets it. That record carries an amendment.
+
+*The first part of this record* describes `--cube-host` as giving the ChRIS server a public name and certificate, and that is what `stratus` does at the pinned commit. Under this ruling the name and the certificate belong to the porter's route, and the server has no public route. `stratus` has not been changed to match.
+
+=== Parked
+
+Rudolph set the following aside. They are recorded as open and are not decided. Hiding the server from the internet does not correct them.
+
+*A plugin receives the user's permanent token.* The ChRIS server gives each analysis it starts the token of the person who started it, in the variable `CHRIS_USER_TOKEN` (https://github.com/FNNDSC/ChRIS_ultron_backEnd/blob/eb828a2eff86a1c1f503fcdc7e837ff914487304/chris_backend/plugininstances/services/pluginjobs.py#L180-L184[pluginjobs.py]). Any code in a plugin can then act as that person.
+
+*Password authentication on every request.* The server's settings accept HTTP Basic authentication beside tokens (https://github.com/FNNDSC/ChRIS_ultron_backEnd/blob/eb828a2eff86a1c1f503fcdc7e837ff914487304/chris_backend/config/settings/common.py#L79-L81[common.py]).
+
+*Tokens do not expire.* This is the `mise` session's statement and was not checked for this record.
+
+== What is not verified
+
+*No public name has been set on a real cluster.* The digest says that this is tested against stand-ins only.
+
+== Not settled
+
+*Sites that expose the server today.* Whether the rule that the server is never public applies to deployments on virtual machines that already expose it is not decided.
+
+*Which chapter owns the public address of a Trusted Domain.* The name is set during deployment and is what a Hub and other Spokes use to find a site. It is described by xref:{root}architecture/deployment/main.adoc[deployment] or by xref:{root}architecture/identity/main.adoc[identity], and not yet by either.
+
+*One option for both kinds of foundation.* A ChRIS on a virtual machine takes its public name through `--host` and one on a cluster through `--cube-host`. The `mise` session lists a single name for the option as work in progress.
+
+*Removal.* Whether a teardown removes a DNS record that `stratus` wrote is listed by the `mise` session as work in progress. A record at an outside registrar is the operator's to remove.

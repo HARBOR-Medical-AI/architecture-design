@@ -1,0 +1,58 @@
+= 0021: Where does a ChRIS on a cluster keep its files, and do they outlive the cluster?
+ifndef::root[:root: ../]
+:status: decided
+:opened: 2026-12-13
+:decided: 2026-12-13
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/409858ee3f398b6d9342922ed89c0208abd5c4ed
+
+Status: *{status}* on {decided}
+
+== Question
+
+A ChRIS keeps the files of every analysis in one tree. On a cluster, what kind of storage holds that tree, and what happens to it when the cluster is torn down?
+
+== Why the choice matters
+
+The service that runs an analysis and the containers of the analysis itself read and write the same tree, and on a cluster they may run on different nodes. A block volume can be attached to one node at a time. A ChRIS on a block volume is therefore held to one node: the chart has a workaround that pins its parts and every analysis to the node that holds the volume. Workers added beside that node (xref:{root}decisions/0020-cluster-sizes.adoc[decision 0020]) would then run nothing.
+
+The tree is also the data. A cluster is rebuilt more easily than its contents, and a teardown that removes the tree removes the work of the site.
+
+== Options
+
+. *A block volume.* What `stratus` did until now. One node carries all the work.
+. *A shared file system.* Storage that many nodes mount at once. Every node can run an analysis.
+. *Object storage.* Durable and cheap. The service that runs analyses on Kubernetes still needs a volume that many nodes can mount for its working space, so object storage does not remove the need for the second option.
+
+For the teardown: remove the tree with the cluster, or keep it unless the operator says otherwise.
+
+== Decision
+
+Rudolph Pienaar chose a shared file system, kept by default, on 2026-12-13. The `mise` session that works on `stratus` relayed his words in its digest of that date: "on OCI this should be NFS from get go ... That is how CUBE works at BCH", and then "NFS with fslink". The digest gives the first quotation with that omission.
+
+*The file tree of a ChRIS on a cluster is on a shared file system from the first build.* On Oracle's cloud this is its File Storage service, which serves NFS. The database stays on a block volume.
+
+*The compute service links files and does not copy them.* It runs beside ChRIS on the same network and storage, in the mode named `fslink`.
+
+*Nothing is pinned to a node.* With the tree mounted from every node, the parts of ChRIS and every analysis run on any worker, and the chart's workaround is off.
+
+*A teardown keeps the tree.* The digest reports that Rudolph chose "kept by default". The file system is made outside what the cluster's teardown removes. A teardown records it as kept on purpose, in the sense of xref:{root}decisions/0017-retired-trusted-domains.adoc[decision 0017], and a cluster rebuilt under the same name mounts it again. Removing it is a separate and explicit act: `cluster teardown <name> --all`.
+
+*The target contract requires it of every cluster.* The `mise` session put the question whether a cluster must offer storage that many nodes can mount at once, and relayed Rudolph's answer of 2026-12-13: "Shared rwx storage required, yes." This adds a fact to the target contract of xref:{root}decisions/0004-foundation-and-chris.adoc[decision 0004]: a foundation whose runtime is Kubernetes offers such storage, on any cloud and on a site's own cluster, and a ChRIS is not deployed to one that does not. The table in decision 0004 predates this record and does not list the fact.
+
+*Object storage is a later option* for durability and is not built.
+
+The mechanism is section D19 of {mise}/docs/stratus.adoc[stratus.adoc].
+
+== What is not verified
+
+*No file store has been built on a real cloud.* The digest says that this is tested against stand-ins only.
+
+*How ChRIS is installed at Boston Children's Hospital.* The digest says that the installation there uses a class of NFS storage that many nodes mount. That configuration was not examined for this record.
+
+== Not settled
+
+*What a kept tree means for a site's data.* A tree that outlives its cluster is data at rest with no ChRIS in front of it. Who may hold it, for how long, and how it is erased are questions for xref:{root}architecture/security/main.adoc[security].
+
+*The name of the compute service.* The digest notes that `pman` was merged into `pfcon` in 2025-09 and should no longer be described as current. The deployment chapter counts "two compute services" from version 1.0.8 of the chart, and the `stratus` document at the pinned commit still names `pman` in D19.
+
+*How the contract checks it.* `stratus` makes the storage on a cluster it builds. How the ChRIS layer learns that a cluster it did not build offers such storage, and what it says when the cluster does not, is not designed.

@@ -1,0 +1,48 @@
+= 0019: How is the first ChRIS created when no ChRIS exists?
+ifndef::root[:root: ../]
+:status: open
+:opened: 2026-12-12
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/818d9099250853128ddc7f4f48c1dc657fee60ad
+
+Status: *{status}*
+
+== Question
+
+The tools that stand up a ChRIS belong to the `mise` stack, and the interface a person uses to drive them is served through a ChRIS. Rudolph Pienaar raised the problem on 2026-12-12: "This current process assumes somewhere there is Chris Argus to interface with and do all this ... chicken and egg problem. To create the first Chris you need a Chris to run the mise automation. There isnt the elegance of a miniChRIS docker". What does an operator start from when nothing stands?
+
+== Why the choice matters
+
+Every site meets this case once, at its first deployment, and meets it again if everything is lost. If the answer is a second tool with its own commands, the first deployment is unlike every later one and the recovery path is the least exercised code in the system. If the answer needs a running ChRIS, there is no answer.
+
+The same case covers a developer's own machine. xref:{root}decisions/0013-local-machine-first.adoc[Decision 0013] makes a ChRIS on the local machine the first proof of the target contract and the successor to the miniChRIS-docker deployment, whose appeal was that one command started it.
+
+== Options
+
+. *A small shell with no ChRIS behind it.* Rudolph's suggestion: "Worth a small chell instance that doesn't need a Chris backend but acts like a shell in the sense of bash and zsh?" The `chell` shell of the `mise` stack would run with no ChRIS backend and carry the commands that build the first one.
+. *The `stratus` session is the bootstrap.* A `stratus` session already runs outside any ChRIS. It is started locally, serves its own console and web interface, and builds the first ChRIS. No new tool is added.
+
+== The proposal on the table
+
+The `mise` session that works on `stratus` answered Rudolph's question with the second option, and he asked for it to be documented. He has not ruled between the options. The proposal has six parts, given here as that session stated them.
+
+*A `stratus` session needs no ChRIS.* The {mise}/docs/stratus.adoc[stratus design] states that a `stratus` session is outside any ChRIS. It has its own console, and the web interface is served from its own process at a local address opened by a token. The repository's working notes give two recipes for starting one from a terminal with no sign-in to a ChRIS, one against the real tenancy and one against a simulated cloud ({mise}/docs/handoff.md[handoff notes, "Recipes"]). The recipe for the real tenancy begins by copying the records of a session that already exists, so it shows a session running without a ChRIS and does not show one started from nothing. The `mise` session also reports that on 2026-12-12 it replayed a deployment script from a bare terminal in this way. The log of that run is not committed and was not examined for this record.
+
+*The bootstrap session has its own way in, and it is local.* It is opened by its token on the operator's machine and never through porter, because porter signs a person in against a ChRIS and none exists. Once the first ChRIS stands, porter takes over. A way in that needs no sign-in and can build on a cloud is refused.
+
+*It makes either kind of first ChRIS.* One on the local machine, by the path of decision 0013, or a foundation on a cloud with its ChRIS.
+
+*It is also the recovery path.* When nothing stands, the same session rebuilds from the deployment scripts and from what the cloud tenancy's vault holds.
+
+*There is no single command to start it.* Today the operator sets a path to the web interface's files, supplies a file and a token by hand. The shape proposed is one command that starts the session locally and prints the address to open.
+
+*A shell with no ChRIS is rejected in the proposal.* The value of `chell` is the ChRIS filesystem it presents. With no ChRIS behind it, it would be a weaker form of a shell the operator already has.
+
+== Name
+
+Rudolph offered two words for the case: "this exact use case (say oneshot or bootstrapping)". The `mise` session suggested "bootstrap", because the same session is used again for recovery and is not thrown away. He then answered: "Bootstrap is fine btw". The case is called bootstrap. The `mise` session reads that answer as settling the name and not the choice between the options, which stays open.
+
+== Questions the proposal leaves
+
+* xref:{root}decisions/0012-porter-in-every-chris.adoc[Decision 0012] makes porter the way people enter, and xref:{root}decisions/0007-site-local-accounts.adoc[decision 0007] calls it the one door. The bootstrap session is a second way in. Does it close once a ChRIS stands, or does it remain for recovery, and who may open it then?
+* Recovery as proposed reads the cloud tenancy's vault. A ChRIS on the local machine or on a host on the metal has no tenancy. What does recovery read there?
+* A first ChRIS on the local machine depends on the local deployment of decision 0013. It is not built: https://github.com/HARBOR-Medical-AI/mise/issues/1423[mise issue 1423] was open with no commit when this record was written. Until it exists, the bootstrap session can make a first ChRIS only on a cloud.

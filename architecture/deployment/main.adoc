@@ -157,7 +157,7 @@ Running the script a second time is safe. A `new` line on something already decl
 
 An operator choosing a place needs to know the least that will do. The numbers in Table 1 are read from the code and from the chart, and none is an estimate.
 
-.The least each form of deployment asks for. Storage on a host is one data volume; on a cluster it is three volumes.
+.The least each form of deployment asks for. Storage on a host is one data volume; on a cluster it is a shared file system and two volumes.
 [cols="3,2,2,3",options="header"]
 |===
 | Form | Processors | Memory | Storage
@@ -172,15 +172,25 @@ An operator choosing a place needs to know the least that will do. The numbers i
 | 8 GB
 | 50 GB disk and 50 GB of data
 
-| Smallest cluster `stratus` builds: three nodes and no separate workers {ref-spec}
-| 8 on each node, 24 in all
-| 24 GiB on each node, 72 GiB in all
-| 200 GB boot disk on each node
+| Compact cluster: one control-plane node and one worker (xref:{root}decisions/0020-cluster-sizes.adoc[decision 0020])
+| 8 and 4, 12 in all
+| 24 GiB and 40 GiB, 64 GiB in all
+| 200 GB boot disk on the control-plane node
 
-| ChRIS on that cluster, as `stratus` sizes it {ref-spec}
+| Basic cluster: one control-plane node and two workers
+| 8 and 4 on each worker, 16 in all
+| 24 GiB and 40 GiB on each worker, 104 GiB in all
+| as above
+
+| Standard cluster: three control-plane nodes and three workers
+| 8 on each node and 4 on each worker, 36 in all
+| 24 GiB on each node and 40 GiB on each worker, 192 GiB in all
+| 200 GB boot disk on each control-plane node
+
+| ChRIS on a cluster, as `stratus` sizes it {ref-spec}
 | as the chart asks, next row
 | as the chart asks, next row
-| 20 GiB of files, 5 GiB database, 1 GiB queue
+| 20 GiB of files on a shared file system (xref:{root}decisions/0021-cluster-file-store.adoc[decision 0021]), 5 GiB database, 1 GiB queue
 
 | What the ChRIS chart asks of a cluster by default {ref-chart}
 | 2.25 named, 3.75 with its three bundled services
@@ -194,7 +204,9 @@ On a cluster the chart reserves what it asks for. Version 1.0.8 of the chart nam
 
 The two sets of numbers do not agree. The floor for `minimal` is 2 processors and 4 GiB, and the chart reserves more than that for the same services: 3.75 processors and 7 GiB. The floor was set for Docker Compose, where services share what the host has. The proposed target contract checks a cluster's free room against the same floor, so as written it would accept a cluster on which the chart could not be scheduled. A profile therefore needs a floor for each runtime. This is a correction the proposal needs and has not yet received.
 
-The smallest cluster is much larger than the smallest host, by a factor of twelve in processors and eighteen in memory, because a cluster of three nodes carries OpenShift itself before it carries ChRIS. A site that needs one small ChRIS is served by a host. A cluster is justified by what else it has to run.
+A cluster comes in three sizes, and in each the workers join after the control plane is installed (xref:{root}decisions/0020-cluster-sizes.adoc[decision 0020]). The sizes were decided after the rest of this chapter was written, and none has yet been built on a real cloud. A control plane is one node or three. It is never two, because the store that holds the cluster's state needs a majority of its members, and two members stop when either fails.
+
+The smallest cluster is still much larger than the smallest host, by a factor of six in processors and sixteen in memory, because a cluster carries OpenShift itself before it carries ChRIS. A site that needs one small ChRIS is served by a host. A cluster is justified by what else it has to run.
 
 === The same steps from a playbook
 

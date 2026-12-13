@@ -1,0 +1,72 @@
+= 0020: What sizes of cluster does an operator choose from?
+ifndef::root[:root: ../]
+:status: decided
+:opened: 2026-12-13
+:decided: 2026-12-13
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/409858ee3f398b6d9342922ed89c0208abd5c4ed
+
+Status: *{status}* on {decided}
+
+== Question
+
+When the foundation of a Trusted Domain is an OpenShift cluster, how large is it, and what does an operator choose between?
+
+== Why the choice matters
+
+Until this decision `stratus` built one shape of cluster: three nodes that carry both OpenShift's control plane and the work. The deployment chapter gives that shape as the smallest cluster (xref:{root}architecture/deployment/main.adoc[deployment]). On a commercial cloud it costs about a thousand dollars a month. A site that wants one small ChRIS on a cluster cannot justify that, and a consortium that asks every site to pay it will have fewer sites.
+
+A cluster cannot be made small freely. The control plane keeps the cluster's state in etcd, which works only while a majority of its members are up. Three members survive the loss of one. Two stop when either fails, so two are no safer than one and cost twice as much.
+
+== Options
+
+. *One shape.* Every cluster is three nodes. Nothing to choose, and the price is the price.
+. *Free sizing.* The operator sets the count and size of every node. Every site gets what it asks for, including shapes that cannot hold a quorum or cannot run a plugin.
+. *Named sizes, with free sizing behind them.* A few shapes that are known to work, each with a stated purpose and price, and the levers for a site that needs something else.
+
+== Decision
+
+Rudolph Pienaar chose the third option on 2026-12-13. The `mise` session that works on `stratus` relayed his words in its digest of that date. On the price of the one shape: "$1k/month is too much way way too much". On the sizes: "COMPACT should be absolute minimal that runs CUBE and say plugins albeit slowly ... one control pane and one worker. Then BASIC ... Then STANDARD ...". The digest gives the quotations with those omissions.
+
+[cols="1,2,2,3"]
+|===
+| Size | Control plane | Workers | Holds
+
+| Compact
+| 1 node
+| 1
+| ChRIS and one large analysis at a time. Stops if its one control-plane node stops.
+
+| Basic
+| 1 node
+| 2
+| ChRIS and more analyses at once. Stops if its one control-plane node stops.
+
+| Standard
+| 3 nodes
+| 3
+| Survives the loss of a node.
+|===
+
+*A control plane is one node or three.* It is never two, for the reason of quorum given above. The digest reports that two were proposed and rejected on that ground, and that Rudolph chose three for the standard size.
+
+*Every worker is the same size.* A worker has 4 processors and 40 GiB of memory. The digest gives the reasoning as the smallest node that runs one analysis of the class of FreeSurfer beside the services of ChRIS, and gives 16 GiB for such an analysis as Rudolph's figure. A control-plane node has 8 processors and 24 GiB.
+
+*A cluster grows by adding workers.* Workers are added and are never enlarged.
+
+*Workers join after the install.* Rudolph: "Always added after install". Every cluster installs its control plane alone and then adds its workers, whatever the size. The rule comes from the single node: Red Hat's installer refuses workers beside one control-plane node at install time. Making it the rule for three nodes as well leaves one way to add a worker, which is also the way a cluster grows later and the way a node with a graphics processor would join.
+
+*An operator may leave the named sizes.* The sizes fill the levers, and a lever moved by hand gives a custom size.
+
+In `stratus` the sizes are the options `--plane` and `--workers` of `cluster new`, and growth is the line `cluster grow <name> --workers <count>`. The mechanism is described in {mise}/docs/stratus.adoc[stratus.adoc], under "The control plane: one node or three" and "Workers after the install". The sizes an operator is offered are declared once, in {mise}/apps/argus/src/features/controller/model.ts[model.ts].
+
+== What is not verified
+
+*No size has been built on a real cloud.* The digest says that all of this is tested against stand-ins only. In particular it is not known whether a worker added after the install passes Red Hat's checks on Oracle's cloud.
+
+*The prices.* The decision is the shapes. The digest gives about 280, 395 and 775 dollars a month for the three sizes, at Oracle's list price on 2026-12-13 for compute, boot disks and load balancers, with the file store and the Red Hat subscription extra. The `mise` session says these are its own estimates by hand and are stored nowhere. `stratus` prices a size when asked, from Oracle's published price list ({mise}/packages/stratus/src/cluster/sizing.ts[sizing.ts]), and its tests check that arithmetic against invented prices only.
+
+== Not settled
+
+*The deployment chapter.* Its table of minima named three nodes with no separate workers as the smallest cluster. The `mise` session relayed Rudolph's instruction of 2026-12-13, "Update the chapter's node table", and the table now gives the three sizes. The rest of the chapter still describes `stratus` as it stood at an earlier commit.
+
+*A floor for each size.* The deployment chapter already records that a profile's floor and what the chart reserves do not agree. Whether a profile of ChRIS fits the compact size has not been measured.
