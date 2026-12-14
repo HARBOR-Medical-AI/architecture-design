@@ -13,21 +13,21 @@ Each participating institution runs a _Trusted Domain_: a ChRIS, the platform th
 
 The chapters are given here in the order a site meets them, from an empty account with a cloud provider to a result a researcher can trust. This is also the order in which they are assembled below.
 
-*A site has to exist.* An institution's engineers stand up a Trusted Domain on infrastructure that differs from every other institution's. xref:deployment/main.adoc#deployment-chapter[Deployment] describes how that is done by code, in two layers: one that knows the place and builds a _foundation_ there, and one that installs the same ChRIS on any foundation. One tool, `stratus`, serves both, and it runs outside any ChRIS, so a site's first ChRIS needs no earlier one. This is the most developed chapter. It reports a cluster and a virtual machine built on one cloud, with ChRIS run on the virtual machine, and it says which of its later decisions are tested and not yet run.
+*A site has to exist.* An institution's engineers stand up a Trusted Domain on infrastructure that differs from every other institution's. xref:deployment/README.adoc#deployment-chapter[Deployment] describes how that is done by code, in two layers: one that knows the place and builds a _foundation_ there, and one that installs the same ChRIS on any foundation. One tool, `stratus`, serves both, and it runs outside any ChRIS, so a site's first ChRIS needs no earlier one. This is the most developed chapter. It reports a cluster and a virtual machine built on one cloud, with ChRIS run on the virtual machine, and it says which of its later decisions are tested and not yet run.
 
-*Studies have to arrive.* xref:data/main.adoc#data-chapter[Data] follows an imaging study from its arrival to the point where an application can find and read it. A site that receives studies directly adds a DICOM server and two services to ChRIS, and studies from outside reach it only over HTTPS through the service that people sign in through. Storage formats, how a study already held elsewhere is recognized, and what may be cached outside the site that holds the original are open.
+*Studies have to arrive.* xref:data/README.adoc#data-chapter[Data] follows an imaging study from its arrival to the point where an application can find and read it. A site that receives studies directly adds a DICOM server and two services to ChRIS, and studies from outside reach it only over HTTPS through the service that people sign in through. Storage formats, how a study already held elsewhere is recognized, and what may be cached outside the site that holds the original are open.
 
-*People have to be let in, and only the right ones.* xref:identity/main.adoc#identity-chapter[Identity] settles a site's own accounts first: they live in ChRIS, an operator creates them, and no one registers themselves. How one person is recognized across the federation is proposed as a single identifier with a signed statement behind it, and who issues that identifier is not decided. xref:security/main.adoc#security-chapter[Security] asks two questions and keeps them apart. Who may act is to be answered by a small number of entries: one public entry to each site for people, and a separate, local entry for the operators who build and remove sites, with neither able to unlock the other. That arrangement is ruled and is not yet how the software behaves: at present a ChRIS server on a cluster is given a public route of its own, and a person signed in to a ChRIS who has a cloud key filed for them can reach the cloud on that sign-in. What may leave a site, in data, in outbound calls and in results, is answered so far by intent: denied by default and reviewed before release, with no mechanism designed.
+*People have to be let in, and only the right ones.* xref:identity/README.adoc#identity-chapter[Identity] settles a site's own accounts first: they live in ChRIS, an operator creates them, and no one registers themselves. How one person is recognized across the federation is proposed as a single identifier with a signed statement behind it, and who issues that identifier is not decided. xref:security/README.adoc#security-chapter[Security] asks two questions and keeps them apart. Who may act is to be answered by a small number of entries: one public entry to each site for people, and a separate, local entry for the operators who build and remove sites, with neither able to unlock the other. That arrangement is ruled and is not yet how the software behaves: at present a ChRIS server on a cluster is given a public route of its own, and a person signed in to a ChRIS who has a cloud key filed for them can reach the cloud on that sign-in. What may leave a site, in data, in outbound calls and in results, is answered so far by intent: denied by default and reviewed before release, with no mechanism designed.
 
-*A researcher has to find what exists.* xref:search/main.adoc#search-chapter[Search and cohorts] covers how criteria entered at the Hub are evaluated at each Spoke and how the replies are combined into a count and then a saved cohort. The design must tell a Spoke that found nothing from one that did not answer, and must withhold a count small enough to identify a person.
+*A researcher has to find what exists.* xref:search/README.adoc#search-chapter[Search and cohorts] covers how criteria entered at the Hub are evaluated at each Spoke and how the replies are combined into a count and then a saved cohort. The design must tell a Spoke that found nothing from one that did not answer, and must withhold a count small enough to identify a person.
 
-*The request has to travel.* xref:federation/main.adoc#federation-chapter[Federation] places the registration of a Spoke at the Hub and is to specify what is recorded there, how the caller is authenticated, and which messages the two exchange. Whether the Hub acts as the requesting person or as a service when it calls a Spoke, and which studies if any the Hub itself may hold, are open.
+*The request has to travel.* xref:federation/README.adoc#federation-chapter[Federation] places the registration of a Spoke at the Hub and is to specify what is recorded there, how the caller is authenticated, and which messages the two exchange. Whether the Hub acts as the requesting person or as a service when it calls a Spoke, and which studies if any the Hub itself may hold, are open.
 
-*The application has to run, and leave a record.* xref:execution/main.adoc#execution-chapter[Execution] follows a job at a Spoke from dispatch through failure and recovery. It sketches the interface of an application and asks how the site schedules a job, applies its policy, and records who asked, what went in, what software ran and what came out. The form of that record and recovery after a failure are open. The record is the subject of a chapter still to be written, Provenance, whose link:https://github.com/HARBOR-Medical-AI/architecture-design/blob/main/architecture/provenance/narrative.md[narrative] proposes writing each ChRIS run as a `datalad` run record, with content named by its hash and a join at the Hub between one request and the runs it caused.
+*The application has to run, and leave a record.* xref:execution/README.adoc#execution-chapter[Execution] follows a job at a Spoke from dispatch through failure and recovery. It sketches the interface of an application and asks how the site schedules a job, applies its policy, and records who asked, what went in, what software ran and what came out. The form of that record and recovery after a failure are open. The record is the subject of a chapter still to be written, Provenance, whose link:https://github.com/HARBOR-Medical-AI/architecture-design/blob/main/architecture/provenance/narrative.md[narrative] proposes writing each ChRIS run as a `datalad` run record, with content named by its hash and a join at the Hub between one request and the runs it caused.
 
 *The researcher has to see something.* A person at the Hub will usually want to look at an image held in a Spoke. A second chapter still to be written, Visualization, has a link:https://github.com/HARBOR-Medical-AI/architecture-design/blob/main/architecture/visualization/narrative.md[narrative] that proposes a reduced copy made for viewing when a study is ingested, served from the Spoke, so that looking at an image is not the same act as obtaining it.
 
-*Developers and suppliers have to be able to take part.* xref:devenv/main.adoc#devenv-chapter[Developer environment] covers how a developer writes code in one place and tests it on studies held at several Spokes, with a container for each person and a clear line between what an interactive session may inspect and what must be submitted as a job. xref:marketplace/main.adoc#marketplace-chapter[Marketplace] covers how applications and datasets are listed, what evidence stands behind a listing, and how use is metered and priced.
+*Developers and suppliers have to be able to take part.* xref:devenv/README.adoc#devenv-chapter[Developer environment] covers how a developer writes code in one place and tests it on studies held at several Spokes, with a container for each person and a clear line between what an interactive session may inspect and what must be submitted as a job. xref:marketplace/README.adoc#marketplace-chapter[Marketplace] covers how applications and datasets are listed, what evidence stands behind a listing, and how use is metered and priced.
 
 == What holds the chapters together
 
@@ -47,37 +47,37 @@ All chapters are planning drafts. They are not equally far along, and the table 
 |===
 | Chapter | Question it addresses | State | Decisions that bear on it
 
-| xref:deployment/main.adoc#deployment-chapter[Deployment]
+| xref:deployment/README.adoc#deployment-chapter[Deployment]
 | How does an operator stand up, change and remove a site?
 | Written against its narrative, with results from one cloud and three supplements.
 | 0004 to 0006, 0011 to 0023
 
-| xref:data/main.adoc#data-chapter[Data]
+| xref:data/README.adoc#data-chapter[Data]
 | How are images ingested, stored and identified?
 | Questions, with the reception of DICOM decided.
 | 0006, 0010
 
-| xref:identity/main.adoc#identity-chapter[Identity]
+| xref:identity/README.adoc#identity-chapter[Identity]
 | How does each site recognize a requester and attribute a job to them?
 | Questions, with a site's own accounts decided.
 | 0003 (open), 0007, 0012, 0022, 0023
 
-| xref:security/main.adoc#security-chapter[Security]
+| xref:security/README.adoc#security-chapter[Security]
 | What protects medical data, and who may act on a site?
 | Questions. A link:https://github.com/HARBOR-Medical-AI/architecture-design/blob/main/architecture/security/narrative.md[narrative] is drafted and awaits approval.
 | 0001 (open), 0007, 0012, 0016, 0021 to 0023
 
-| xref:search/main.adoc#search-chapter[Search and cohorts]
+| xref:search/README.adoc#search-chapter[Search and cohorts]
 | How can a researcher find eligible studies across sites?
 | Questions.
 | none yet
 
-| xref:federation/main.adoc#federation-chapter[Federation]
+| xref:federation/README.adoc#federation-chapter[Federation]
 | How does a request travel from the Hub to participating sites?
 | Questions.
 | none yet
 
-| xref:execution/main.adoc#execution-chapter[Execution]
+| xref:execution/README.adoc#execution-chapter[Execution]
 | How does a site run an application and record what it did?
 | Questions, with the interface of an application sketched.
 | 0002 (open)
@@ -92,12 +92,12 @@ All chapters are planning drafts. They are not equally far along, and the table 
 | link:https://github.com/HARBOR-Medical-AI/architecture-design/blob/main/architecture/visualization/narrative.md[Narrative] only.
 | 0007, 0010
 
-| xref:devenv/main.adoc#devenv-chapter[Developer environment]
+| xref:devenv/README.adoc#devenv-chapter[Developer environment]
 | Where can a developer write code and test it on data held elsewhere?
 | Questions.
 | 0008, 0009
 
-| xref:marketplace/main.adoc#marketplace-chapter[Marketplace]
+| xref:marketplace/README.adoc#marketplace-chapter[Marketplace]
 | How are applications and datasets listed, vetted and priced?
 | Questions.
 | none yet
@@ -113,28 +113,28 @@ Three subjects have no chapter and may need one. Logging and audit, meaning the 
 
 == Find a chapter
 
-On GitHub, open a chapter from the table above. In a local build, the same files are assembled into one book. Run `make architecture` from the repository root to produce `build/html/architecture/main.html`. To follow links to other local documents as well, run `make` to build the full HTML collection. A chapter's supplements are built beside it and are not part of the book.
+On GitHub, open a chapter from the table above. In a local build, the same files are assembled into one book. Run `make architecture` from the repository root to produce `build/html/architecture/README.html`. To follow links to other local documents as well, run `make` to build the full HTML collection. A chapter's supplements are built beside it and are not part of the book.
 
 == Relationship to the project schedule
 
-Milestone M11, due in project month three, calls for an architecture document covering the components, their lead institutions and the technology choices. The accompanying xref:{root}management/plan/main.adoc[project plan], xref:{root}management/risk/main.adoc[risk assessment] and xref:{root}management/schedule/main.adoc[schedule] cover ownership, risks and timing.
+Milestone M11, due in project month three, calls for an architecture document covering the components, their lead institutions and the technology choices. The accompanying xref:{root}management/plan/README.adoc[project plan], xref:{root}management/risk/README.adoc[risk assessment] and xref:{root}management/schedule/README.adoc[schedule] cover ownership, risks and timing.
 
 A chapter's header lists the lead institution, named technical lead and related schedule sections. Several chapters can contribute to the same section. An unassigned lead or an open question marks work that still needs an owner or a decision.
 
-include::deployment/main.adoc[leveloffset=+1]
+include::deployment/README.adoc[leveloffset=+1]
 
-include::data/main.adoc[leveloffset=+1]
+include::data/README.adoc[leveloffset=+1]
 
-include::identity/main.adoc[leveloffset=+1]
+include::identity/README.adoc[leveloffset=+1]
 
-include::security/main.adoc[leveloffset=+1]
+include::security/README.adoc[leveloffset=+1]
 
-include::search/main.adoc[leveloffset=+1]
+include::search/README.adoc[leveloffset=+1]
 
-include::federation/main.adoc[leveloffset=+1]
+include::federation/README.adoc[leveloffset=+1]
 
-include::execution/main.adoc[leveloffset=+1]
+include::execution/README.adoc[leveloffset=+1]
 
-include::devenv/main.adoc[leveloffset=+1]
+include::devenv/README.adoc[leveloffset=+1]
 
-include::marketplace/main.adoc[leveloffset=+1]
+include::marketplace/README.adoc[leveloffset=+1]

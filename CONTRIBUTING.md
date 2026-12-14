@@ -6,4 +6,4 @@
 
 Unsure which? Use `contrib/`.
 
-You do not need to build anything to contribute. How the repository works, including citing and building, is in [`guidelines/main.adoc`](guidelines/main.adoc).
+You do not need to build anything to contribute. How the repository works, including citing and building, is in [`guidelines/README.adoc`](guidelines/README.adoc).

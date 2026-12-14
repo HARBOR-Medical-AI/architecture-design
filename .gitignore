@@ -12,6 +12,9 @@ build/
 !/contrib/**/*.html
 !/contrib/**/*.xml
 
+# The HTML build's head fragment, which links the stylesheets.
+!/templates/html/docinfo.html
+
 # Chapter figures are kept as HTML source beside their rendered PNG.
 !/architecture/*/figures/*.html
 

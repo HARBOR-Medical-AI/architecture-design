@@ -20,12 +20,12 @@ endif::[]
 
 [horizontal]
 Status:: {status}
-Supplement to:: xref:{root}architecture/deployment/main.adoc[Deployment]
+Supplement to:: xref:{root}architecture/deployment/README.adoc[Deployment]
 As of:: {asof}
 
 == Purpose
 
-The _target contract_ is the set of facts a foundation states about itself. It is all that the ChRIS layer of `stratus` reads of the place it installs into, and it is the seam between the two layers of the xref:{root}architecture/deployment/main.adoc[deployment chapter]. xref:{root}decisions/0004-foundation-and-chris.adoc[Decision 0004] set the contract out as seven facts. Later decisions added to it, and a decided record is not rewritten. This supplement gives the contract as those decisions leave it, in one place, and names the decision behind each part. It decides nothing. Where it and a decision record differ, the record is right and this file is out of date.
+The _target contract_ is the set of facts a foundation states about itself. It is all that the ChRIS layer of `stratus` reads of the place it installs into, and it is the seam between the two layers of the xref:{root}architecture/deployment/README.adoc[deployment chapter]. xref:{root}decisions/0004-foundation-and-chris.adoc[Decision 0004] set the contract out as seven facts. Later decisions added to it, and a decided record is not rewritten. This supplement gives the contract as those decisions leave it, in one place, and names the decision behind each part. It decides nothing. Where it and a decision record differ, the record is right and this file is out of date.
 
 The contract is a proposal. `stratus` does not yet state it as a type that a foundation fills in {ref-stratus}.
 

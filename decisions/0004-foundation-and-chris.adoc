@@ -45,7 +45,7 @@ Rudolph Pienaar chose the second option on 2026-12-09. The decision has three pa
 | Cost | What the foundation bills.
 |===
 
-The xref:{root}architecture/deployment/main.adoc[deployment chapter] carries the design that follows from this decision.
+The xref:{root}architecture/deployment/README.adoc[deployment chapter] carries the design that follows from this decision.
 
 == Later decisions
 

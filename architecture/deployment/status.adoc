@@ -13,12 +13,12 @@ endif::[]
 
 [horizontal]
 Status:: {status}
-Supplement to:: xref:{root}architecture/deployment/main.adoc[Deployment]
+Supplement to:: xref:{root}architecture/deployment/README.adoc[Deployment]
 As of:: {asof}, `mise` at commit `adb6c41a`
 
 == Purpose
 
-The xref:{root}architecture/deployment/main.adoc[deployment chapter] reports results and states limits. The tool it describes changes faster than the chapter can be rewritten, and the difference between a design that has run on a real cloud and one that has only passed its tests is easy to lose. This supplement is a ledger of that difference. It is brought up to date when the code or a decision changes, and the chapter's Results section is rewritten from it when enough has moved.
+The xref:{root}architecture/deployment/README.adoc[deployment chapter] reports results and states limits. The tool it describes changes faster than the chapter can be rewritten, and the difference between a design that has run on a real cloud and one that has only passed its tests is easy to lose. This supplement is a ledger of that difference. It is brought up to date when the code or a decision changes, and the chapter's Results section is rewritten from it when enough has moved.
 
 Each entry is in one of four states.
 

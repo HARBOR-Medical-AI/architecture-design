@@ -1,6 +1,6 @@
 # Security: narrative
 
-This file is the story of the security chapter. `main.adoc` in this directory carries the detail, the figures and the references; this file says what the chapter argues and in what order. A paragraph in `main.adoc` that serves no line here is cut. A change of argument is made here first, then in the chapter. This is a first spine. It fixes the argument and its order and marks what is decided, what is fact and what is open. It is not the chapter.
+This file is the story of the security chapter. `README.adoc` in this directory carries the detail, the figures and the references; this file says what the chapter argues and in what order. A paragraph in `README.adoc` that serves no line here is cut. A change of argument is made here first, then in the chapter. This is a first spine. It fixes the argument and its order and marks what is decided, what is fact and what is open. It is not the chapter.
 
 ## Spine
 

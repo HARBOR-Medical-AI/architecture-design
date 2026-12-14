@@ -1,0 +1,21 @@
+/* The site's layout, laid over latex-paper.css (which is kept as it came from
+   the paper it was made for). latex-paper.css styles a single column; here the
+   column sits beside Asciidoctor's table of contents and its tables, headings
+   and preamble are set as the rest of the text is. */
+
+body.toc2 { max-width: none; margin: 0; }
+#header, #content, #footnotes, #footer { max-width: 6.5in; margin-left: auto; margin-right: auto; }
+
+#toc, #toc a, #toctitle { font-family: "Computer Modern Serif", "CMU Serif", "Latin Modern Roman", serif; color: #000; }
+#toctitle { font-weight: bold; }
+#toc a:hover { text-decoration: underline; }
+
+h1, h2, h3, h4, h5, h6, .sect1 > h2, #toctitle { text-align: left; hyphens: manual; }
+#header > h1:first-child { text-align: center; }
+
+.lead, #preamble > .sectionbody > .paragraph:first-of-type p { font-size: inherit; line-height: inherit; color: inherit; }
+
+table.tableblock, th.tableblock, td.tableblock, .tableblock p { text-align: left; hyphens: manual; font-size: 0.95em; }
+dl, dd, dt { text-align: left; }
+
+a { color: #00329f; }

@@ -26,7 +26,7 @@ At the pinned commit the `stratus` dashboard in the `mise` web console shows two
 
 Rudolph Pienaar chose the second option on 2026-12-11. The `mise` session that works on `stratus` relayed his words in its digest of that date.
 
-*The operator's unit is the Trusted Domain.* Rudolph: "In HARBOR we are calling these things Trusted Domains, but conceptually from a user perspective they are just ChRIS." The surface shows one row for each Trusted Domain. Substrate, foundation and ChRIS stay the vocabulary of the architecture and of the xref:{root}architecture/deployment/main.adoc[deployment chapter].
+*The operator's unit is the Trusted Domain.* Rudolph: "In HARBOR we are calling these things Trusted Domains, but conceptually from a user perspective they are just ChRIS." The surface shows one row for each Trusted Domain. Substrate, foundation and ChRIS stay the vocabulary of the architecture and of the xref:{root}architecture/deployment/README.adoc[deployment chapter].
 
 *One surface lists every Trusted Domain, grouped by kind of foundation.* Rudolph: "Maybe we just need a TRUSTED DOMAIN pane \-- this shows ALL the TDs \-- VM, metal, OpenShift (maybe organized by type?) and a user can then choose which extant one to edit or create a new ChRIS." The kinds are those of decision 0004: a virtual machine, a host on the metal, and an OpenShift cluster. From a row the operator edits that Trusted Domain. From the list the operator creates a new ChRIS, by the procedure of xref:{root}decisions/0005-standup-journey.adoc[decision 0005].
 

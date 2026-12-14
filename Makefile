@@ -19,18 +19,24 @@ ADOC_ATTRS := -a stem=latexmath -a allow-uri-read
 # A warning in a reviewed document fails its build.
 STRICT := --failure-level WARN
 HTML_ATTRS := $(ADOC_ATTRS) -a data-uri -a toc=left -a sectanchors -a icons=font
+# Every HTML page links the paper stylesheet and the site's layout
+# (templates/html/latex-paper.css, site.css), laid over Asciidoctor's own. They
+# are copied once to the root of build/html; each page reaches them through
+# cssroot, the way up from the page's directory.
+HTML_ATTRS += -a docinfo=shared-head -a docinfodir=$(CURDIR)/templates/html
+PAPER_CSS := $(BUILD)/html/latex-paper.css $(BUILD)/html/site.css
 PANDOC_FLAGS := -V lang=en --syntax-highlighting=none
 
 # ---------------------------------------------------------------- discovery
 
-DIMENSIONS := $(patsubst architecture/%/main.adoc,%,$(wildcard architecture/*/main.adoc))
+DIMENSIONS := $(patsubst architecture/%/README.adoc,%,$(wildcard architecture/*/README.adoc))
 # The decisions target already names the records index in decisions/README.adoc.
 REPO_DOCS := $(patsubst docs/%.adoc,%,$(filter-out docs/decisions.adoc,$(wildcard docs/*.adoc)))
-# A supplement is any other AsciiDoc file beside a chapter's main.adoc. It is
+# A supplement is any other AsciiDoc file beside a chapter's README.adoc. It is
 # built as <chapter>-<name>, for example deployment-sizing.
-SUPPLEMENT_SRCS := $(filter-out %/main.adoc,$(wildcard architecture/*/*.adoc))
+SUPPLEMENT_SRCS := $(filter-out %/README.adoc,$(wildcard architecture/*/*.adoc))
 SUPPLEMENTS := $(subst /,-,$(patsubst architecture/%.adoc,%,$(SUPPLEMENT_SRCS)))
-MANAGEMENT := $(patsubst management/%/main.adoc,management-%,$(wildcard management/*/main.adoc))
+MANAGEMENT := $(patsubst management/%/README.adoc,management-%,$(wildcard management/*/README.adoc))
 DECISION_SRCS := $(filter-out decisions/README.adoc,$(wildcard decisions/*.adoc))
 DECISIONS := $(addprefix decision-,$(basename $(notdir $(DECISION_SRCS))))
 
@@ -47,9 +53,22 @@ $(BUILD)/xml $(BUILD)/tex $(BUILD)/pdf:
 
 # ------------------------------------------------------------------ factory
 
+# The way up from a source file's directory to the root: ../../ for
+# architecture/identity/README.adoc, nothing for TENETS.adoc.
+cssroot = $(subst $(eval) ,,$(foreach _,$(filter-out .,$(subst /, ,$(patsubst %/,%,$(dir $(1))))),../))
+
+$(BUILD)/html/%.css: templates/html/%.css
+	@mkdir -p $(@D)
+	cp $< $@
+
+# The site's front page is the repository README.
+$(BUILD)/html/index.html: README.adoc templates/html/docinfo.html | $(PAPER_CSS)
+	@mkdir -p $(@D)
+	asciidoctor $(HTML_ATTRS) -a cssroot= $(STRICT) -o $@ $<
+
 # $(1) document name   $(2) main source   $(3) directory whose files it depends on
 #
-# HTML mirrors the source tree (build/html/architecture/identity/main.html) so
+# HTML mirrors the source tree (build/html/architecture/identity/README.html) so
 # that links between documents keep working. PDF and LaTeX are flat and
 # named after the document (build/pdf/identity.pdf).
 define adoc_document
@@ -61,9 +80,9 @@ $(1)-pdf: $(BUILD)/pdf/$(1).pdf
 $(1)_SRCDIR := $(abspath $(dir $(2)))
 $(1)_DEPS := $(if $(3),$(shell find $(3) -type f 2>/dev/null))
 
-$(BUILD)/html/$(basename $(2)).html: $(2) $$($(1)_DEPS)
+$(BUILD)/html/$(basename $(2)).html: $(2) $$($(1)_DEPS) templates/html/docinfo.html | $(PAPER_CSS)
 	@mkdir -p $$(@D)
-	asciidoctor $(HTML_ATTRS) $(STRICT) -o $$@ $$<
+	asciidoctor $(HTML_ATTRS) -a cssroot=$(call cssroot,$(2)) $(STRICT) -o $$@ $$<
 
 $(BUILD)/xml/$(1).xml: $(2) $$($(1)_DEPS) | $(BUILD)/xml
 	asciidoctor $(ADOC_ATTRS) $(STRICT) -b docbook -o $$@ $$<
@@ -77,13 +96,13 @@ $(BUILD)/tex/$(1).tex: $(BUILD)/xml/$(1).xml $(TEMPLATE) $(BIB_FILES) scripts/ci
 endef
 
 $(eval $(call adoc_document,tenets,TENETS.adoc,))
-$(eval $(call adoc_document,guidelines,guidelines/main.adoc,guidelines))
+$(eval $(call adoc_document,guidelines,guidelines/README.adoc,guidelines))
 $(foreach d,$(REPO_DOCS),$(eval $(call adoc_document,$(d),docs/$(d).adoc,)))
 $(eval $(call adoc_document,decisions-guide,docs/decisions.adoc,))
-$(eval $(call adoc_document,architecture,architecture/main.adoc,architecture))
-$(foreach d,$(DIMENSIONS),$(eval $(call adoc_document,$(d),architecture/$(d)/main.adoc,architecture/$(d))))
+$(eval $(call adoc_document,architecture,architecture/README.adoc,architecture))
+$(foreach d,$(DIMENSIONS),$(eval $(call adoc_document,$(d),architecture/$(d)/README.adoc,architecture/$(d))))
 $(foreach s,$(SUPPLEMENT_SRCS),$(eval $(call adoc_document,$(subst /,-,$(patsubst architecture/%.adoc,%,$(s))),$(s),)))
-$(foreach m,$(MANAGEMENT),$(eval $(call adoc_document,$(m),management/$(patsubst management-%,%,$(m))/main.adoc,management/$(patsubst management-%,%,$(m)))))
+$(foreach m,$(MANAGEMENT),$(eval $(call adoc_document,$(m),management/$(patsubst management-%,%,$(m))/README.adoc,management/$(patsubst management-%,%,$(m)))))
 $(eval $(call adoc_document,decisions,decisions/README.adoc,))
 $(foreach s,$(DECISION_SRCS),$(eval $(call adoc_document,decision-$(basename $(notdir $(s))),$(s),)))
 
@@ -105,7 +124,7 @@ $(BUILD)/pdf/%.pdf: $(BUILD)/tex/%.tex $(BIB_FILES) | $(BUILD)/pdf
 
 # --------------------------------------------------------------- aggregates
 
-html: $(addsuffix -html,$(TREE_DOCS))
+html: $(addsuffix -html,$(TREE_DOCS)) $(BUILD)/html/index.html
 	@$(MAKE) --no-print-directory contrib FORMAT=html
 
 pdf: $(addsuffix -pdf,$(TREE_DOCS))
@@ -121,7 +140,7 @@ all: html pdf
 contrib:
 	@scripts/contrib_build.sh $(FORMAT)
 	@mkdir -p $(BUILD)/html/contrib
-	@python3 scripts/contrib_index.py contrib | asciidoctor -o $(BUILD)/html/contrib/index.html -
+	@python3 scripts/contrib_index.py contrib | asciidoctor $(HTML_ATTRS) -a cssroot=../ -o $(BUILD)/html/contrib/index.html -
 
 # ------------------------------------------------------------------ helpers
 

@@ -85,7 +85,7 @@ Rudolph set the following aside. They are recorded as open and are not decided. 
 
 *Sites that expose the server today.* A ChRIS on a virtual machine already has two public names, one for the server and one for porter: the deployment script of one such site gives both (https://github.com/HARBOR-Medical-AI/infra/blob/f8c7961cf287428cc979e3578625b1a76be6e221/chrisproject/store.mise#L14[store.mise]). Whether the rule that the server is never public applies to such deployments is not decided.
 
-*Which chapter owns the public address of a Trusted Domain.* The name is set during deployment and is what a Hub and other Spokes use to find a site. It is described by xref:{root}architecture/deployment/main.adoc[deployment] or by xref:{root}architecture/identity/main.adoc[identity], and not yet by either.
+*Which chapter owns the public address of a Trusted Domain.* The name is set during deployment and is what a Hub and other Spokes use to find a site. It is described by xref:{root}architecture/deployment/README.adoc[deployment] or by xref:{root}architecture/identity/README.adoc[identity], and not yet by either.
 
 *The option that carries the name.* A ChRIS on a virtual machine takes its public name through `--host` and one on a cluster through `--cube-host`. The `mise` session had planned one name for both and dropped that plan: under the ruling above the option will name porter's address and not the server's.
 

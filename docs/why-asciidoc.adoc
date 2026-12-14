@@ -66,10 +66,10 @@ Someone who knows Markdown can edit most of an AsciiDoc chapter after learning a
 
 CommonMark defines the Markdown syntax used for comparison here. Markdown publishing tools can add the capabilities below through extensions or build options. AsciiDoc authors can express them in the document itself {ref-syntax}.
 
-*File inclusion.* The xref:{root}architecture/main.adoc[architecture book] uses the following line to insert the xref:{root}architecture/identity/main.adoc[identity chapter] one heading level below its standalone title. An author edits the chapter once. GitHub displays the source file on its own, and the local build expands the include when it assembles the book {ref-include}.
+*File inclusion.* The xref:{root}architecture/README.adoc[architecture book] uses the following line to insert the xref:{root}architecture/identity/README.adoc[identity chapter] one heading level below its standalone title. An author edits the chapter once. GitHub displays the source file on its own, and the local build expands the include when it assembles the book {ref-include}.
 
 ----
-\include::identity/main.adoc[leveloffset=+1]
+\include::identity/README.adoc[leveloffset=+1]
 ----
 
 *Table of contents.* The `:toc:` attribute asks Asciidoctor to generate a table of contents from the headings. The architecture book sets `:toclevels: 2` to show two levels. Moving a chapter also moves its entry in the published contents.
