@@ -3,8 +3,23 @@
    column sits beside Asciidoctor's table of contents and its tables, headings
    and preamble are set as the rest of the text is. */
 
+/* latex-paper.css sets a printed page: 12pt type in a 6.5in block. On a screen
+   the type grows with the window, from 18px on a laptop to 22px on a large
+   monitor, and the column is measured in the type, about 75 characters a line. */
+body { font-size: clamp(1.125rem, 0.5vw + 0.9rem, 1.375rem); line-height: 1.45; }
 body.toc2 { max-width: none; margin: 0; }
-#header, #content, #footnotes, #footer { max-width: 6.5in; margin-left: auto; margin-right: auto; }
+#header, #content, #footnotes, #footer { max-width: 42em; margin-left: auto; margin-right: auto; }
+
+/* The table of contents is sized by the root, not the body, so it does not
+   widen as the text grows. */
+@media screen and (min-width: 768px) {
+  body.toc2 { padding-left: 15rem; }
+  #toc.toc2 { width: 15rem; font-size: 1rem; }
+}
+@media screen and (min-width: 1280px) {
+  body.toc2 { padding-left: 20rem; padding-right: 2rem; }
+  #toc.toc2 { width: 20rem; }
+}
 
 #toc, #toc a, #toctitle { font-family: "Computer Modern Serif", "CMU Serif", "Latin Modern Roman", serif; color: #000; }
 #toctitle { font-weight: bold; }
