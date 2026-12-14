@@ -47,12 +47,12 @@ The mechanism is section D19 of {mise}/docs/stratus.adoc[stratus.adoc].
 
 *No file store has been built on a real cloud.* The digest says that this is tested against stand-ins only.
 
-*How ChRIS is installed at Boston Children's Hospital.* The `mise` session cites two files outside this repository that show the cluster there offering a class of NFS storage that many nodes mount. It did not open the claim that ChRIS itself makes there, so that ChRIS is stored on that class is not verified. Neither file was examined for this record.
+*The precedent in Rudolph's words.* He gave an existing installation as his reason. This record has examined no installation and offers none as evidence. The decision rests on the argument under "Why the choice matters".
 
 == Not settled
 
 *What a kept tree means for a site's data.* A tree that outlives its cluster is data at rest with no ChRIS in front of it. Who may hold it, for how long, and how it is erased are questions for xref:{root}architecture/security/main.adoc[security].
 
-*The name of the compute service.* The digest notes that `pman` was merged into `pfcon` in 2025-09 and should no longer be described as current. The deployment chapter counts "two compute services" from version 1.0.8 of the chart, and the `stratus` document at the pinned commit still names `pman` in D19.
+*The name of the compute service.* The digest notes that `pman` was merged into `pfcon` in 2025-09 and should no longer be described as current. When this record was written, on 2026-12-13, the deployment chapter counted "two compute services" from version 1.0.8 of the chart, and the `stratus` document at the pinned commit still named `pman` in D19. The chapter has since moved to version 1.1.0 of the chart, which has one compute service.
 
 *How the contract checks it.* `stratus` makes the storage on a cluster it builds. How the ChRIS layer learns that a cluster it did not build offers such storage, and what it says when the cluster does not, is not designed.

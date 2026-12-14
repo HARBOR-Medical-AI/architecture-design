@@ -17,7 +17,7 @@ Status: *{status}* on {decided}
 
 *The rule joins two sets of risk.* If a ChRIS identity unlocks the substrate, then an account taken over in ChRIS is a cloud tenancy taken over. xref:{root}decisions/0022-public-address.adoc[Decision 0022] records that the ChRIS server gives every analysis the permanent token of the person who started it. A design should make it impossible for such a token to reach the substrate, and not merely unlikely.
 
-*The rule joins two roles.* The person who operates infrastructure and the person who runs analyses are often different people. One sign-in for both makes every administrator of a ChRIS an administrator of the cloud account under it.
+*The rule joins two roles.* The person who operates infrastructure and the person who runs analyses are often different people. One sign-in for both lets a ChRIS account act on the cloud account under it wherever a cloud key has been filed for that account. Being an administrator of a ChRIS confers no such access by itself; the reach is that of the filed key.
 
 *One `stratus` serves many ChRIS.* An operator may manage several Trusted Domains. Accounts are local to a site (xref:{root}decisions/0007-site-local-accounts.adoc[decision 0007]), so no one ChRIS is the natural owner of that operator's sign-in.
 
@@ -37,13 +37,13 @@ Rudolph Pienaar chose the third option on 2026-12-13. He raised it himself: "may
 
 *The `stratus` sign-in is local.* An operator uses it on their own machine, or on a host they reach over SSH. It is not served at a public name. Decision 0022 is unchanged: porter is the only public entry to a site.
 
-*A ChRIS identity is not the master.* No account, session or token of a ChRIS reaches `stratus`.
+*A ChRIS identity is not the master.* No account, session or token of a ChRIS is to reach `stratus`. This is the requirement. The section "What stands today" says where the software differs.
 
 The rule of 2026-10-22 is replaced.
 
 == The operator's entry is called `tug`
 
-The `mise` session relayed a further ruling of 2026-12-13. The entry an operator uses with the `stratus` sign-in has a name, `tug`, read as "TUG Unlocks Ground". Rudolph: "TUG Unlocks Ground \-- works for me I guess. Ok, resolved."
+The `mise` session relayed a further ruling of 2026-12-13. The entry an operator uses with the `stratus` sign-in has a name, `tug`. It is a plain word, written in lower case, and it is not an acronym. It was first offered as the acronym "TUG Unlocks Ground", and Rudolph accepted it: "works for me I guess. Ok, resolved." He then dropped the acronym the same day as forced: "the TUG bakronym feels really backronym / forced". The `mise` session recommended keeping the word alone, as a harbour word beside porter and berth, and he answered: "ok \-- agree... do that". A tug moves a ship into its berth and out of it.
 
 porter carries people to a ChRIS. `tug` moves a ChRIS onto its ground and off it, where the ground is a foundation of any kind. `tug` uses the `stratus` sign-in and is local, as decided above.
 
@@ -80,7 +80,7 @@ This settles one question left open when this record was first written: an opera
 
 *`stratus` already runs with no ChRIS.* The `mise` session reports that it has its own console, started from a terminal with the cloud credentials of the user's own account, and that it used this on 2026-12-13 with no sign-in to any ChRIS.
 
-*`argus` does not.* The `argus` interface is served through porter, and porter's entry is a ChRIS sign-in. An operator's interface on a `stratus` session alone needs a way to be served that does not exist. `tug` is to be that way.
+*`argus` did not, and now does through `tug`.* When this record was first written the `argus` interface was served only through porter, whose entry is a ChRIS sign-in. `tug`, merged later the same day, serves `argus` on a `stratus` session with none of porter's ChRIS routes and raises the tier by a local confirmation and no password (https://github.com/HARBOR-Medical-AI/mise/blob/adb6c41af9bc0310bc036824516dfbbd4f40e983/docs/tug.adoc[tug design]).
 
 == Not settled
 
