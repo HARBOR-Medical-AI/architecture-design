@@ -1,0 +1,79 @@
+= 0019: How is the first ChRIS created when no ChRIS exists?
+ifndef::root[:root: ../]
+:status: decided
+:opened: 2026-12-12
+:decided: 2026-12-13
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/61c6e9ebd26896772e7eea03bc65d7330954788f
+
+Status: *{status}* on {decided}
+
+== Question
+
+The tools that stand up a ChRIS belong to the `mise` stack, and the interface a person uses to drive them is served through a ChRIS. Rudolph Pienaar raised the problem on 2026-12-12: "This current process assumes somewhere there is Chris Argus to interface with and do all this ... chicken and egg problem. To create the first Chris you need a Chris to run the mise automation. There isnt the elegance of a miniChRIS docker". What does an operator start from when nothing stands?
+
+== Why the choice matters
+
+Every site meets this case once, at its first deployment, and meets it again if everything is lost. If the answer is a second tool with its own commands, the first deployment is unlike every later one and the recovery path is the least exercised code in the system. If the answer needs a running ChRIS, there is no answer.
+
+The same case covers a developer's own machine. xref:{root}decisions/0013-local-machine-first.adoc[Decision 0013] makes a ChRIS on the local machine the first proof of the target contract and the successor to the miniChRIS-docker deployment, whose appeal was that one command started it.
+
+== Options
+
+. *A small shell with no ChRIS behind it.* Rudolph's suggestion: "Worth a small chell instance that doesn't need a Chris backend but acts like a shell in the sense of bash and zsh?" The `chell` shell of the `mise` stack would run with no ChRIS backend and carry the commands that build the first one.
+. *The `stratus` session is the bootstrap.* A `stratus` session already runs outside any ChRIS. It is started locally, serves its own console and web interface, and builds the first ChRIS. No new tool is added.
+
+== The proposal of the `mise` session
+
+The `mise` session that works on `stratus` answered Rudolph's question with the second option, and he asked for it to be documented. The proposal is kept here as it stood before the decision below. It has six parts, given here as that session stated them.
+
+*A `stratus` session needs no ChRIS.* The {mise}/docs/stratus.adoc[stratus design] states that a `stratus` session is outside any ChRIS. It has its own console, and the web interface is served from its own process at a local address opened by a token. The repository's working notes give two recipes for starting one from a terminal with no sign-in to a ChRIS, one against the real tenancy and one against a simulated cloud ({mise}/docs/handoff.md[handoff notes, "Recipes"]). The recipe for the real tenancy begins by copying the records of a session that already exists, so it shows a session running without a ChRIS and does not show one started from nothing. The `mise` session also reports that on 2026-12-12 it replayed a deployment script from a bare terminal in this way. The log of that run is not committed and was not examined for this record.
+
+*The bootstrap session has its own way in, and it is local.* It is opened by its token on the operator's machine and never through porter, because porter signs a person in against a ChRIS and none exists. Once the first ChRIS stands, porter takes over. A way in that needs no sign-in and can build on a cloud is refused.
+
+*It makes either kind of first ChRIS.* One on the local machine, by the path of decision 0013, or a foundation on a cloud with its ChRIS.
+
+*It is also the recovery path.* When nothing stands, the same session rebuilds from the deployment scripts and from what the cloud tenancy's vault holds.
+
+*There is no single command to start it.* Today the operator sets a path to the web interface's files, supplies a file and a token by hand. The shape proposed is one command that starts the session locally and prints the address to open.
+
+*A shell with no ChRIS is rejected in the proposal.* The value of `chell` is the ChRIS filesystem it presents. With no ChRIS behind it, it would be a weaker form of a shell the operator already has.
+
+== Decision
+
+Rudolph Pienaar decided on 2026-12-13, in his own words to the session that keeps these records: "I want successor to miniChRIS-docker that has its simplicity but more powerful. So I think miniChRIS-stratus maybe. Point is, that user pulls repo (maybe does npx?) and then can via "chell" fire new ChRIS on local machine with docker or podman, and if chell has creds for cloud, can interact with cloud tenancy. That is what I meant by bootstrap \-- I thought stratus needs a ChRIS to exist so it can install/create a ChRIS."
+
+*The first ChRIS is made from `chell`, with no ChRIS behind it.* This is the first option. A person fetches the tool, with one command if that can be arranged, and starts `chell`. From it they deploy a ChRIS on the machine in front of them, on Docker or on `podman`.
+
+*The same shell reaches a cloud when it holds the credentials.* With credentials for a cloud tenancy, the same `chell` reads that tenancy and builds there.
+
+*`stratus` does not need a ChRIS.* The belief that it did came from a rule about signing in, and that rule is replaced by xref:{root}decisions/0023-two-logins.adoc[decision 0023]. Bootstrap is therefore not a special case. It is `stratus` used before any ChRIS exists.
+
+*The working name was miniChRIS-stratus.* Rudolph offered it with "maybe", and the name later settled is given below. The case itself is called bootstrap: he offered "oneshot or bootstrapping", the `mise` session suggested "bootstrap", and he answered "Bootstrap is fine btw". That answer was about the name and did not approve the proposal above.
+
+The proposal and the decision agree on the larger part: both run `stratus` locally with no ChRIS, and both make a first ChRIS on the local machine or on a cloud. They differ on the surface. The proposal rejected a `chell` with no ChRIS behind it, and the decision asks for one.
+
+This serves xref:{root}decisions/0013-local-machine-first.adoc[decision 0013], which makes a ChRIS on the local machine the first proof of the target contract, and uses the two types of host on the metal and the third runtime of xref:{root}decisions/0018-type-pane.adoc[decision 0018].
+
+== Further rulings of 2026-12-13
+
+The `mise` session relayed three further rulings the same day.
+
+*A local ChRIS is applied through the engine's interface.* The question was how `stratus` starts the services of a ChRIS on a local machine: by running the `compose` tool, or by speaking to the container engine directly. Rudolph: "ok, resolved then \-- API mode". The Docker Compose file remains the description of what runs. `stratus` reads it and applies it through the interface that Docker serves on its socket, which `podman` also serves. One path therefore covers Docker and `podman` without root.
+
+*The successor to miniChRIS-docker is a small repository of its own.* It holds a deployment script, the launcher for `tug` (xref:{root}decisions/0023-two-logins.adoc[decision 0023]), an action for GitHub that gives what the miniChRIS-docker action gave, and tests that run on Docker and on `podman`. The engine stays in the `mise` repository. The `mise` session asked "should this be a new repo? Yes, right?" and described the repository. Rudolph answered: "ok \-- also tug must use latest CUBE/pfcon/mise etc." He accepted by going on to the next point and did not say "agree". The repository is `ChRIS-tug`, in the HARBOR-Medical-AI organization (https://github.com/HARBOR-Medical-AI/ChRIS-tug[ChRIS-tug]). Rudolph: "tug is short.. perhaps too short. what about ChRIS-tug?" and then "settled...". It was created, public, on 2026-12-13. The program it starts is `tug`.
+
+*It carries current versions,* in the words just quoted. `stratus` pins the server at 6.11.0 and the compute service at 5.3.1, with a note that the server at 6.11.0 cannot speak to version 6 of the compute service ({mise}/packages/stratus/src/chris/profiles.ts[profiles.ts]). The `mise` session first said that a new release of the server was needed and then corrected itself: the server's repository publishes an image from every change to its main branch, that image requires version 6 of the compute service, and so "latest" is that image with version 6, moved together, with no release needed. The chart must move with them. This is the `mise` session's account and was not checked.
+
+== What exists and what does not
+
+The `mise` session reported the state of the code at commit `61c6e9eb` of 2026-12-13. Its statements were not checked for this record except where a source is linked.
+
+*Exists.* `stratus` runs from a terminal with no ChRIS and has its own console. `chell` starts when no ChRIS answers and says that it is offline (https://github.com/HARBOR-Medical-AI/mise/blob/61c6e9ebd26896772e7eea03bc65d7330954788f/packages/chell/src/core/boot.ts[boot.ts]); its commands for ChRIS fail in that state. `stratus` can declare the local machine as a host and read the Docker or `podman` on it.
+
+*Does not exist.* A deployment of ChRIS onto a host, local or reached over SSH (https://github.com/HARBOR-Medical-AI/mise/issues/1423[mise issue 1423]). A single command that fetches and starts the tool. A deployment on `podman` has not been tried.
+
+== Not settled
+
+*Where the record of a local ChRIS is kept.* On a cloud the tenancy holds the record of what was built, so any session can read it and recovery has something to read. The local machine and a host on the metal have no tenancy. A record kept on the host's own disk is lost with the disk.
+
+*Two places to act from.* Once a first ChRIS stands, an operator can act from the `chell` that made it and from that ChRIS. Decision 0023 says which sign-in each uses. It does not say which of them an operator is expected to use from then on.

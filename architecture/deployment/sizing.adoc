@@ -1,0 +1,177 @@
+= Deployment supplement: sizing a foundation
+ifndef::root[:root: ../../]
+:status: Planning draft
+:measured: 2026-12-13
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/adb6c41af9bc0310bc036824516dfbbd4f40e983
+:charts: https://github.com/FNNDSC/charts/blob/2ec2fad1d5ac55210f4fd8bd1b98a8d5084eeccc/charts/chris
+:osdocs: https://github.com/openshift/openshift-docs/blob/c8a06ed9a22963950560869e5aaa9cec5c5d48fb
+:ref-chart: ({charts}/values.yaml[ChRIS chart 1.1.0])
+:ref-floor: ({mise}/packages/menu/src/script.ts[profile floors in the `mise` source])
+:ref-spec: ({mise}/packages/stratus/src/cluster/spec.ts[cluster specification in the `mise` source])
+:ref-tiers: ({mise}/apps/argus/src/features/controller/model.ts[cluster sizes in the `mise` source])
+:ref-prices-src: ({mise}/packages/stratus/src/cloud/oci/prices.ts[price reader in the `mise` source])
+:ref-stratus: ({mise}/docs/stratus.adoc[stratus design])
+:ref-k8s-resources: (https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/[Kubernetes: resource management])
+:ref-k8s-reserve: (https://kubernetes.io/docs/tasks/administer-cluster/reserve-compute-resources/[Kubernetes: reserved resources])
+:ref-etcd: (https://etcd.io/docs/v3.5/faq/[etcd FAQ])
+:ref-sno-workers: ({osdocs}/nodes/nodes/nodes-sno-worker-nodes.adoc[OpenShift: workers for a single node])
+:ref-sno-req: ({osdocs}/modules/install-sno-requirements-for-installing-on-a-single-node.adoc[OpenShift: single-node requirements])
+:ref-sched: ({osdocs}/modules/nodes-nodes-working-master-schedulable.adoc[OpenShift: schedulable control plane])
+:ref-oci-add: (https://docs.oracle.com/en-us/iaas/Content/openshift-on-oci/adding-nodes.htm[Oracle: adding nodes])
+:ref-oci-prices: (https://apexapps.oracle.com/pls/apex/cetools/api/v1/products/?currencyCode=USD[Oracle price list])
+ifdef::backend-docbook5[]
+:ref-chart: pass:[\cite{chrisChart}]
+:ref-floor: pass:[\cite{miseProfileFloor}]
+:ref-spec: pass:[\cite{miseClusterSpec}]
+:ref-tiers: pass:[\cite{miseClusterTiers}]
+:ref-prices-src: pass:[\cite{miseOciPrices}]
+:ref-stratus: pass:[\cite{miseStratus}]
+:ref-k8s-resources: pass:[\cite{k8sResources}]
+:ref-k8s-reserve: pass:[\cite{k8sReserve}]
+:ref-etcd: pass:[\cite{etcdFaq}]
+:ref-sno-workers: pass:[\cite{openshiftSnoWorkers}]
+:ref-sno-req: pass:[\cite{openshiftSnoRequirements}]
+:ref-sched: pass:[\cite{openshiftSchedulable}]
+:ref-oci-add: pass:[\cite{ociAddNodes}]
+:ref-oci-prices: pass:[\cite{ociPriceList}]
+endif::[]
+
+[horizontal]
+Status:: {status}
+Supplement to:: xref:{root}architecture/deployment/main.adoc[Deployment]
+Figures measured:: {measured}
+
+== Purpose
+
+The xref:{root}architecture/deployment/main.adoc[deployment chapter] gives the least each form of deployment asks for in one table. This supplement holds the figures behind that table and the arithmetic that joins them. It is kept apart from the chapter because its numbers change with each release of the ChRIS chart and with each price list, and because an operator consults it when choosing a size and not when reading the argument. The rulings it rests on are xref:{root}decisions/0020-cluster-sizes.adoc[decision 0020] and xref:{root}decisions/0021-cluster-file-store.adoc[decision 0021].
+
+Every figure here names its source. A figure marked _computed_ is arithmetic done for this supplement from cited figures. Nothing in this supplement has been measured on a running cluster.
+
+== A host
+
+A ChRIS on a host runs its services with Docker Compose, and the services share what the host has. `stratus` holds one rule for a host: the _floor_ of the chosen profile. `chris deploy` refuses a host below the floor and says by how much. The floor is a check and reserves nothing.
+
+.The floor of each profile on a host {ref-floor}.
+[cols="2,1,1,1,3",options="header"]
+|===
+| Profile | Processors | Memory | Data | State
+
+| `minimal`
+| 2
+| 4 GiB
+| 50 GB
+| Built.
+
+| `complete`
+| none set
+| none set
+| none set
+| Listed and not built. It adds the services that receive medical images.
+|===
+
+The floor applies to a host only. It does not describe a cluster, as the next section shows.
+
+== What ChRIS reserves on a cluster
+
+On Kubernetes each container states a _request_, the amount of processor and memory set aside for it, and a _limit_, the most it may use. The scheduler places a container on a node only when the requests already placed there, with the new one, fit within the node's capacity. A container that fits nowhere is not started, and it waits until room appears {ref-k8s-resources}. A cluster that lacks the processors an analysis requests therefore does not run that analysis slowly. It does not run it.
+
+Table 2 lists what version 1.1.0 of the ChRIS chart requests with its default values {ref-chart}. The figures were obtained on {measured} by rendering the chart at the cited commit with `helm template` and reading the requests and limits of every container that runs continuously. The values that `stratus` supplies for OpenShift change none of them, by the account of the `mise` session that works on `stratus`. That was not repeated here.
+
+.Requests and limits of the containers of ChRIS that always run, chart 1.1.0, default values {ref-chart}.
+[cols="3,1,1,1,1",options="header"]
+|===
+| Container | Request, processors | Request, memory | Limit, processors | Limit, memory
+
+| ChRIS server | 0.5 | 2 GiB | 0.5 | 2 GiB
+| Main worker | 0.5 | 2 GiB | 0.5 | 2 GiB
+| Periodic worker | 0.25 | 512 MiB | 0.25 | 1 GiB
+| Scheduler | 0.1 | 384 MiB | 0.1 | 512 MiB
+| Private server | 0.2 | 384 MiB | 1 | 1 GiB
+| Compute service (`pfcon`) | 0.5 | 512 MiB | 0.5 | 1 GiB
+| Database | 0.5 | 512 MiB | 0.75 | 768 MiB
+| Queue | 0.5 | 512 MiB | 0.75 | 768 MiB
+| Messaging | 0.5 | 512 MiB | 0.75 | 768 MiB
+| *All nine* (_computed_) | *3.55* | *7.25 GiB* | *5.1* | *9.75 GiB*
+|===
+
+The services that receive medical images are off by default and add to these figures when they are turned on. They were not measured.
+
+The chart also claims storage: 8 GiB for the file tree of ChRIS and 1 GiB each for the database and the queue, all three for one node at a time {ref-chart}. `stratus` replaces these when it deploys: 20 GiB of files, 5 GiB for the database and 1 GiB for the queue {ref-spec}, with the file tree on storage that many nodes mount at once (decision 0021).
+
+*The chart's requests are the floor for a cluster.* A cluster must have at least 3.55 processors and 7.25 GiB free for ChRIS before it has room for any analysis. The floor of the `minimal` profile, 2 processors and 4 GiB, is below this and was never meant for a cluster. Decision 0020 records the rule.
+
+== The three sizes of cluster
+
+A cluster comes in three sizes (decision 0020). A control-plane node has 8 processors and 24 GiB. A worker has 8 processors and 40 GiB. A cluster grows by adding workers of that size and never by enlarging one.
+
+.The three sizes. Totals are _computed_ from the size of a node and the count.
+[cols="2,1,1,1,1,3",options="header"]
+|===
+| Size | Control-plane nodes | Workers | Processors in all | Memory in all | Property
+
+| Compact | 1 | 1 | 16 | 64 GiB | Stops if its one control-plane node stops.
+| Basic | 1 | 2 | 24 | 104 GiB | Stops if its one control-plane node stops.
+| Standard | 3 | 3 | 48 | 192 GiB | Survives the loss of one node.
+|===
+
+At the cited commit the source of `stratus` still declares a worker of 4 processors {ref-tiers}. The ruling for 8 was given on {measured} and the change had not been merged when this supplement was written.
+
+=== Why a control plane is one node or three
+
+The control plane keeps the state of a cluster in `etcd`, which accepts a change only when a majority of its members agree. A cluster of three members has a majority of two and continues after one fails. A cluster of two members has a majority of two and stops when either fails, so a second member adds cost and removes no risk {ref-etcd}. `stratus` therefore accepts one or three and refuses any other count {ref-stratus}.
+
+A single control-plane node is single-node OpenShift. Red Hat gives its minimum as 8 processors, 16 GB of memory and 120 GB of storage {ref-sno-req}. The control-plane node of every size here has 8 processors and 24 GiB.
+
+=== Why the workers join after the install
+
+Red Hat's documentation describes adding workers to a single-node cluster as a step taken after the cluster is installed {ref-sno-workers}. Oracle documents a procedure for adding nodes to an OpenShift cluster already running on its cloud, for virtual machines only {ref-oci-add}. `stratus` uses that procedure for every size, three control-plane nodes included, so that there is one way a worker joins (decision 0020). The same step is how a cluster grows later.
+
+Two statements in Red Hat's documentation bear on the sizes with one control-plane node {ref-sno-workers}. Neither has been tested here.
+
+* Red Hat recommends a tested maximum of two workers on a single-node cluster. The basic size has two. Decision 0020 therefore limits a cluster with one control-plane node to two workers. A site that needs more builds a cluster of the standard size, and the kept file store carries the files of its ChRIS across.
+* On a single-node cluster all incoming traffic is routed to the control-plane node by default, also after workers are added. Whether this agrees with how `stratus` places the workers behind the load balancer on Oracle's cloud is not established.
+
+=== Room for analyses
+
+Table 4 subtracts what ChRIS reserves from what the workers have. It is an upper bound. Each node also keeps part of its capacity for its own services, so the amount a node offers is less than its capacity {ref-k8s-reserve}, and OpenShift runs its own services on every node. Neither was measured.
+
+.Room left on the workers after ChRIS, before what each node keeps for itself. All figures _computed_.
+[cols="2,2,2,2,2",options="header"]
+|===
+| Size | Processors on workers | After ChRIS | Memory on workers | After ChRIS
+
+| Compact | 8 | 4.45 | 40 GiB | 32.75 GiB
+| Basic | 16 | 12.45 | 80 GiB | 72.75 GiB
+| Standard | 24 | 20.45 | 120 GiB | 112.75 GiB
+|===
+
+The table counts the workers only. Control-plane nodes do not take ordinary work by default when a cluster has workers, and making them do so requires further subscriptions {ref-sched}. Whether the single control-plane node of the compact and basic sizes takes ordinary work after its workers join was not established.
+
+The worker was first set at 4 processors. On that worker the compact size had 0.45 of a processor left after ChRIS, which is less than one analysis requests. That is why the worker has 8 (decision 0020).
+
+== What a cluster costs on Oracle Cloud
+
+`stratus` does not store prices. It reads Oracle's published price list when asked and prices a size from it {ref-prices-src}. Oracle bills its E5 machines by the OCPU, and `stratus` counts two processors of the kind used in this supplement to one OCPU {ref-prices-src}.
+
+On {measured} the price list gave 0.03 dollars for an E5 OCPU for an hour, 0.002 dollars for a gigabyte of E5 memory for an hour, and 0.30 dollars for a gigabyte of File Storage for a month {ref-oci-prices}. These are list prices, and an institution's agreement with Oracle may differ.
+
+.Machines only, at list price on {measured}, for a month of 730 hours. All figures _computed_.
+[cols="2,2,2,2",options="header"]
+|===
+| Size | Dollars an hour | Dollars a month | Share that is workers
+
+| Compact | 0.368 | about 270 | 0.20 an hour
+| Basic | 0.568 | about 415 | 0.40 an hour
+| Standard | 1.104 | about 805 | 0.60 an hour
+|===
+
+A control-plane node is 0.168 dollars an hour and a worker is 0.20. The table leaves out boot disks, the three load balancers that Oracle's installation creates for every size {ref-stratus}, the file store, which is billed by what it holds, and the Red Hat subscription. With boot disks and load balancers the `mise` session estimates about 325, 485 and 905 dollars a month. Those estimates are its own and were not reproduced here.
+
+== What is not known
+
+* No size has been built on a real cloud. The sizes, the joining of workers and the file store are tested against a stand-in for the cloud.
+* What a node keeps for itself, and therefore how many analyses a size truly runs, has not been measured.
+* What the services that receive medical images add has not been measured.
+* An analysis states its own requests through its plugin. The figure of 16 GiB for an analysis of the class of FreeSurfer is Rudolph Pienaar's and has no cited source.
+* The floor of the `complete` profile is not set for a host or for a cluster.
+* The prices are for one cloud. No other driver exists.

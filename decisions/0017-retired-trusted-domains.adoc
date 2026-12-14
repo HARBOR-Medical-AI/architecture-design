@@ -1,0 +1,52 @@
+= 0017: What becomes of a Trusted Domain after it is torn down?
+ifndef::root[:root: ../]
+:status: decided
+:opened: 2026-12-11
+:decided: 2026-12-11
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/75a8c42383dcf1a497b1edcd56811c24c25aec9d
+
+Status: *{status}* on {decided}
+
+== Question
+
+xref:{root}decisions/0014-trusted-domain-is-the-unit.adoc[Decision 0014] gives the operator one list of Trusted Domains. After a teardown, does the Trusted Domain stay in that list, disappear, or go somewhere else?
+
+== Why the choice matters
+
+A teardown can end in two ways that look alike and are not. In one, everything is gone, or what remains was left deliberately. In the other, parts remain that nobody meant to leave, and on a cloud such parts can bill. A list that shows both the same way hides the one that needs an act. A list that drops both loses the history of what stood, when it was removed and what was kept.
+
+== Options
+
+. *Keep every torn-down Trusted Domain in the main list.* Nothing is lost. The list fills with rows that need nothing, and a row that does need something is hard to see among them.
+. *Remove a torn-down Trusted Domain from view.* The list stays short. Leftovers are hidden and the history is gone.
+. *Retire it.* A Trusted Domain that is gone cleanly moves to a separate view kept as history. One that is gone with leftovers stays in the main list until an operator acts.
+
+== Decision
+
+Rudolph Pienaar chose the third option on 2026-12-11. He raised it himself: "why show retired TDs \-- or rather why show them here? Should they be better served/shown in a retired view". The arrangement below was then put to him and he answered: "agree \-- do that". The `mise` session that works on `stratus` relayed his words in its digest of that date.
+
+*Retired is a state of a Trusted Domain.* A Trusted Domain is retired when it has been torn down and nothing of it remains except what was kept on purpose. Retired Trusted Domains are listed apart from the main list, as history. The record of a retired Trusted Domain is kept and is never deleted.
+
+*The main list holds what needs attention or stands.* It holds Trusted Domains that stand, that are being built, and that are gone with leftovers.
+
+*Leftovers hold a Trusted Domain in the main list.* A leftover is a part that remains after a teardown and was not kept on purpose. The row is shown in red. It names what is left and gives the two ways out: remove the part, or keep it on purpose.
+
+*Keeping on purpose is an act of the operator.* The operator names what a teardown leaves deliberately, such as a DNS zone that the next cluster on the same domain will take, or a storage bucket kept for its contents. Parts kept on purpose do not hold a Trusted Domain out of retirement.
+
+*A retired row says why.* It gives when the Trusted Domain was torn down, from where, and what was kept.
+
+In `stratus` the act is the line `cluster keep <name> <kind>...`. It is implemented in {mise}/packages/stratus/src/commands/keep.ts[keep.ts], and the states are carried by the fields `kept`, `leftovers` and `retired` of a cluster's summary ({mise}/packages/menu/src/substrate.ts[substrate.ts]).
+
+== Three cases settled the same day
+
+Three questions followed from the ruling. A proposal for each was put to Rudolph on 2026-12-11 and he answered: "Agree all three". The `mise` session relayed the answer.
+
+*The fact of keeping is written in the cloud.* It is stored in the tenancy, beside the lock that protects a cluster from teardown, so that every host reads the same thing. This follows the rule of the xref:{root}architecture/deployment/main.adoc[deployment chapter] that what exists is read from the cloud and that a host keeps only a cache. A session without permission to write to the tenancy keeps the fact on its own host and says so, as it does for the lock. The first implementation wrote the fact to the host alone. It was changed before it was merged, and the pinned source writes it to the tenancy.
+
+*What a teardown keeps by default is kept on purpose.* The teardown of a virtual machine keeps its data volume and its address by default, so that replaying the script brings the same service back. The teardown itself records these as kept. A virtual machine torn down with only those parts left is retired, and its row names what was kept. A teardown told to keep nothing retires it with nothing kept.
+
+*A host on the metal gives two rows.* Under xref:{root}decisions/0004-foundation-and-chris.adoc[decision 0004] a teardown there removes the ChRIS and never the host. The Trusted Domain, which is the ChRIS, is retired. The host still stands and can take a new ChRIS, so it stays in the main list marked as having no ChRIS, as decision 0014 provides.
+
+== Not settled
+
+*Whether a shared DNS zone belongs to any Trusted Domain.* A zone that several clusters use in turn may be better treated as a fact of the tenancy, owned by no Trusted Domain, than as a part that one of them keeps.

@@ -29,3 +29,7 @@ porter is part of every ChRIS. It carries everything a person touches: the user 
 porter takes its name from the address of the foundation, so the operator does not set it. One setting remains: whether berths are on or off, for a foundation that cannot carry them. On a cluster, porter is installed by the same Helm chart release as ChRIS, beside the ChRIS backend, and not as a separate installation.
 
 The {mise}/docs/stratus.adoc#d18-split[stratus design] records the ruling. porter on a cluster is not built (https://github.com/HARBOR-Medical-AI/mise/issues/1098[mise issue 1098]).
+
+== Amendment of 2026-12-13
+
+The statement above that porter takes its name from the address of the foundation, and that the operator does not set it, no longer holds. Under xref:{root}decisions/0022-public-address.adoc[decision 0022] the operator chooses the public name of a site, porter answers at that name under a trusted certificate, and the ChRIS server is not exposed to the internet. The rest of this record stands.

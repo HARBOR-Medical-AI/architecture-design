@@ -1,0 +1,167 @@
+= Deployment supplement: what is built, what is tested and what is decided
+ifndef::root[:root: ../../]
+:status: Planning draft
+:asof: 2026-12-13
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/adb6c41af9bc0310bc036824516dfbbd4f40e983
+:pr: https://github.com/HARBOR-Medical-AI/mise/pull
+:issue: https://github.com/HARBOR-Medical-AI/mise/issues
+:sd: {mise}/docs/stratus.adoc
+:ref-stratus: ({sd}[stratus design])
+ifdef::backend-docbook5[]
+:ref-stratus: pass:[\cite{miseStratus}]
+endif::[]
+
+[horizontal]
+Status:: {status}
+Supplement to:: xref:{root}architecture/deployment/main.adoc[Deployment]
+As of:: {asof}, `mise` at commit `adb6c41a`
+
+== Purpose
+
+The xref:{root}architecture/deployment/main.adoc[deployment chapter] reports results and states limits. The tool it describes changes faster than the chapter can be rewritten, and the difference between a design that has run on a real cloud and one that has only passed its tests is easy to lose. This supplement is a ledger of that difference. It is brought up to date when the code or a decision changes, and the chapter's Results section is rewritten from it when enough has moved.
+
+Each entry is in one of four states.
+
+Run:: Carried out on a real cloud or a real host, with the date and what it showed.
+Tested:: Merged into `stratus` and passing its tests against a stand-in for the cloud. Not carried out on a real cloud.
+Decided:: Ruled in a decision record. Not built, or built only in part.
+Proposed:: Described in the chapter or a record and not ruled.
+
+The evidence for every entry is the `stratus` design document {ref-stratus}, a merged pull request in the `mise` repository, or a decision record. The states were assigned for this supplement by reading those sources. They were not confirmed by running anything.
+
+== The substrate layer
+
+[cols="4,1,4",options="header"]
+|===
+| What | State | Evidence
+
+| An OpenShift cluster of three nodes on Oracle Cloud, from creating its resources to installed, with ten checks passing
+| Run
+| 2026-10-23, 51 minutes link:{sd}#d14[(stratus design, D14)]
+
+| A network and a virtual machine on Oracle Cloud, built, rebuilt over its kept data and removed
+| Run
+| 2026-10-31 and 2026-11-01 link:{sd}#foundations[(stratus design, D16)]
+
+| A control plane of one node or three, and no other count
+| Tested
+| link:{pr}/1654[pull request 1654]; xref:{root}decisions/0020-cluster-sizes.adoc[decision 0020]
+
+| Workers that join after the install, and growing a cluster by adding them
+| Tested
+| link:{pr}/1657[pull request 1657]; decision 0020. Whether such a worker passes Red Hat's checks on Oracle Cloud is not known.
+
+| The three sizes offered to an operator
+| Tested
+| link:{pr}/1655[pull requests 1655] and link:{pr}/1658[1658]. The worker in the code has 4 processors; the ruling for 8 is not merged.
+
+| A file store on a cluster that many nodes mount, kept when the cluster is torn down
+| Tested
+| link:{pr}/1653[pull request 1653]; xref:{root}decisions/0021-cluster-file-store.adoc[decision 0021]
+
+| Keeping parts on purpose at teardown; a torn-down cluster read as retired or as having leftovers
+| Tested
+| link:{pr}/1641[pull request 1641]; xref:{root}decisions/0017-retired-trusted-domains.adoc[decision 0017]
+
+| A teardown that removes the DNS records `stratus` wrote
+| Tested
+| link:{pr}/1661[pull request 1661]
+
+| A complete sweep of what a cluster's build leaves behind
+| Not finished
+| Stated in the chapter's Discussion
+
+| A host that `stratus` did not build, declared and read
+| Tested
+| link:{pr}/1648[pull request 1648]. The host is read and nothing is deployed to it.
+
+| A second cloud driver
+| Proposed
+| link:{sd}#cautions[(stratus design, "Cautions")]
+|===
+
+== The ChRIS layer
+
+[cols="4,1,4",options="header"]
+|===
+| What | State | Evidence
+
+| ChRIS on a virtual machine from the `minimal` profile, reached at a public name, with plugins uploaded to it
+| Run
+| 2026-11-01, the script of the chapter's Listing 2 link:{sd}#foundations[(stratus design, D16)]
+
+| ChRIS on a cluster as its own named deployment, `chris deploy <name> --on <cluster>`
+| Tested
+| link:{pr}/1642[pull request 1642]. The earlier steps that installed ChRIS inside a cluster's build were written on 2026-10-23.
+
+| ChRIS on a cluster with its files on the shared store and its parts on any node
+| Tested
+| link:{pr}/1656[pull request 1656]
+
+| A public name and a trusted certificate for the ChRIS server on a cluster
+| Tested, and since ruled against
+| link:{pr}/1659[pull request 1659]. xref:{root}decisions/0022-public-address.adoc[Decision 0022] gives the name and certificate to porter and leaves the server with no public route. The code has not been changed.
+
+| Sign-up turned off; accounts made by the operator
+| Tested
+| link:{pr}/1661[pull request 1661]; decision 0022
+
+| ChRIS deployed to a host, local or reached over SSH
+| Decided
+| xref:{root}decisions/0013-local-machine-first.adoc[Decisions 0013] and xref:{root}decisions/0019-bootstrap.adoc[0019]; link:{issue}/1423[issue 1423], open
+
+| ChRIS under `podman` without root
+| Decided
+| xref:{root}decisions/0018-type-pane.adoc[Decision 0018]. No code and no test.
+
+| porter on a cluster
+| Decided
+| xref:{root}decisions/0012-porter-in-every-chris.adoc[Decision 0012]; link:{issue}/1098[issue 1098], open. Until it exists a ChRIS on a cluster has no public entry.
+
+| The `complete` profile
+| Decided
+| xref:{root}decisions/0006-chris-profiles.adoc[Decision 0006]. Listed in the source as not built.
+
+| The target contract as a stated type
+| Proposed
+| xref:{root}architecture/deployment/contract.adoc[contract supplement]
+|===
+
+== How an operator reaches the tool
+
+[cols="4,1,4",options="header"]
+|===
+| What | State | Evidence
+
+| `stratus` from a terminal with no ChRIS
+| Run
+| Reported by the `mise` session for 2026-12-13; recorded in decision 0019. No log was examined.
+
+| `tug`, the operator's local entry on the `stratus` sign-in
+| Tested
+| link:{pr}/1666[pull request 1666]; xref:{root}decisions/0023-two-logins.adoc[decision 0023]
+
+| The switch from a ChRIS session to the cloud, on the ChRIS sign-in alone
+| Run, and ruled to be removed
+| Decision 0023. It stays until `tug` works.
+
+| One command that fetches the tool and starts a first ChRIS on the local machine
+| Decided
+| Decision 0019; the repository https://github.com/HARBOR-Medical-AI/ChRIS-tug[ChRIS-tug] holds documents and no program yet
+
+| The operator's list of Trusted Domains, and the pane for the type of a new foundation
+| Decided
+| xref:{root}decisions/0014-trusted-domain-is-the-unit.adoc[Decisions 0014] and xref:{root}decisions/0018-type-pane.adoc[0018]. Parts are built in `argus`; they were not examined for this supplement.
+
+| A site's policies shown and set
+| Decided
+| xref:{root}decisions/0016-policy-surfaced-at-chris.adoc[Decision 0016]. No code.
+
+| The steps run from an `ansible` playbook with no person present
+| Proposed
+| The chapter, "The same steps from a playbook"
+|===
+
+== What this ledger shows
+
+Everything that has run on a real cloud ran before November 2026 on one tenancy: a cluster of three nodes, and a virtual machine with ChRIS. Everything decided since then, which is most of what the present design says about clusters, is tested against a stand-in or not built. The next result worth reporting is one cluster of the compact size built on a real cloud with a ChRIS deployed to it by name.

@@ -26,12 +26,16 @@ PANDOC_FLAGS := -V lang=en --syntax-highlighting=none
 DIMENSIONS := $(patsubst architecture/%/main.adoc,%,$(wildcard architecture/*/main.adoc))
 # The decisions target already names the records index in decisions/README.adoc.
 REPO_DOCS := $(patsubst docs/%.adoc,%,$(filter-out docs/decisions.adoc,$(wildcard docs/*.adoc)))
+# A supplement is any other AsciiDoc file beside a chapter's main.adoc. It is
+# built as <chapter>-<name>, for example deployment-sizing.
+SUPPLEMENT_SRCS := $(filter-out %/main.adoc,$(wildcard architecture/*/*.adoc))
+SUPPLEMENTS := $(subst /,-,$(patsubst architecture/%.adoc,%,$(SUPPLEMENT_SRCS)))
 MANAGEMENT := $(patsubst management/%/main.adoc,management-%,$(wildcard management/*/main.adoc))
 DECISION_SRCS := $(filter-out decisions/README.adoc,$(wildcard decisions/*.adoc))
 DECISIONS := $(addprefix decision-,$(basename $(notdir $(DECISION_SRCS))))
 
 # The reviewed documents. A failure here fails the build.
-TREE_DOCS := tenets guidelines $(REPO_DOCS) decisions-guide architecture $(DIMENSIONS) $(MANAGEMENT) decisions $(DECISIONS)
+TREE_DOCS := tenets guidelines $(REPO_DOCS) decisions-guide architecture $(DIMENSIONS) $(SUPPLEMENTS) $(MANAGEMENT) decisions $(DECISIONS)
 
 .DEFAULT_GOAL := html
 export BUILD TEMPLATE PDF_ENGINE ADOC_ATTRS HTML_ATTRS PANDOC_FLAGS BIB_FILES
@@ -78,6 +82,7 @@ $(foreach d,$(REPO_DOCS),$(eval $(call adoc_document,$(d),docs/$(d).adoc,)))
 $(eval $(call adoc_document,decisions-guide,docs/decisions.adoc,))
 $(eval $(call adoc_document,architecture,architecture/main.adoc,architecture))
 $(foreach d,$(DIMENSIONS),$(eval $(call adoc_document,$(d),architecture/$(d)/main.adoc,architecture/$(d))))
+$(foreach s,$(SUPPLEMENT_SRCS),$(eval $(call adoc_document,$(subst /,-,$(patsubst architecture/%.adoc,%,$(s))),$(s),)))
 $(foreach m,$(MANAGEMENT),$(eval $(call adoc_document,$(m),management/$(patsubst management-%,%,$(m))/main.adoc,management/$(patsubst management-%,%,$(m)))))
 $(eval $(call adoc_document,decisions,decisions/README.adoc,))
 $(foreach s,$(DECISION_SRCS),$(eval $(call adoc_document,decision-$(basename $(notdir $(s))),$(s),)))

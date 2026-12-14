@@ -1,0 +1,33 @@
+= 0016: Where does an operator see and set a site's policies?
+ifndef::root[:root: ../]
+:status: decided
+:opened: 2026-12-11
+:decided: 2026-12-11
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/e6c79a613e118d4ec6a9d136025bb718e975dd90
+
+Status: *{status}* on {decided}
+
+== Question
+
+A site's policies are enforced at different layers. A limit on outbound network traffic may be enforced by OpenShift, and a rule about who may run an application by ChRIS. Does the operator see and set each policy at the layer that enforces it, or in one place?
+
+== Why the choice matters
+
+An operator who must know which layer enforces a rule before finding it needs the knowledge of the place that the xref:{root}architecture/deployment/main.adoc[deployment design] exists to spare. The same policy may also be enforced at different layers on different kinds of foundation, so a surface organized by enforcing layer would differ from site to site.
+
+== Options
+
+. *At the enforcing layer.* Each policy is shown where it takes effect. The surface is truthful about the mechanism and differs by foundation.
+. *At the ChRIS level.* Every policy is seen and set with the ChRIS. Where it is enforced is an implementation matter.
+
+== Decision
+
+Rudolph Pienaar chose the second option on 2026-12-11. The `mise` session that works on `stratus` relayed his words in its digest of that date: "there are policies that may or may not be on the openshift layer, but all policy surfaces are at the ChRIS level."
+
+Where a policy is enforced can vary between the foundation and ChRIS. Where the operator sees it and sets it does not vary. This follows xref:{root}decisions/0014-trusted-domain-is-the-unit.adoc[decision 0014], under which the operator's unit is the Trusted Domain and not its layers.
+
+This is not built.
+
+== Not settled
+
+The xref:{root}architecture/security/main.adoc[security chapter] has yet to name its controls. When one of them is enforced by OpenShift, the design has to say how a setting made at the ChRIS level reaches the cluster and how the operator can confirm that it is in force. That question is carried in the security chapter.

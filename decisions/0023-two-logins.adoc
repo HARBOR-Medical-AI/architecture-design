@@ -1,0 +1,90 @@
+= 0023: Does an operator sign in to a ChRIS in order to manage infrastructure?
+ifndef::root[:root: ../]
+:status: decided
+:opened: 2026-12-13
+:decided: 2026-12-13
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/61c6e9ebd26896772e7eea03bc65d7330954788f
+
+Status: *{status}* on {decided}
+
+== Question
+
+`stratus` builds, changes and removes the foundations that ChRIS stands on. The `stratus` design carries a rule settled on 2026-10-22: the ChRIS sign-in is the only sign-in, a ChRIS identity is the master, and the credentials for other systems hang from it ({mise}/docs/stratus.adoc[stratus.adoc]). A person reaches `stratus` by signing in to a ChRIS and switching from there. Should that rule stand?
+
+== Why the choice matters
+
+*The rule is circular.* `stratus` creates, tears down and recovers a ChRIS. If the way in to `stratus` lives inside a ChRIS, there is no way in before the first ChRIS exists, and none after the last one is lost. xref:{root}decisions/0019-bootstrap.adoc[Decision 0019] began from exactly this problem.
+
+*The rule joins two sets of risk.* If a ChRIS identity unlocks the substrate, then an account taken over in ChRIS is a cloud tenancy taken over. xref:{root}decisions/0022-public-address.adoc[Decision 0022] records that the ChRIS server gives every analysis the permanent token of the person who started it. A design should make it impossible for such a token to reach the substrate, and not merely unlikely.
+
+*The rule joins two roles.* The person who operates infrastructure and the person who runs analyses are often different people. One sign-in for both makes every administrator of a ChRIS an administrator of the cloud account under it.
+
+*One `stratus` serves many ChRIS.* An operator may manage several Trusted Domains. Accounts are local to a site (xref:{root}decisions/0007-site-local-accounts.adoc[decision 0007]), so no one ChRIS is the natural owner of that operator's sign-in.
+
+== Options
+
+. *Keep the rule.* One sign-in. The problems above remain, and bootstrap needs an exception.
+. *Give `stratus` its own accounts.* The roles are separated. A second store of accounts must be built, kept and defended, and a second entry appears on the network.
+. *Two sign-ins and no new accounts.* The sign-in to `stratus` is the credential of the substrate itself. Nothing new is stored.
+
+== Decision
+
+Rudolph Pienaar chose the third option on 2026-12-13. He raised it himself: "maybe "ChRIS login is the only login" needs rethink. Or no? I wonder if a login that only logs into stratus (like miniChRIS-stratus) is maybe good thing." The arrangement below was then put to him and he answered: "agree \-- let's do this".
+
+*There are two sign-ins, and neither unlocks the other.* The ChRIS sign-in is for people, data and analyses, and goes through porter. The `stratus` sign-in is for operators and foundations.
+
+*The `stratus` sign-in is the credential of the substrate.* On a cloud it is the key of an account with the provider. On a host it is an SSH key. On the local machine it is being the user at that machine. `stratus` keeps no accounts of its own, and the provider's own system says who the operator is.
+
+*The `stratus` sign-in is local.* An operator uses it on their own machine, or on a host they reach over SSH. It is not served at a public name. Decision 0022 is unchanged: porter is the only public entry to a site.
+
+*A ChRIS identity is not the master.* No account, session or token of a ChRIS reaches `stratus`.
+
+The rule of 2026-10-22 is replaced.
+
+== The operator's entry is called `tug`
+
+The `mise` session relayed a further ruling of 2026-12-13. The entry an operator uses with the `stratus` sign-in has a name, `tug`, read as "TUG Unlocks Ground". Rudolph: "TUG Unlocks Ground \-- works for me I guess. Ok, resolved."
+
+porter carries people to a ChRIS. `tug` moves a ChRIS onto its ground and off it, where the ground is a foundation of any kind. `tug` uses the `stratus` sign-in and is local, as decided above.
+
+*The order of the change.* porter keeps its switch to the cloud until `tug` works, and the switch is removed from porter's ChRIS sessions only then. Rudolph, before the name was chosen: "I'd be more comforatble closing the cloud out of porter ChRIS once the stratus porter (we need a new name, right?) is up and working." Until that happens the weakness described under "What stands today" remains.
+
+*`tug` is porter's code in another mode.* The `mise` session proposed that `tug` is porter's own code run in a mode that knows only `stratus`, with a small launcher, and not a new program. Asked "Shall I start porter's tug mode next?", Rudolph answered: "yes, do that". It was merged into the `mise` repository on 2026-12-13 (https://github.com/HARBOR-Medical-AI/mise/pull/1666[pull request 1666]). No run of it was examined for this record.
+
+*How an operator signs in to `tug`.* Rudolph had asked: "how would I log into a startus porter?" The `mise` session put the following design to him and he answered: "good \-- all agreed".
+
+* `tug` listens only on the machine it runs on and refuses any other address.
+* On starting, it makes a token that works once and opens the browser with it. The first page exchanges the token for a cookie and discards it.
+* It refuses a request that does not name the local machine as its host and origin.
+* There is no password. Being the user at that machine is the sign-in.
+* An operator elsewhere reaches it through an SSH tunnel to that machine, so the SSH key is the credential.
+* It starts able only to read. The ability to change and bill is raised by a deliberate confirmation.
+
+This settles one question left open when this record was first written: an operator who is away from the machine uses SSH, and one with a browser and nothing else does not manage infrastructure.
+
+== What follows
+
+*Bootstrap is the ordinary case.* An operator with a substrate credential and no ChRIS uses `stratus` as at any other time (decision 0019).
+
+*The view of the cloud from inside a ChRIS.* A ChRIS session offers a switch to `stratus`. It can no longer inherit the session. It asks for the substrate credential, or it is removed.
+
+*The operator's interface runs without a ChRIS.* The `argus` interface must work on a `stratus` session alone and show the operator's list of Trusted Domains (xref:{root}decisions/0014-trusted-domain-is-the-unit.adoc[decision 0014]).
+
+== What stands today
+
+`stratus` has not been changed to match. The `mise` session reported how it behaves at the pinned commit, and the two source files were read for this record.
+
+*A ChRIS sign-in reaches the cloud with nothing further asked.* A person signed in to a ChRIS through porter holds porter's session. porter's switch to `stratus` checks that session and nothing else, and starts a `stratus` session on a cloud key that the host's operator filed under that person's ChRIS identity ({mise}/apps/porter/src/routes/session.ts[session.ts], {mise}/apps/porter/src/creds.ts[creds.ts]). The same request can ask for the tier that may change and bill the cloud, and it is granted on the session alone. A stolen porter session is therefore a way in to the tenancy. This is what the decision withdraws.
+
+*A token of the ChRIS server alone does not, with one exception.* The `mise` session reports that porter's routes accept only its own signed cookie, and its own tokens only at sign-in. One route differs: the list of berths accepts a token or a password of the ChRIS server and passes it to the server to learn whether the caller is an administrator. That route does not reach `stratus`. These statements were not checked for this record.
+
+*`stratus` already runs with no ChRIS.* The `mise` session reports that it has its own console, started from a terminal with the cloud credentials of the user's own account, and that it used this on 2026-12-13 with no sign-in to any ChRIS.
+
+*`argus` does not.* The `argus` interface is served through porter, and porter's entry is a ChRIS sign-in. An operator's interface on a `stratus` session alone needs a way to be served that does not exist. `tug` is to be that way.
+
+== Not settled
+
+*Who sets a site's policies.* xref:{root}decisions/0016-policy-surfaced-at-chris.adoc[Decision 0016] says that policies are seen and set at the level of a ChRIS. Some policies are enforced by the foundation. Which sign-in sets them is not said, and no policy is implemented yet. The `mise` session suggests a reading that Rudolph has not ruled on: a policy the foundation enforces is set through the `stratus` sign-in, one that ChRIS enforces is set by an administrator of that ChRIS, and "at the level of a ChRIS" means shown for each Trusted Domain.
+
+*More than one operator.* A substrate credential names one account with a provider. How several operators share the management of one Trusted Domain, and how their acts are told apart, is a question for the provider's own system and has not been looked at.
+

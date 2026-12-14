@@ -1,0 +1,35 @@
+= 0015: Does an operator build a foundation on its own?
+ifndef::root[:root: ../]
+:status: decided
+:opened: 2026-12-11
+:decided: 2026-12-11
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/e6c79a613e118d4ec6a9d136025bb718e975dd90
+
+Status: *{status}* on {decided}
+
+== Question
+
+xref:{root}decisions/0004-foundation-and-chris.adoc[Decision 0004] gives a foundation its own controls. Does the operator's surface therefore offer "new foundation" as an act of its own, beside "new ChRIS"?
+
+== Why the choice matters
+
+A foundation with nothing on it has no use to a site, and on a cloud it bills from the moment it stands. An act that builds one alone invites that state. It also gives the operator two ways to begin, where xref:{root}decisions/0005-standup-journey.adoc[decision 0005] settled on one.
+
+== Options
+
+. *Two acts.* The operator can create a foundation, or create a ChRIS. A foundation can be prepared ahead of need.
+. *One act.* The only thing an operator creates is a ChRIS. A foundation is built because a ChRIS needs one.
+
+== Decision
+
+Rudolph Pienaar chose the second option on 2026-12-11. The `mise` session that works on `stratus` relayed his words in its digest of that date: "To build a new FOUNDATION means a new ChRIS (why else)."
+
+Creating is one act, a new ChRIS. Its procedure is that of decision 0005: the name, then the profile, then where. When the place chosen has yet to be built, one run builds it and deploys the ChRIS, as xref:{root}decisions/0011-one-run-from-chris.adoc[decision 0011] provides.
+
+A change to a foundation alone, such as resizing a virtual machine, is reached from the controller of the Trusted Domain it belongs to (xref:{root}decisions/0014-trusted-domain-is-the-unit.adoc[decision 0014]). There is no separate surface for foundations. The foundation's own controls for its specification, its services and its teardown, which decision 0004 names, remain and are found there.
+
+This is not built.
+
+== The command line
+
+The ruling states the operator's intent and what the surface offers. It is not a refusal in the shell. xref:{root}decisions/0011-one-run-from-chris.adoc[Decision 0011] keeps the build and the deploy as separate lines of a deployment script, and a person at the command line can run the build line alone. Whether `stratus` should refuse that was put to Rudolph on 2026-12-11 with the proposal that it is allowed, and he answered "yes". The `mise` session relayed the answer.

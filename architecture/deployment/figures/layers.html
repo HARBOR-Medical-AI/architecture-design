@@ -1,0 +1,47 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="_style.css"></head><body>
+<h1>One tool, two layers, one seam</h1>
+<div class="sub">Read from the top: who gives a command, the tool that takes it, and the two layers it works on.</div>
+
+<div class="band who">
+ <div class="t">Three ways to give the same command</div>
+ <div class="row">
+  <div class="card"><b>Typed</b><span>a person at the <code>stratus</code> command line</span></div>
+  <div class="card"><b>Pressed</b><span>the web console, which is the same command line in a browser</span></div>
+  <div class="card p"><b>Run by <code>ansible</code></b><span>a task in a playbook fires the same line, unattended</span></div>
+ </div>
+</div>
+<div class="arrow">&#9660;</div>
+<div class="band tool"><div class="t"><code>stratus</code></div><div class="d">one set of commands, one order of steps, on every cloud</div></div>
+<div class="arrow">&#9660;</div>
+
+<div class="band chris">
+ <div class="t"><span class="n">4</span>ChRIS layer: the same everywhere</div>
+ <div class="d">Knows ChRIS. Reads the seven facts below and nothing else about the place.</div>
+ <div class="row">
+  <div class="card"><b><code>chris deploy</code></b><span>installs a named ChRIS from a profile: by Compose on a host, by <code>helm</code> on a cluster</span></div>
+ </div>
+</div>
+<div class="band seam">
+ <div class="t">The seam: the target contract (proposed)</div>
+ <div class="d">room &middot; address &middot; way in &middot; runtime &middot; berths &middot; owned &middot; cost</div>
+</div>
+<div class="band sub2">
+ <div class="t"><span class="n">1</span><span class="n">2</span><span class="n">3</span>Substrate layer: knows the place</div>
+ <div class="d">Builds a foundation: a place with no application on it. A driver carries each cloud's detail.</div>
+ <div class="row" style="margin-bottom:12px">
+  <div class="card"><b>Virtual machine</b><span><code>net new</code>, <code>vm new</code>, <code>vm build</code></span></div>
+  <div class="card"><b>OpenShift cluster</b><span><code>cluster new</code>, <code>cluster build</code></span></div>
+  <div class="card p"><b>Host on the metal</b><span>a server or laptop that already exists; nothing to build</span></div>
+ </div>
+ <div class="row">
+  <div class="card"><b>Driver: Oracle Cloud</b><span>the only cloud driver today; uses <code>terraform</code> inside the cloud's own service</span></div>
+  <div class="card p"><b>Driver: a second cloud</b><span>adds a driver; the commands and steps above do not change</span></div>
+ </div>
+</div>
+
+<div class="legend">
+ <span><span class="sw"></span>built and run</span>
+ <span><span class="sw p"></span>proposed, not yet built</span>
+ <span><span class="n">1</span>a line of the script in Listing 2</span>
+</div>
+</body></html>

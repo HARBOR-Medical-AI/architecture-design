@@ -1,0 +1,41 @@
+= 0014: What is the unit an operator sees and acts on?
+ifndef::root[:root: ../]
+:status: decided
+:opened: 2026-12-11
+:decided: 2026-12-11
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/e6c79a613e118d4ec6a9d136025bb718e975dd90
+
+Status: *{status}* on {decided}
+
+== Question
+
+xref:{root}decisions/0004-foundation-and-chris.adoc[Decision 0004] separates a foundation from the ChRIS that runs on it. Does the operator's surface show that separation as two lists, one of foundations and one of ChRIS deployments, or does it show one list whose unit is the Trusted Domain?
+
+== Why the choice matters
+
+The layers are how the architecture is built and tested. An operator does not think in them. A person who looks after a site asks whether its ChRIS is up, and a surface that answers with two lists leaves that person to join a row in one to a row in the other.
+
+At the pinned commit the `stratus` dashboard in the `mise` web console shows two such lists, a CHRIS tile and a FOUNDATIONS tile ({mise}/apps/argus/src/compositions/stratus/tiles.ts[tiles.ts]).
+
+== Options
+
+. *One list for each layer.* The surface mirrors the architecture. The operator joins the lists.
+. *One list of Trusted Domains.* Each row is one Trusted Domain. The layers remain the architecture's words and are not the operator's.
+
+== Decision
+
+Rudolph Pienaar chose the second option on 2026-12-11. The `mise` session that works on `stratus` relayed his words in its digest of that date.
+
+*The operator's unit is the Trusted Domain.* Rudolph: "In HARBOR we are calling these things Trusted Domains, but conceptually from a user perspective they are just ChRIS." The surface shows one row for each Trusted Domain. Substrate, foundation and ChRIS stay the vocabulary of the architecture and of the xref:{root}architecture/deployment/main.adoc[deployment chapter].
+
+*One surface lists every Trusted Domain, grouped by kind of foundation.* Rudolph: "Maybe we just need a TRUSTED DOMAIN pane \-- this shows ALL the TDs \-- VM, metal, OpenShift (maybe organized by type?) and a user can then choose which extant one to edit or create a new ChRIS." The kinds are those of decision 0004: a virtual machine, a host on the metal, and an OpenShift cluster. From a row the operator edits that Trusted Domain. From the list the operator creates a new ChRIS, by the procedure of xref:{root}decisions/0005-standup-journey.adoc[decision 0005].
+
+In the `mise` web console one tile named TRUSTED DOMAINS leads the `stratus` dashboard, and there is no separate tile for ChRIS. This is not built.
+
+== Rows that are not one ChRIS on one foundation
+
+Two cases were put to Rudolph on 2026-12-11 after the first ruling, and he answered "yes" to each proposal. The `mise` session relayed the answers.
+
+*There is one row for each ChRIS.* A Trusted Domain is a ChRIS together with what it stands on. A foundation that carries two ChRIS deployments appears on both rows. xref:{root}decisions/0005-standup-journey.adoc[Decision 0005] continues to offer first the foundations that already stand and have enough room, so a second ChRIS on an occupied foundation remains possible.
+
+*A foundation with no ChRIS on it is not a Trusted Domain.* A foundation can stand bare during a build or after its ChRIS is removed. The xref:{root}docs/glossary.adoc[glossary] defines a Trusted Domain as an environment running the standard software package, and that definition stands. The surface still lists the bare foundation among the Trusted Domains, marked as having no ChRIS, so that nothing that stands or bills is hidden.

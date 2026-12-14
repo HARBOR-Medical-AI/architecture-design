@@ -1,0 +1,122 @@
+= Deployment supplement: the target contract as it stands
+ifndef::root[:root: ../../]
+:status: Planning draft
+:asof: 2026-12-13
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/adb6c41af9bc0310bc036824516dfbbd4f40e983
+:ref-stratus: ({mise}/docs/stratus.adoc#d18-split[stratus design, D18 amendment])
+:ref-pv: (https://kubernetes.io/docs/concepts/storage/persistent-volumes/[Kubernetes: persistent volumes])
+:ref-fss: (https://docs.oracle.com/en-us/iaas/Content/File/Concepts/filestorageoverview.htm[Oracle File Storage])
+:ref-docker-group: (https://docs.docker.com/engine/install/linux-postinstall/[Docker: post-installation steps])
+:ref-podman-rootless: (https://github.com/containers/podman/blob/main/rootless.md[podman: shortcomings of rootless])
+:ref-podman-api: (https://docs.podman.io/en/latest/markdown/podman-system-service.1.html[podman system service])
+ifdef::backend-docbook5[]
+:ref-stratus: pass:[\cite{miseStratus}]
+:ref-pv: pass:[\cite{k8sPersistentVolumes}]
+:ref-fss: pass:[\cite{ociFileStorage}]
+:ref-docker-group: pass:[\cite{dockerPostinstall}]
+:ref-podman-rootless: pass:[\cite{podmanRootless}]
+:ref-podman-api: pass:[\cite{podmanSystemService}]
+endif::[]
+
+[horizontal]
+Status:: {status}
+Supplement to:: xref:{root}architecture/deployment/main.adoc[Deployment]
+As of:: {asof}
+
+== Purpose
+
+The _target contract_ is the set of facts a foundation states about itself. It is all that the ChRIS layer of `stratus` reads of the place it installs into, and it is the seam between the two layers of the xref:{root}architecture/deployment/main.adoc[deployment chapter]. xref:{root}decisions/0004-foundation-and-chris.adoc[Decision 0004] set the contract out as seven facts. Later decisions added to it, and a decided record is not rewritten. This supplement gives the contract as those decisions leave it, in one place, and names the decision behind each part. It decides nothing. Where it and a decision record differ, the record is right and this file is out of date.
+
+The contract is a proposal. `stratus` does not yet state it as a type that a foundation fills in {ref-stratus}.
+
+== The facts
+
+.The facts a foundation states. The first seven are those of decision 0004 and the eighth was added by decision 0021.
+[cols="1,4,2",options="header"]
+|===
+| Fact | Meaning | Decided in
+
+| Room
+| The size of a machine or host, or the free capacity of a cluster. It is checked against the least the chosen profile needs for that runtime.
+| 0004, and 0020 for a cluster
+
+| Address
+| The network address and DNS name of the foundation.
+| 0004
+
+| Way in
+| Open ports on a machine or host, or a route on a cluster.
+| 0004
+
+| Runtime
+| What runs the containers of ChRIS. The next section lists the runtimes.
+| 0004, 0018
+
+| Berths
+| Whether the foundation can run a container for each signed-in person.
+| 0004
+
+| Owned
+| Whether `stratus` built the foundation, and therefore whether a teardown may remove it.
+| 0004
+
+| Cost
+| What the foundation bills.
+| 0004
+
+| Shared storage
+| On a cluster, storage that many nodes can mount at once for reading and writing.
+| 0021
+|===
+
+== Runtimes
+
+Decision 0004 named two runtimes, Docker Compose and Kubernetes, and said that the ChRIS layer chooses its method of installation by runtime and never by the kind of foundation. xref:{root}decisions/0018-type-pane.adoc[Decision 0018] added a third: `podman` run without root.
+
+.The runtimes and the foundations that offer them.
+[cols="2,3,3",options="header"]
+|===
+| Runtime | Offered by | How ChRIS is installed
+
+| Docker
+| A virtual machine that `stratus` builds; a host on the metal with Docker.
+| From a Docker Compose description.
+
+| `podman` without root
+| A host on the metal with `podman`.
+| From the same description. Not built.
+
+| Kubernetes
+| An OpenShift cluster.
+| From the `helm` chart of ChRIS.
+|===
+
+*One question is open between the first two rows.* xref:{root}decisions/0019-bootstrap.adoc[Decision 0019] rules that on a local machine `stratus` applies the Docker Compose description through the interface the container engine serves on its socket, and not by running the `compose` tool. `podman` serves an interface compatible with Docker's {ref-podman-api}. If that one path serves both engines, the contract may need one runtime, a container engine reached through that interface, where it now lists two. Rudolph Pienaar has not ruled on this.
+
+Two facts about the engines bear on the choice.
+
+* Membership of Docker's group gives a user privileges equal to the administrator's on that host {ref-docker-group}. A host on the metal with Docker therefore asks the operator for more than its row in the table suggests.
+* `podman` without root cannot open a port below 1024 unless a setting of the host is changed {ref-podman-rootless}. ChRIS is reached on ports 80 and 443. The present Docker Compose description of ChRIS also assumes Docker run as root, by the account of the `mise` session, which was not checked here.
+
+== What "room" means for each runtime
+
+Decision 0004 had one floor for a profile. That is wrong for a cluster, and xref:{root}decisions/0020-cluster-sizes.adoc[decision 0020] corrects it.
+
+* On a host, room is checked against the floor of the profile: 2 processors, 4 GiB and 50 GB for `minimal`.
+* On a cluster, room is checked against what the chart of ChRIS reserves: 3.55 processors and 7.25 GiB at version 1.1.0.
+
+The xref:{root}architecture/deployment/sizing.adoc[sizing supplement] gives the sources and the arithmetic.
+
+== Shared storage
+
+The service that runs an analysis and the containers of the analysis read and write one file tree, and on a cluster they may be on different nodes. Kubernetes names the two cases: a volume that one node mounts for reading and writing, and a volume that many nodes mount for reading and writing {ref-pv}. A ChRIS on a volume of the first kind is held to one node. Decision 0021 therefore requires a volume of the second kind of every cluster, on any cloud and on a site's own cluster.
+
+On Oracle Cloud `stratus` makes it from Oracle's File Storage service, which serves NFS version 3 {ref-fss}.
+
+== Not settled
+
+* Whether Docker and `podman` are one runtime or two (decision 0018).
+* How the ChRIS layer learns that a cluster it did not build offers shared storage, and what it reports when the cluster does not (decision 0021).
+* Whether a host with `podman` without root can carry berths (decision 0018).
+* The floor of the `complete` profile, for any runtime.
+* Whether the public name of a site is a fact of the contract. xref:{root}decisions/0022-public-address.adoc[Decision 0022] makes the name the operator's choice and gives it to porter. It does not say whether the name belongs to the foundation or to the ChRIS.

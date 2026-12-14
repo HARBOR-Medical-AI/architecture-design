@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="_style.css">
+<style>
+.col{flex:1}
+.col h2{font-size:20px;margin-bottom:4px}
+.col .d{font-size:16px;color:#333d4b;margin-bottom:10px;min-height:42px}
+.stack{border-radius:12px;padding:12px;margin-bottom:10px}
+.stack .lab{font-size:17px;font-weight:700;margin-bottom:8px}
+.mini{border:2.5px solid #1c2430;border-radius:8px;padding:7px 10px;font-size:16px;background:#fff;margin-bottom:6px}
+.glue{border:2.5px solid #b3261e;color:#b3261e;border-radius:8px;padding:7px 10px;font-size:16px;background:#fff;font-weight:700}
+.a{background:#f3e6e4}.b{background:#f3e6e4}
+.one{background:#e3f1e6}
+.drv{background:#e4ecf8}
+.vs{width:2px;background:#c5ccd6}
+</style></head><body>
+<h1>The same deployment on two clouds</h1>
+<div class="sub">Left: the usual arrangement. Right: the arrangement this chapter designs. The tools are the same in both.</div>
+<div class="row" style="gap:22px">
+ <div class="col">
+  <h2>Joined by scripts, once per cloud</h2>
+  <div class="d">The team writes and keeps the red parts, and must know each cloud to do it.</div>
+  <div class="row">
+   <div class="stack a" style="flex:1"><div class="lab">Cloud A</div>
+    <div class="mini"><code>terraform</code> for cloud A</div>
+    <div class="mini">cluster installer</div>
+    <div class="mini"><code>helm</code> chart</div>
+    <div class="glue">scripts joining them, written for A</div></div>
+   <div class="stack b" style="flex:1"><div class="lab">Cloud B</div>
+    <div class="mini"><code>terraform</code> for cloud B</div>
+    <div class="mini">cluster installer</div>
+    <div class="mini"><code>helm</code> chart</div>
+    <div class="glue">scripts joining them, written for B</div></div>
+  </div>
+ </div>
+ <div class="vs"></div>
+ <div class="col">
+  <h2>One set of steps over a driver per cloud</h2>
+  <div class="d">The team writes the steps once. Each cloud's detail stays inside its driver.</div>
+  <div class="stack one"><div class="lab">Steps, written once</div>
+   <div class="mini">declare &rarr; plan &rarr; build &rarr; verify &rarr; tear down</div>
+   <div class="mini">cluster installer and <code>helm</code> chart: the same on every cloud</div></div>
+  <div class="row">
+   <div class="stack drv" style="flex:1"><div class="lab">Driver A</div><div class="mini"><code>terraform</code> for cloud A</div></div>
+   <div class="stack drv" style="flex:1"><div class="lab">Driver B</div><div class="mini" style="border-style:dashed"><code>terraform</code> for cloud B</div></div>
+  </div>
+ </div>
+</div>
+<div class="legend">
+ <span><span class="sw" style="border-color:#b3261e"></span>written and kept per cloud by the team</span>
+ <span><span class="sw p"></span>not yet built: only one driver exists</span>
+</div>
+</body></html>
