@@ -62,15 +62,23 @@ The `mise` session reported three facts that bear on the two rows. They were not
 * `podman` run without root cannot listen on ports 80 and 443 unless the host's setting for the lowest unprivileged port is lowered.
 * The service that starts a berth for each signed-in person speaks the Docker interface. Whether it works against `podman`'s compatible interface is untested.
 
+On 2026-12-13 the `mise` session reported what the code does at commit `61c6e9eb`. These statements were not checked for this record either.
+
+* On a virtual machine that `stratus` builds, the account it signs in as is in Docker's group and has `sudo` without a password, and the berth service is given the group of Docker's socket. Both are equivalent to the administrator on that machine. Nothing sets this up on a host that `stratus` did not build, because no deployment to such a host exists.
+* The Docker Compose description that `stratus` uses publishes ports 80 and 443 and assumes Docker run as root: the compute service takes the host's user namespace and Docker's socket. `stratus` makes no check and no change for `podman` without root.
+* The berth service has no code and no test for `podman`. It uses parts of version 1.45 of Docker's interface that `podman`'s compatible interface may not offer.
+
 == A third runtime
 
 xref:{root}decisions/0004-foundation-and-chris.adoc[Decision 0004] gives the runtime of a foundation as Docker Compose or Kubernetes. Asked on 2026-12-13 whether a host that runs `podman` without root is a further runtime in that contract, Rudolph answered: "rootless podman should be runtime, yes".
 
 The target contract therefore has three runtimes: Docker Compose, Kubernetes, and `podman` without root. A runtime is not a type. The pane of this record offers four types, which are a virtual machine, an OpenShift cluster, a host on the metal with Docker and a host on the metal with `podman`, and they stand on those three runtimes: a virtual machine and a host with Docker both run Docker Compose. The table in decision 0004 predates this ruling and lists two.
 
+A later ruling of the same day bears on this. Under xref:{root}decisions/0019-bootstrap.adoc[decision 0019] a local ChRIS is applied through the interface the container engine serves, which Docker and `podman` both offer, and not by running the `compose` tool. The contract's name for the first runtime, "Docker Compose", then describes the file that is read and not the means by which it is applied. Whether Docker and `podman` remain two runtimes in the contract or become one, a container engine reached through that interface, has not been put to Rudolph.
+
 == Not settled
 
-*What the third runtime needs.* How ChRIS is installed under `podman` without root, and whether such a host can carry berths, are not designed. The three facts listed above remain unverified.
+*What the third runtime needs.* How ChRIS is installed under `podman` without root, and whether such a host can carry berths, are not designed. The facts listed above remain unverified, and they show that the present description of a ChRIS would not start under `podman` without root as it stands.
 
 
 *When the metal appears in the pane.* xref:{root}decisions/0013-local-machine-first.adoc[Decision 0013] makes the operator's own machine the first proof of the target contract. Under the `mise` session's reading the two rows are not drawn until a local deployment can be built, which https://github.com/HARBOR-Medical-AI/mise/issues/1423[mise issue 1423] tracks.

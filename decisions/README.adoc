@@ -31,6 +31,7 @@ A decision record follows one design question from the proposal to the outcome. 
 | xref:{root}decisions/0020-cluster-sizes.adoc[0020] | What sizes of cluster does an operator choose from?
 | xref:{root}decisions/0021-cluster-file-store.adoc[0021] | Where does a ChRIS on a cluster keep its files, and do they outlive the cluster?
 | xref:{root}decisions/0022-public-address.adoc[0022] | At what name is a ChRIS on a cluster reached?
+| xref:{root}decisions/0023-two-logins.adoc[0023] | Does an operator sign in to a ChRIS in order to manage infrastructure?
 |===
 
 == Raise a question or supply evidence

@@ -5,7 +5,7 @@ ifndef::root[:root: ../../]
 :institution: Boston Children's Hospital (BCH)
 :lead: unassigned
 :rows: 4.2, 6.1.1
-:mise: https://github.com/HARBOR-Medical-AI/mise/blob/352a0fba9a14cf6697f2a50291fe542015b9bdb0
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/adb6c41af9bc0310bc036824516dfbbd4f40e983
 :stratus-doc: {mise}/docs/stratus.adoc
 :ansible-doc: https://github.com/ansible/ansible-documentation/blob/f345cdf4469ffe7ed6691121a46b6cae0add6eac/docs/docsite/rst/playbook_guide/playbooks_intro.rst
 :ref-pahl: (https://doi.org/10.5220/0013247700003950[Pahl and others, 2025])
@@ -18,17 +18,19 @@ ifndef::root[:root: ../../]
 :ref-assisted: (https://github.com/openshift/assisted-service[assisted-service])
 :ref-orm: (https://docs.oracle.com/en-us/iaas/Content/ResourceManager/Concepts/resourcemanager.htm[Oracle Resource Manager])
 :ref-crossplane: (https://docs.crossplane.io/latest/whats-crossplane/[Crossplane documentation])
-:charts: https://github.com/FNNDSC/charts/blob/ebed661ecb8eefa683dde0ef34fc2e367ee37dd4/charts/chris
+:charts: https://github.com/FNNDSC/charts/blob/2ec2fad1d5ac55210f4fd8bd1b98a8d5084eeccc/charts/chris
 :ref-floor: ({mise}/packages/menu/src/script.ts[profile floors in the `mise` source])
-:ref-spec: ({mise}/packages/stratus/src/cluster/spec.ts[cluster specification in the `mise` source])
-:ref-chart: ({charts}/values.yaml[ChRIS chart values])
-:ref-bitnami: (https://github.com/bitnami/charts/blob/2aac71a990b7e7c9a882bdce59855022894ac361/bitnami/common/templates/_resources.tpl[Bitnami resource presets])
+:ref-chart: ({charts}/values.yaml[ChRIS chart 1.1.0])
+:ref-k8s-resources: (https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/[Kubernetes: resource management])
+:ref-etcd: (https://etcd.io/docs/v3.5/faq/[etcd FAQ])
+:ref-tug: (https://github.com/HARBOR-Medical-AI/ChRIS-tug[ChRIS-tug])
 :cite-stratus:
 ifdef::backend-docbook5[]
 :ref-floor: pass:[\cite{miseProfileFloor}]
-:ref-spec: pass:[\cite{miseClusterSpec}]
 :ref-chart: pass:[\cite{chrisChart}]
-:ref-bitnami: pass:[\cite{bitnamiPresets}]
+:ref-k8s-resources: pass:[\cite{k8sResources}]
+:ref-etcd: pass:[\cite{etcdFaq}]
+:ref-tug: pass:[\cite{chrisTug}]
 :ref-pahl: pass:[\cite{pahl2025iac}]
 :ref-rahman: pass:[\cite{rahman2019iacmapping}]
 :ref-playbook: pass:[\cite{ansiblePlaybooks}]
@@ -48,11 +50,12 @@ Lead institution:: {institution}
 Technical lead:: {lead}
 Related schedule sections:: {rows}
 Narrative:: link:narrative.md[narrative.md]
+Supplements:: xref:{root}architecture/deployment/sizing.adoc[sizing], xref:{root}architecture/deployment/contract.adoc[target contract], xref:{root}architecture/deployment/status.adoc[what is built]
 
 [abstract]
 == Abstract
 
-HARBOR is a small team that has to stand up the same medical imaging platform, ChRIS, at institutions whose infrastructure differs. This chapter describes how that is done by code. The design keeps the tools an engineer already knows, `terraform`, `helm` and `ansible`, and adds one uniform level above them: a tool called `stratus` with one set of commands and one order of steps for every cloud. The code is in two layers. A substrate layer knows the place and builds a foundation there, and a ChRIS layer installs the same ChRIS on any foundation. On Oracle Cloud the design has built an OpenShift cluster and, from a script of four lines, a virtual machine with a working ChRIS on it. A second cloud, a host that already exists, the contract between the two layers, and running the steps from an `ansible` playbook are designed and not yet built.
+HARBOR is a small team that has to stand up the same medical imaging platform, ChRIS, at institutions whose infrastructure differs. This chapter describes how that is done by code. The design keeps the tools an engineer already knows, `terraform`, `helm` and `ansible`, and adds one uniform level above them: a tool called `stratus` with one set of commands and one order of steps for every cloud. The code is in two layers. A substrate layer knows the place and builds a foundation there, and a ChRIS layer installs the same ChRIS on any foundation. The tool runs outside any ChRIS, so a site's first ChRIS needs no earlier one. On Oracle Cloud the design has built an OpenShift cluster and, from a script of four lines, a virtual machine with a working ChRIS on it. Three sizes of cluster, a file store that outlives its cluster and a local entry for the operator are decided and tested, and have not run on a real cloud. A second cloud, a host that already exists, the contract between the two layers, and running the steps from an `ansible` playbook are designed and not yet built.
 
 == Introduction
 
@@ -117,17 +120,17 @@ A deployment needs two kinds of knowledge. Knowledge of the place differs on eve
 .The design, read from the top. A command arrives in one of three ways and is carried out by one tool. The substrate layer builds a foundation, and the ChRIS layer installs ChRIS on it. Solid outlines are built and have been run. Dashed outlines are proposed. The numbers are the lines of Listing 2.
 image::{root}architecture/deployment/figures/layers.png[One tool over two layers: the ChRIS layer, the target contract and the substrate layer with three kinds of foundation]
 
-The _substrate_ is the place itself, such as an account with a cloud provider and the networks, storage, names and machines inside it. The substrate layer of `stratus` works there and ends by delivering a _foundation_: a place with no application on it. There are three kinds: a virtual machine, an OpenShift cluster, and a host on the metal, meaning a server or laptop that already exists (xref:{root}decisions/0004-foundation-and-chris.adoc[decision 0004]). The first two are built. The third is proposed.
+The _substrate_ is the place itself, such as an account with a cloud provider and the networks, storage, names and machines inside it. The substrate layer of `stratus` works there and ends by delivering a _foundation_: a place with no application on it. There are three kinds: a virtual machine, an OpenShift cluster, and a host on the metal, meaning a server or laptop that already exists (xref:{root}decisions/0004-foundation-and-chris.adoc[decision 0004]). The first two are built. For the third, `stratus` can declare a host and read it, and cannot yet deploy to it. A host on the metal comes in two types, one with Docker and one with `podman` run without root (xref:{root}decisions/0018-type-pane.adoc[decision 0018]).
 
 The substrate layer reaches a cloud through a _driver_. Oracle Cloud is the first driver. The commands, the steps and the web console are written once, above the driver; a second cloud adds a driver and nothing else link:{stratus-doc}#one-backend-many-clouds[(stratus design, D1)]{cite-stratus}. Two guards keep the driver's boundary real while only one cloud exists: no file outside the Oracle Cloud driver may import Oracle's libraries, and a fake in-memory cloud runs the same tests as the real driver.
 
-The ChRIS layer installs ChRIS on a foundation. It distinguishes two runtimes and not three kinds of place: a host with Docker, where ChRIS is installed with Docker Compose, and a Kubernetes cluster, where it is installed with the `helm` chart link:{stratus-doc}#foundations[(stratus design, D16)]{cite-stratus}.
+The ChRIS layer installs ChRIS on a foundation. It distinguishes runtimes and not kinds of place. Two are built: a host with Docker, where ChRIS is installed from a Docker Compose description, and a Kubernetes cluster, where it is installed with the `helm` chart link:{stratus-doc}#foundations[(stratus design, D16)]{cite-stratus}. A third, `podman` without root, is decided and not built (decision 0018).
 
-The two layers are not two tools. The deployer uses the same command line and the same console for both. The web console is the command line itself, running on the same host and shown in a browser, and it has no way to start a step that the command line lacks link:{stratus-doc}#bastion[(stratus design, "The bastion")]{cite-stratus}. The seam between the layers is only the line that knowledge of the place does not cross. As proposed in xref:{root}decisions/0004-foundation-and-chris.adoc[decision 0004], that seam becomes an explicit _target contract_: seven facts a foundation states about itself (its room, address, way in, runtime, whether it can host a container for each person, whether `stratus` built it, and its cost), which are all the ChRIS layer may read.
+The two layers are not two tools. The deployer uses the same command line and the same console for both. The web console is the command line itself, running on the same host and shown in a browser, and it has no way to start a step that the command line lacks link:{stratus-doc}#bastion[(stratus design, "The bastion")]{cite-stratus}. The seam between the layers is only the line that knowledge of the place does not cross. As proposed in xref:{root}decisions/0004-foundation-and-chris.adoc[decision 0004], that seam becomes an explicit _target contract_: seven facts a foundation states about itself (its room, address, way in, runtime, whether it can host a container for each person, whether `stratus` built it, and its cost), which are all the ChRIS layer may read. Later decisions add an eighth for a cluster, storage that many nodes can mount at once, and give "room" a different meaning on a cluster than on a host. The xref:{root}architecture/deployment/contract.adoc[contract supplement] holds the contract as those decisions leave it.
 
 === How an operator works
 
-The operator in this chapter stands up a small ChRIS on a virtual machine on Oracle Cloud. The work has five stages, and they are the same for every kind of foundation.
+The operator in this chapter stands up a small ChRIS on a virtual machine on Oracle Cloud. They begin on their own machine with the credential of the place, here a key for an account with Oracle, and with no ChRIS anywhere. `stratus` runs outside any ChRIS, so the first ChRIS of a site needs no earlier one to build it (xref:{root}decisions/0019-bootstrap.adoc[decision 0019]). The work then has five stages, and they are the same for every kind of foundation.
 
 The operator first _declares_ what should exist. A declaration builds nothing; it writes a record. The operator then asks for a _plan_, which lists what would be created, changed and destroyed, with the estimated cost by the hour. A _build_ carries out the plan and asks before it acts. A plan that would alter or destroy something that already exists is refused unless the operator asks for it by name link:{stratus-doc}#writes[(stratus design, D6)]{cite-stratus}. _Verify_ runs live checks against what was built, and _teardown_ shows what it will remove and asks for the name to be typed back.
 
@@ -147,7 +150,7 @@ vm build store
 chris deploy store --profile minimal --compute NERC --host cube.chrisproject.org
 ----
 
-Line 1 declares a private network and its address range. Line 2 declares a machine on that network: two processors, 8 GB of memory, a 50 GB disk, a 50 GB data volume backed up daily, and two ports open to the internet. Line 3 builds what lines 1 and 2 declared, after showing the plan and its cost. Line 4 installs ChRIS on the machine from a _profile_, a named set of services, and gives it a public name. Lines 1 to 3 belong to the substrate layer and line 4 to the ChRIS layer, as the numbers in Figure 2 show.
+Line 1 declares a private network and its address range. Line 2 declares a machine on that network: two processors, 8 GB of memory, a 50 GB disk, a 50 GB data volume backed up daily, and two ports open to the internet. Line 3 builds what lines 1 and 2 declared, after showing the plan and its cost. Line 4 installs ChRIS on the machine from a _profile_, a named set of services, and gives it a public name. Lines 1 to 3 belong to the substrate layer and line 4 to the ChRIS layer, as the numbers in Figure 2 show. Line 4 gives the ChRIS server itself a public name. That was the practice when the script ran. xref:{root}decisions/0022-public-address.adoc[Decision 0022] has since ruled that a site's public name belongs to its entry service and that the server is not exposed, and the script has not been changed to match.
 
 The script uses only words every cloud understands: processors, memory, disk, an operating system. It does not name a machine type, an image or a zone. The driver chooses those, and a setting particular to one cloud is never written in a script link:{stratus-doc}#foundations[(stratus design, D16)]{cite-stratus}. Underneath, the Oracle Cloud driver still uses `terraform`: it submits its own configurations to Oracle's Resource Manager, a service that runs plan, apply and destroy jobs on a stack of resources {ref-orm}. The operator never sees them.
 
@@ -155,58 +158,45 @@ Running the script a second time is safe. A `new` line on something already decl
 
 === Deployment minima
 
-An operator choosing a place needs to know the least that will do. The numbers in Table 1 are read from the code and from the chart, and none is an estimate.
+An operator choosing a place needs to know the least that will do. Table 1 gives it for each form. The figures are read from the code, from the chart and from xref:{root}decisions/0020-cluster-sizes.adoc[decision 0020], and none is an estimate. The xref:{root}architecture/deployment/sizing.adoc[sizing supplement] holds what lies behind each row: the chart's reservations container by container, the room each size of cluster leaves for analyses, and what each size costs.
 
-.The least each form of deployment asks for. Storage on a host is one data volume; on a cluster it is a shared file system and two volumes.
-[cols="3,2,2,3",options="header"]
+.The least each form of deployment asks for.
+[cols="4,2,2",options="header"]
 |===
-| Form | Processors | Memory | Storage
+| Form | Processors | Memory
 
-| `minimal` profile on a host with Docker: the floor `stratus` enforces {ref-floor}
+| `minimal` profile on a host: the floor `stratus` enforces {ref-floor}
 | 2
 | 4 GiB
-| 50 GB of data
 
 | The host in Listing 2, as it was built
 | 2
 | 8 GB
-| 50 GB disk and 50 GB of data
 
-| Compact cluster: one control-plane node and one worker (xref:{root}decisions/0020-cluster-sizes.adoc[decision 0020])
-| 8 and 4, 12 in all
-| 24 GiB and 40 GiB, 64 GiB in all
-| 200 GB boot disk on the control-plane node
+| What the ChRIS chart reserves on a cluster, version 1.1.0 {ref-chart}
+| 3.55
+| 7.25 GiB
+
+| Compact cluster: one control-plane node and one worker
+| 16
+| 64 GiB
 
 | Basic cluster: one control-plane node and two workers
-| 8 and 4 on each worker, 16 in all
-| 24 GiB and 40 GiB on each worker, 104 GiB in all
-| as above
+| 24
+| 104 GiB
 
 | Standard cluster: three control-plane nodes and three workers
-| 8 on each node and 4 on each worker, 36 in all
-| 24 GiB on each node and 40 GiB on each worker, 192 GiB in all
-| 200 GB boot disk on each control-plane node
-
-| ChRIS on a cluster, as `stratus` sizes it {ref-spec}
-| as the chart asks, next row
-| as the chart asks, next row
-| 20 GiB of files on a shared file system (xref:{root}decisions/0021-cluster-file-store.adoc[decision 0021]), 5 GiB database, 1 GiB queue
-
-| What the ChRIS chart asks of a cluster by default {ref-chart}
-| 2.25 named, 3.75 with its three bundled services
-| 5.5 GiB named, 7 GiB with its three bundled services
-| 8 GiB of files, 1 GiB database, 1 GiB queue
+| 48
+| 192 GiB
 |===
 
-On a host the floor is a rule and not a reservation. `chris deploy` refuses a host below the floor of the chosen profile and says by how much, and nothing is set aside for each service. Only the `minimal` profile has a floor. The `complete` profile, which adds the services that receive medical images, is listed in the source as not yet built and has none {ref-floor}.
+On a host the floor is a rule and not a reservation. `chris deploy` refuses a host below the floor of the chosen profile and says by how much, and the services share what the host has. Only the `minimal` profile has a floor. The `complete` profile, which adds the services that receive medical images, is listed in the source as not yet built and has none {ref-floor}.
 
-On a cluster the chart reserves what it asks for. Version 1.0.8 of the chart names requests for five containers: the ChRIS server and its main worker at half a processor and 2 GiB each, the periodic worker at a quarter of a processor and 512 MiB, and the two compute services at half a processor and 512 MiB each {ref-chart}. Its database, queue and messaging services take a preset named `small`, which the Bitnami library currently defines as half a processor and 512 MiB each {ref-bitnami}. The services that receive medical images are off by default and add to these figures when enabled.
+On a cluster the chart reserves what it asks for, and a cluster does not start what it cannot reserve: a container whose request fits on no node waits until room appears {ref-k8s-resources}. What the chart reserves is therefore the floor for a cluster, and the floor of a profile on a host does not apply there. The two differ, as the table shows, and an earlier form of the target contract checked a cluster against the host's figure. Decision 0020 corrects this, and it set the size of a worker by the same reasoning: a worker has 8 processors because 4 left less than one analysis asks for after ChRIS had taken its share.
 
-The two sets of numbers do not agree. The floor for `minimal` is 2 processors and 4 GiB, and the chart reserves more than that for the same services: 3.75 processors and 7 GiB. The floor was set for Docker Compose, where services share what the host has. The proposed target contract checks a cluster's free room against the same floor, so as written it would accept a cluster on which the chart could not be scheduled. A profile therefore needs a floor for each runtime. This is a correction the proposal needs and has not yet received.
+A cluster comes in three sizes, and in each the workers join after the control plane is installed. A control plane is one node or three. It is never two, because the store that holds a cluster's state acts only by a majority of its members, and two members stop when either fails {ref-etcd}. The file tree of a ChRIS on a cluster is on storage that many nodes mount at once, and it is kept when the cluster is torn down (xref:{root}decisions/0021-cluster-file-store.adoc[decision 0021]).
 
-A cluster comes in three sizes, and in each the workers join after the control plane is installed (xref:{root}decisions/0020-cluster-sizes.adoc[decision 0020]). The sizes were decided after the rest of this chapter was written, and none has yet been built on a real cloud. A control plane is one node or three. It is never two, because the store that holds the cluster's state needs a majority of its members, and two members stop when either fails.
-
-The smallest cluster is still much larger than the smallest host, by a factor of six in processors and sixteen in memory, because a cluster carries OpenShift itself before it carries ChRIS. A site that needs one small ChRIS is served by a host. A cluster is justified by what else it has to run.
+The smallest cluster is much larger than the smallest host, by a factor of eight in processors and sixteen in memory, because a cluster carries OpenShift itself before it carries ChRIS. A site that needs one small ChRIS is served by a host. A cluster is justified by what else it has to run.
 
 === The same steps from a playbook
 
@@ -232,15 +222,19 @@ The results below are those recorded in the `stratus` design document, each on t
 
 === Oracle Cloud first
 
-An OpenShift cluster was built live on 2026-10-23. From the start of the step that creates the cloud resources to an installed cluster took 51 minutes, and all ten verification checks passed link:{stratus-doc}#d14[(stratus design, D14)]{cite-stratus}. The steps that install ChRIS on a cluster with the `helm` chart were written the same day.
+An OpenShift cluster was built live on 2026-10-23. From the start of the step that creates the cloud resources to an installed cluster took 51 minutes, and all ten verification checks passed link:{stratus-doc}#d14[(stratus design, D14)]{cite-stratus}. The steps that install ChRIS on a cluster with the `helm` chart were written the same day, following those the earlier harness had run. The design document does not record that `stratus` has run them on a real cluster.
 
 The virtual machine path was run in stages on 2026-10-31 and 2026-11-01 link:{stratus-doc}#foundations[(stratus design, D16)]{cite-stratus}. A network was built in about two minutes; a second build found nothing to do, and the network was torn down. A machine was built from a script in seven minutes; a second plan found nothing to do. The machine was torn down and rebuilt over the data volume it had kept, and then removed entirely. A ChRIS was installed on a machine, a user signed in from outside, and a plugin was uploaded to it. Finally the script of Listing 2 was played for real on 2026-11-01, and three plugin upload jobs passed against the resulting ChRIS at its public name.
 
 === Whether the layering holds
 
-The claim that the ChRIS layer is the same on every foundation has been run on two of the three kinds, a virtual machine and a cluster. These use the two different runtimes, so they show that both installation methods work. They do not yet show that a new foundation costs the ChRIS layer nothing.
+The claim that the ChRIS layer is the same on every foundation has been run on one kind, a virtual machine. On a cluster the layer is written and tested and has not been reported as run. One runtime of three is therefore shown to work, and nothing yet shows that a new foundation costs the ChRIS layer nothing.
 
 That test is _planned_. The measure is the number of lines changed in the ChRIS layer when a foundation of a new kind is added, with a target of zero. The first case is a ChRIS installed on the operator's own machine with no cloud at all, which the `stratus` design names as the cheapest proof of the target contract link:{stratus-doc}#d18-split[(stratus design, D18 amendment)]{cite-stratus}. A host reached over the network follows. Neither has been run.
+
+=== Decided and tested since
+
+Most of what this chapter says about clusters was decided in December 2026, after the runs above: the three sizes, workers that join after the install, the file store, and ChRIS on a cluster as a deployment with its own name. All of it is merged into `stratus` and passes its tests against a stand-in for the cloud. None of it has run on a real cloud. The xref:{root}architecture/deployment/status.adoc[status supplement] lists each item with its state and its evidence. The next result to report is a cluster of the compact size built on a real cloud with a ChRIS deployed to it.
 
 === Driven from a playbook
 
@@ -252,20 +246,22 @@ _Planned._ No playbook has run a `stratus` step. The result to report here is on
 
 A deployment tool holds powerful credentials, and the design limits where they live. The cloud key, the Red Hat account and the cluster's administrator credential are held by one process on one host, which is outside every site it builds. A separate process holds the ChRIS credential, so no process holds both link:{stratus-doc}#security[(stratus design, "Security")]{cite-stratus}. Secrets are never served to the browser: the console shows that a credential exists and where, and refuses to print it.
 
+Who may use that host is decided by xref:{root}decisions/0023-two-logins.adoc[decision 0023]. There are two sign-ins and neither unlocks the other. A person signs in to a ChRIS to work with data and analyses. An operator reaches `stratus` with the credential of the place itself, a cloud key or an SSH key, on their own machine or through an SSH tunnel, by a local entry called `tug` {ref-tug}. `stratus` keeps no accounts of its own. What stands today is weaker than that: a person signed in to a ChRIS can switch to the cloud on that sign-in alone, using a cloud key filed under their ChRIS identity. The decision removes the switch once `tug` works.
+
 Spending is guarded twice. A session cannot change anything outside its own host until the person has given their password, and a step that starts billing shows the hourly cost and asks again. These guards are also the main obstacle to running unattended. A playbook cannot answer a question, so the proposed `ansible` path needs a way to grant that permission ahead of time without weakening it for a person at the console. This is not designed.
 
 === State
 
 Every tool of this kind has to decide where the record of a deployment lives. The first version of `stratus` kept it on the host that ran the build, and a second session on another host saw nothing. The design now treats the cloud itself as the truth: what exists is read from the tenancy, a deployment's secrets are kept in the cloud's own vault, and a host keeps only a cache link:{stratus-doc}#found[(stratus design, D15 and D16)]{cite-stratus}. Differences between what was declared and what runs are shown side by side and are not hidden.
 
-Teardown is the weaker half. It removes only what carries the deployment's own tag, and a machine's data volume and address are kept by default so that replaying the script brings the same service back. A full sweep of everything a cluster build leaves behind is not finished.
+Teardown is the weaker half. It removes only what carries the deployment's own tag, and a machine's data volume and address are kept by default so that replaying the script brings the same service back. A cluster's file store is kept in the same way. What a teardown leaves is of two kinds, and xref:{root}decisions/0017-retired-trusted-domains.adoc[decision 0017] tells them apart: a part the operator kept on purpose, and a leftover that nobody meant to leave and that may still bill. A Trusted Domain with leftovers stays in the operator's list until someone acts, and one that is gone cleanly is retired and kept as history. A full sweep of everything a cluster build leaves behind is not finished.
 
 === Limits
 
 One cloud driver exists. The central claim of this chapter, that a deployer is shielded from the detail of each cloud, has therefore been shown for one cloud only. A uniform level drawn from a single cloud tends to take that cloud's shape. The fake cloud and the import rule guard against this, and the `stratus` design itself says that a second real driver is the test link:{stratus-doc}#cautions[(stratus design, "Cautions")]{cite-stratus}. That test is a second driver, the script of Listing 2 run unchanged on it, and a count of what had to change above the driver.
 
-The results come from one tenancy, one region and one operator, and are recorded by the tool's author in the tool's own design document. They have not been repeated by anyone else. The target contract, the host on the metal and the `ansible` path are proposals. The floor of a profile is known for one runtime only, and the two published sets of minima disagree, as the section on deployment minima shows. The chapter does not cover upgrading a ChRIS that is running, recovering one that has failed, or registering a new site with the federation's Hub.
+The results come from one tenancy, one region and one operator, and are recorded by the tool's author in the tool's own design document. No cluster of the sizes this chapter describes has been built on a real cloud, and ChRIS has not been reported as run on any cluster by `stratus`. They have not been repeated by anyone else. The target contract, the host on the metal and the `ansible` path are proposals. The floor of a profile on a cluster is what the chart reserves by default, and no one has measured what ChRIS uses. A ChRIS on a cluster has no public entry until its entry service runs there. The chapter does not cover upgrading a ChRIS that is running, recovering one that has failed, or registering a new site with the federation's Hub.
 
 == Conclusion
 
-A deployment of ChRIS is stated in a short script, in words that do not depend on the cloud, and one tool carries it out with the same commands whether they are typed, pressed or scripted. On Oracle Cloud this has built a cluster and has taken a virtual machine from nothing to a working ChRIS in four lines. Whether the same lines run unchanged on a second cloud, on a host that already exists and from an `ansible` playbook is what remains to be shown.
+A deployment of ChRIS is stated in a short script, in words that do not depend on the cloud, and one tool carries it out with the same commands whether they are typed, pressed or scripted. On Oracle Cloud this has built a cluster and has taken a virtual machine from nothing to a working ChRIS in four lines. Whether the same lines run unchanged on a second cloud, on a host that already exists, on a cluster of the present sizes and from an `ansible` playbook is what remains to be shown.

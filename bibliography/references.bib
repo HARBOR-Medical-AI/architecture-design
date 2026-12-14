@@ -138,7 +138,7 @@
 @manual{miseStratus,
   author = {Pienaar, Rudolph},
   title  = {stratus: a mise session over the cloud substrate a {Trusted Domain} runs on},
-  note   = {Design document \texttt{docs/stratus.adoc}, HARBOR-Medical-AI/mise, commit 352a0fba. \url{https://github.com/HARBOR-Medical-AI/mise/blob/352a0fba9a14cf6697f2a50291fe542015b9bdb0/docs/stratus.adoc}}
+  note   = {Design document \texttt{docs/stratus.adoc}, HARBOR-Medical-AI/mise, commit adb6c41a. \url{https://github.com/HARBOR-Medical-AI/mise/blob/adb6c41af9bc0310bc036824516dfbbd4f40e983/docs/stratus.adoc}}
 }
 
 @inproceedings{pahl2025iac,
@@ -211,24 +211,113 @@
 @manual{miseProfileFloor,
   author = {{HARBOR-Medical-AI}},
   title  = {mise: {ChRIS} profile offers and their floors},
-  note   = {Source file \texttt{packages/menu/src/script.ts}, HARBOR-Medical-AI/mise, commit 352a0fba. \url{https://github.com/HARBOR-Medical-AI/mise/blob/352a0fba9a14cf6697f2a50291fe542015b9bdb0/packages/menu/src/script.ts}}
+  note   = {Source file \texttt{packages/menu/src/script.ts}, HARBOR-Medical-AI/mise, commit adb6c41a. \url{https://github.com/HARBOR-Medical-AI/mise/blob/adb6c41af9bc0310bc036824516dfbbd4f40e983/packages/menu/src/script.ts}}
 }
 
 @manual{miseClusterSpec,
   author = {{HARBOR-Medical-AI}},
   title  = {stratus: the specification a new cluster starts from},
-  note   = {Source file \texttt{packages/stratus/src/cluster/spec.ts}, HARBOR-Medical-AI/mise, commit 352a0fba. \url{https://github.com/HARBOR-Medical-AI/mise/blob/352a0fba9a14cf6697f2a50291fe542015b9bdb0/packages/stratus/src/cluster/spec.ts}}
+  note   = {Source file \texttt{packages/stratus/src/cluster/spec.ts}, HARBOR-Medical-AI/mise, commit adb6c41a. \url{https://github.com/HARBOR-Medical-AI/mise/blob/adb6c41af9bc0310bc036824516dfbbd4f40e983/packages/stratus/src/cluster/spec.ts}}
 }
 
 @manual{chrisChart,
   author = {{The FNNDSC Dev Team}},
-  title  = {{ChRIS} {Helm} chart, version 1.0.8: default values},
-  note   = {Source file \texttt{charts/chris/values.yaml}, FNNDSC/charts, commit ebed661e. \url{https://github.com/FNNDSC/charts/blob/ebed661ecb8eefa683dde0ef34fc2e367ee37dd4/charts/chris/values.yaml}}
+  title  = {{ChRIS} {Helm} chart, version 1.1.0: default values},
+  note   = {Source file \texttt{charts/chris/values.yaml}, FNNDSC/charts, commit 2ec2fad1, rendered with \texttt{helm template} on 2026-12-13. \url{https://github.com/FNNDSC/charts/blob/2ec2fad1d5ac55210f4fd8bd1b98a8d5084eeccc/charts/chris/values.yaml}}
 }
 
-@manual{bitnamiPresets,
-  author = {{Bitnami}},
-  title  = {Bitnami common library: resource presets},
-  note   = {Source file \texttt{bitnami/common/templates/\_resources.tpl}, bitnami/charts, commit 2aac71a9. \url{https://github.com/bitnami/charts/blob/2aac71a990b7e7c9a882bdce59855022894ac361/bitnami/common/templates/_resources.tpl}}
+@manual{miseClusterTiers,
+  author = {{HARBOR-Medical-AI}},
+  title  = {argus: the sizes of cluster an operator is offered},
+  note   = {Source file \texttt{apps/argus/src/features/controller/model.ts}, HARBOR-Medical-AI/mise, commit adb6c41a. \url{https://github.com/HARBOR-Medical-AI/mise/blob/adb6c41af9bc0310bc036824516dfbbd4f40e983/apps/argus/src/features/controller/model.ts}}
 }
 
+@manual{miseOciPrices,
+  author = {{HARBOR-Medical-AI}},
+  title  = {stratus: Oracle's public price list, read into prices per shape},
+  note   = {Source file \texttt{packages/stratus/src/cloud/oci/prices.ts}, HARBOR-Medical-AI/mise, commit adb6c41a. \url{https://github.com/HARBOR-Medical-AI/mise/blob/adb6c41af9bc0310bc036824516dfbbd4f40e983/packages/stratus/src/cloud/oci/prices.ts}}
+}
+
+@manual{chrisTug,
+  author = {{HARBOR-Medical-AI}},
+  title  = {{ChRIS-tug}: a first {ChRIS} from an operator's own machine},
+  note   = {Repository, created 2026-12-13. \url{https://github.com/HARBOR-Medical-AI/ChRIS-tug}}
+}
+
+@manual{etcdFaq,
+  author = {{The etcd Authors}},
+  title  = {Frequently asked questions},
+  note   = {etcd documentation, version 3.5, \url{https://etcd.io/docs/v3.5/faq/}}
+}
+
+@manual{k8sResources,
+  author = {{The Kubernetes Authors}},
+  title  = {Resource Management for Pods and Containers},
+  note   = {Kubernetes documentation, \url{https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/}}
+}
+
+@manual{k8sReserve,
+  author = {{The Kubernetes Authors}},
+  title  = {Reserve Compute Resources for System Daemons},
+  note   = {Kubernetes documentation, \url{https://kubernetes.io/docs/tasks/administer-cluster/reserve-compute-resources/}}
+}
+
+@manual{k8sPersistentVolumes,
+  author = {{The Kubernetes Authors}},
+  title  = {Persistent Volumes},
+  note   = {Kubernetes documentation, \url{https://kubernetes.io/docs/concepts/storage/persistent-volumes/}}
+}
+
+@manual{openshiftSnoWorkers,
+  author = {{Red Hat}},
+  title  = {Adding worker nodes to single-node {OpenShift} clusters},
+  note   = {Source file \texttt{nodes/nodes/nodes-sno-worker-nodes.adoc}, openshift/openshift-docs, branch enterprise-4.17, commit c8a06ed9. \url{https://github.com/openshift/openshift-docs/blob/c8a06ed9a22963950560869e5aaa9cec5c5d48fb/nodes/nodes/nodes-sno-worker-nodes.adoc}}
+}
+
+@manual{openshiftSnoRequirements,
+  author = {{Red Hat}},
+  title  = {Requirements for installing {OpenShift} on a single node},
+  note   = {Source file \texttt{modules/install-sno-requirements-for-installing-on-a-single-node.adoc}, openshift/openshift-docs, branch enterprise-4.17, commit c8a06ed9. \url{https://github.com/openshift/openshift-docs/blob/c8a06ed9a22963950560869e5aaa9cec5c5d48fb/modules/install-sno-requirements-for-installing-on-a-single-node.adoc}}
+}
+
+@manual{openshiftSchedulable,
+  author = {{Red Hat}},
+  title  = {Configuring control plane nodes as schedulable},
+  note   = {Source file \texttt{modules/nodes-nodes-working-master-schedulable.adoc}, openshift/openshift-docs, branch enterprise-4.17, commit c8a06ed9. \url{https://github.com/openshift/openshift-docs/blob/c8a06ed9a22963950560869e5aaa9cec5c5d48fb/modules/nodes-nodes-working-master-schedulable.adoc}}
+}
+
+@manual{ociAddNodes,
+  author = {{Oracle}},
+  title  = {Adding Nodes to a Cluster},
+  note   = {Oracle Cloud Infrastructure documentation, Red Hat OpenShift on OCI, \url{https://docs.oracle.com/en-us/iaas/Content/openshift-on-oci/adding-nodes.htm}}
+}
+
+@manual{ociFileStorage,
+  author = {{Oracle}},
+  title  = {Overview of {File Storage}},
+  note   = {Oracle Cloud Infrastructure documentation, \url{https://docs.oracle.com/en-us/iaas/Content/File/Concepts/filestorageoverview.htm}}
+}
+
+@manual{ociPriceList,
+  author = {{Oracle}},
+  title  = {Oracle Cloud Infrastructure price list},
+  note   = {Public price list interface, read on 2026-12-13, parts B97384, B97385 and B89057. \url{https://apexapps.oracle.com/pls/apex/cetools/api/v1/products/?currencyCode=USD}}
+}
+
+@manual{dockerPostinstall,
+  author = {{Docker Inc.}},
+  title  = {Linux post-installation steps for {Docker Engine}},
+  note   = {Docker documentation, \url{https://docs.docker.com/engine/install/linux-postinstall/}}
+}
+
+@manual{podmanRootless,
+  author = {{The Podman Authors}},
+  title  = {Shortcomings of Rootless {Podman}},
+  note   = {Source file \texttt{rootless.md}, containers/podman, \url{https://github.com/containers/podman/blob/main/rootless.md}}
+}
+
+@manual{podmanSystemService,
+  author = {{The Podman Authors}},
+  title  = {podman-system-service: Run an {API} service},
+  note   = {Podman documentation, \url{https://docs.podman.io/en/latest/markdown/podman-system-service.1.html}}
+}

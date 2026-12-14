@@ -12,7 +12,7 @@ Two readers, served by the same text. The first is an engineer who has used `ter
 
 ## Words
 
-Trusted Domain: what a deployment produces, in three layers an institution controls: a place to run, what is built there to stand on, and a ChRIS on top. Substrate: the place `stratus` reaches through a driver, such as a cloud tenancy with its networks, storage, names and machines. Foundation: what is built in a substrate for a ChRIS to stand on, one of a virtual machine, an OpenShift cluster, or a host on the metal (decision 0004). Target contract: the seven facts a foundation states about itself, and the seam between the two layers. Each word is defined in the chapter where the reader first needs it, and nowhere earlier.
+Trusted Domain: what a deployment produces, in three layers an institution controls: a place to run, what is built there to stand on, and a ChRIS on top. Substrate: the place `stratus` reaches through a driver, such as a cloud tenancy with its networks, storage, names and machines. Foundation: what is built in a substrate for a ChRIS to stand on, one of a virtual machine, an OpenShift cluster, or a host on the metal (decision 0004). Target contract: the facts a foundation states about itself, and the seam between the two layers. Decision 0004 gave seven; decisions 0018, 0020 and 0021 added to them. Each word is defined in the chapter where the reader first needs it, and nowhere earlier.
 
 ## Arc
 
@@ -28,17 +28,17 @@ Trusted Domain: what a deployment produces, in three layers an institution contr
 
 ### Methods
 
-5. Two layers, one tool. There are two kinds of knowledge in a deployment. Knowledge of the place differs on every cloud: its tenancy, network, names, storage, machines and how a cluster is installed there. Knowledge of ChRIS is the same everywhere. The design puts each kind in its own layer. The substrate layer holds the first, behind three kinds of driver (cloud, installer and cluster), and ends by delivering a foundation that states its target contract. The ChRIS layer holds the second and reads only that contract. The layers are not two tools: the deployer uses the same commands, scripts and console for both, and the seam is only the line that knowledge of the place does not cross. Central figure: the deployer and the one tool at the top, two layers below, the contract between them, three foundations at the base. Sources: `miseStratus` (D1, D3, D16, D18), decisions 0004 and 0005.
+5. Two layers, one tool. There are two kinds of knowledge in a deployment. Knowledge of the place differs on every cloud: its tenancy, network, names, storage, machines and how a cluster is installed there. Knowledge of ChRIS is the same everywhere. The design puts each kind in its own layer. The substrate layer holds the first, behind three kinds of driver (cloud, installer and cluster), and ends by delivering a foundation that states its target contract. The ChRIS layer holds the second and reads only that contract. The contract is named and its parts are listed once; the file `contract.adoc` holds it in full as later decisions leave it. The layers are not two tools: the deployer uses the same commands, scripts and console for both, and the seam is only the line that knowledge of the place does not cross. Central figure: the deployer and the one tool at the top, two layers below, the contract between them, three foundations at the base. Sources: `miseStratus` (D1, D3, D16, D18), decisions 0004, 0005, 0018 and 0021.
 
-6. How an operator works. Describe, plan, build, verify, tear down. Nothing changes before a plan is shown, and nothing is spent before the cost is shown and the spending tier is on. Source: `miseStratus` (D6, D7, D10).
+6. How an operator works. The operator starts on their own machine, with the credential of the place and no ChRIS anywhere: the tool runs outside any ChRIS, so the first ChRIS needs no earlier one (decisions 0019, 0023). Then describe, plan, build, verify, tear down. Nothing changes before a plan is shown, and nothing is spent before the cost is shown and the spending tier is on. Sources: `miseStratus` (D6, D7, D10), decisions 0019 and 0023.
 
 7. What a script is. One real `stratus` script, verbatim, from first line to a running ChRIS, with each line explained once. The script is the record of the deployment. Beside it, the same steps as an `ansible` playbook, and what a command needs for that to work: it runs without a person present, it reports success or failure in its exit status, and running it twice does no harm. Sources: `miseStratus` (D16, D17), decision 0011, `ansiblePlaybooks`, `ansibleCommand`.
 
-8. What a deployment needs at least. The smallest place each form will run on, in processors, memory and storage: the floor of the `minimal` profile on a host, the smallest cluster `stratus` builds, and what the `helm` chart itself asks of a cluster. The numbers are read from the code and the chart, not estimated, and where two of them disagree the chapter says so. Sources: `miseProfileFloor`, `miseClusterSpec`, `chrisChart`, `bitnamiPresets`.
+8. What a deployment needs at least. One table: the floor of the `minimal` profile on a host, the three sizes of cluster, and what the `helm` chart reserves on a cluster. One lesson: on a cluster the floor is what the chart reserves, because a cluster does not start what it cannot reserve. The figures behind the table, the arithmetic and the prices are in `sizing.adoc` and not in the chapter. Sources: `miseProfileFloor`, `chrisChart`, `k8sResources`, `etcdFaq`, decisions 0020 and 0021.
 
 ### Results
 
-9. Oracle Cloud first. A cluster built live on 2026-10-23, from applying infrastructure to installed in 51 minutes, with ten of ten verification checks passing; the ChRIS steps built the same day. How the driver meets Oracle Cloud: the SDK for reads and writes, Resource Manager to run `terraform`, an API-key profile for identity. Sources: `miseStratus` (D14, "Order of work"), `ociResourceManager`.
+9. Oracle Cloud first. A cluster built live on 2026-10-23, from applying infrastructure to installed in 51 minutes, with ten of ten verification checks passing; the ChRIS steps built the same day. How the driver meets Oracle Cloud: the SDK for reads and writes, Resource Manager to run `terraform`, an API-key profile for identity. What has been decided and tested since, and not yet run on a real cloud, is said in one paragraph and listed in `status.adoc`. Sources: `miseStratus` (D14, "Order of work"), `ociResourceManager`.
 
 10. The layering holds. The same ChRIS layer on a second foundation, a virtual machine, and on a third, a host on the metal. The measure is the number of lines changed in the ChRIS layer for each new foundation, with a target of zero. Each foundation is reported as run or as planned, never blended. Sources: `miseStratus` (D16, D18), the run records themselves.
 
@@ -46,11 +46,11 @@ Trusted Domain: what a deployment produces, in three layers an institution contr
 
 ### Discussion
 
-12. Security. Whose credential acts, where it lives, and what the browser can never read. Spending is a launch-time gate, off by default. Source: `miseStratus` (D8, "Security").
+12. Security. Whose credential acts, where it lives, and what the browser can never read. Two sign-ins that do not unlock each other: the ChRIS sign-in for people and data, and the credential of the place for operators and foundations, used locally (decision 0023). What stands today differs, and the chapter says so. Spending is a launch-time gate, off by default. Sources: `miseStratus` (D8, "Security"), decision 0023.
 
-13. State. Where the record of a build lives, how drift between the record and the tenancy is counted, and what teardown removes and leaves. Source: `miseStratus` (D6, D15).
+13. State. Where the record of a build lives, how drift between the record and the tenancy is counted, and what teardown removes and leaves: what is kept on purpose, what is left by accident, and when a Trusted Domain is retired. Sources: `miseStratus` (D6, D15), decisions 0017 and 0021.
 
-14. Limits. One cloud driver, one region, one tenancy. The claim of shielding the deployer from each cloud is tested only when a second cloud driver exists; the chapter says what that test would be and does not claim its result.
+14. Limits. One cloud driver, one region, one tenancy. No cluster of the present sizes has been built on a real cloud. The claim of shielding the deployer from each cloud is tested only when a second cloud driver exists; the chapter says what that test would be and does not claim its result.
 
 ### Conclusion
 
@@ -62,7 +62,17 @@ Written last, from the finished chapter: problem, design, present status, in one
 
 ## Outside this chapter
 
-Accounts, the one door and identity providers belong to the identity chapter (decisions 0007, 0012). Receiving DICOM and Orthanc ingress belong to the data chapter (decision 0010). Berth user identifiers and security constraints stay in decisions 0008 and 0009. Profiles get one sentence here and their detail in decision 0006. Hub registration and the Hub's own deployment are not covered.
+Accounts, the one door, the public name of a site and identity providers belong to the identity chapter (decisions 0007, 0012, 0022). Receiving DICOM and Orthanc ingress belong to the data chapter (decision 0010). Berth user identifiers and security constraints stay in decisions 0008 and 0009. Profiles get one sentence here and their detail in decision 0006. Hub registration and the Hub's own deployment are not covered.
+
+## Supplements
+
+A supplement is a file beside `main.adoc` that holds reference material the chapter points to and does not carry. It has no narrative of its own. The chapter stays an argument of about six pages; a supplement may change whenever the code or a price changes.
+
+- `sizing.adoc`: the figures behind the table of minima, what the chart reserves container by container, the three sizes of cluster and the room they leave, and what they cost. Serves point 8.
+- `contract.adoc`: the target contract as decisions 0004, 0018, 0020 and 0021 leave it. Serves point 5.
+- `status.adoc`: a ledger of what has run on a real cloud, what is only tested, and what is decided and not built. Serves points 9 to 11 and 14.
+
+Considered and not written. A supplement on operating a site after it stands (growing, tearing down, keeping, renaming) waits until one of those acts has been carried out on a real cloud. A guide to the first ChRIS on a local machine belongs to the `ChRIS-tug` repository, which the chapter cites.
 
 ## Voice
 
@@ -70,4 +80,4 @@ One operator is followed from the first command to teardown. Built and proposed 
 
 ## Sources
 
-Every source is opened and checked before it enters `bibliography/references.bib`. Documents from the `mise` repository are cited at a pinned commit. In the bibliography and checked: `miseStratus`, `pahl2025iac`, `rahman2019iacmapping`, `ansiblePlaybooks`, `ansibleCommand`, `redhatAnsiblePlatform`, `terraformIntro`, `helmIntro`, `assistedService`, `ociResourceManager`, `crossplaneDocs`, `miseProfileFloor`, `miseClusterSpec`, `chrisChart`, `bitnamiPresets`. Wanted and not yet cited, because the source could not be opened: Morris, Infrastructure as Code, third edition (O'Reilly, 2025), as the standard text on the practice. Considered and set aside: the arXiv report 2205.10676 on `terraform`, whose abstract does not support a claim about several clouds.
+Every source is opened and checked before it enters `bibliography/references.bib`. Documents from the `mise` repository are cited at a pinned commit. In the bibliography and checked: `miseStratus`, `pahl2025iac`, `rahman2019iacmapping`, `ansiblePlaybooks`, `ansibleCommand`, `redhatAnsiblePlatform`, `terraformIntro`, `helmIntro`, `assistedService`, `ociResourceManager`, `crossplaneDocs`, `miseProfileFloor`, `miseClusterSpec`, `chrisChart`, `chrisTug`, `etcdFaq`, `k8sResources`, `k8sReserve`, `k8sPersistentVolumes`, `openshiftSnoWorkers`, `openshiftSnoRequirements`, `openshiftSchedulable`, `ociAddNodes`, `ociFileStorage`, `ociPriceList`, `miseClusterTiers`, `miseOciPrices`, `dockerPostinstall`, `podmanRootless`, `podmanSystemService`. The OpenShift entries cite the source files of Red Hat's documentation, because the published pages could not be opened. Removed: `bitnamiPresets`, since the chart is now rendered and read directly. Wanted and not yet cited, because the source could not be opened: Red Hat's published pages on the cert-manager Operator, and Oracle's compute pricing page; Morris, Infrastructure as Code, third edition (O'Reilly, 2025), as the standard text on the practice. Considered and set aside: the arXiv report 2205.10676 on `terraform`, whose abstract does not support a claim about several clouds.

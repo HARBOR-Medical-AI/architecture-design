@@ -47,7 +47,7 @@ The mechanism is section D19 of {mise}/docs/stratus.adoc[stratus.adoc].
 
 *No file store has been built on a real cloud.* The digest says that this is tested against stand-ins only.
 
-*How ChRIS is installed at Boston Children's Hospital.* The digest says that the installation there uses a class of NFS storage that many nodes mount. That configuration was not examined for this record.
+*How ChRIS is installed at Boston Children's Hospital.* The `mise` session cites two files outside this repository that show the cluster there offering a class of NFS storage that many nodes mount. It did not open the claim that ChRIS itself makes there, so that ChRIS is stored on that class is not verified. Neither file was examined for this record.
 
 == Not settled
 

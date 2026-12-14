@@ -168,6 +168,12 @@ Each paragraph occupies one source line, and a blank line separates paragraphs. 
 
 The target length of a chapter is about eight pages in two-column IEEE conference format, including its figures and references. The length is the chief architect's choice. The IEEEtran document class typesets that format {ref-ieeetran}. A word budget will be stated here once the first chapter has been typeset and measured. The limit is a discipline as well as a publishing constraint. A component that cannot be explained in that space is usually two components, or one whose design has not yet been decided.
 
+== Supplements
+
+A chapter is an argument of fixed length. Reference material that an operator or a neighboring author consults, and that changes more often than the argument does, is kept in a _supplement_: another AsciiDoc file beside `main.adoc`, such as `architecture/deployment/sizing.adoc`. The chapter keeps the one table or sentence its argument needs and points to the supplement for the rest.
+
+A supplement states its purpose in its first section, cites its sources by the same rules as a chapter, and marks which figures were read from a source and which were computed. It has no narrative file of its own. The chapter's narrative lists each supplement and the point it serves. The build finds a supplement by its place and names it for the chapter and the file, as `deployment-sizing`.
+
 == Building and review
 
 A chapter is intended to be built in two ways. Alone, it is to be typeset as a two-column paper. Assembled with the other chapters, it becomes part of the architecture book, which remains a single-column report. Today both are built with the same single-column template, using the commands in the xref:{root}docs/building.adoc[build guide].
