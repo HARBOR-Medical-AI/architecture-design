@@ -19,7 +19,7 @@ This record concerns the local accounts of one site. It does not decide who issu
 
 An identity provider is a service to install, configure, back up and upgrade at every site. It can give one sign-on across several web interfaces, at the cost of a further service and its database at the site.
 
-The ChRIS backend (CUBE) already holds accounts and groups, and the xref:{root}architecture/identity/main.adoc[identity chapter] cites the code. The porter service of the mise stack signs a person in by posting the password to CUBE's `auth-token/` endpoint and keeping only the token that CUBE returns ({mise}/apps/porter/src/cube/auth.ts[auth.ts]).
+The ChRIS backend (CUBE) already holds accounts and groups, and the xref:{root}architecture/identity/README.adoc[identity chapter] cites the code. The porter service of the mise stack signs a person in by posting the password to CUBE's `auth-token/` endpoint and keeping only the token that CUBE returns ({mise}/apps/porter/src/cube/auth.ts[auth.ts]).
 
 == Options
 

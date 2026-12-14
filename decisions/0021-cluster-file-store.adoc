@@ -51,7 +51,7 @@ The mechanism is section D19 of {mise}/docs/stratus.adoc[stratus.adoc].
 
 == Not settled
 
-*What a kept tree means for a site's data.* A tree that outlives its cluster is data at rest with no ChRIS in front of it. Who may hold it, for how long, and how it is erased are questions for xref:{root}architecture/security/main.adoc[security].
+*What a kept tree means for a site's data.* A tree that outlives its cluster is data at rest with no ChRIS in front of it. Who may hold it, for how long, and how it is erased are questions for xref:{root}architecture/security/README.adoc[security].
 
 *The name of the compute service.* The digest notes that `pman` was merged into `pfcon` in 2025-09 and should no longer be described as current. When this record was written, on 2026-12-13, the deployment chapter counted "two compute services" from version 1.0.8 of the chart, and the `stratus` document at the pinned commit still named `pman` in D19. The chapter has since moved to version 1.1.0 of the chart, which has one compute service.
 

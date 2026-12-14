@@ -13,7 +13,7 @@ When the foundation of a Trusted Domain is an OpenShift cluster, how large is it
 
 == Why the choice matters
 
-Until this decision `stratus` built one shape of cluster: three nodes that carry both OpenShift's control plane and the work. The deployment chapter gives that shape as the smallest cluster (xref:{root}architecture/deployment/main.adoc[deployment]). On a commercial cloud it costs about a thousand dollars a month. A site that wants one small ChRIS on a cluster cannot justify that, and a consortium that asks every site to pay it will have fewer sites.
+Until this decision `stratus` built one shape of cluster: three nodes that carry both OpenShift's control plane and the work. The deployment chapter gives that shape as the smallest cluster (xref:{root}architecture/deployment/README.adoc[deployment]). On a commercial cloud it costs about a thousand dollars a month. A site that wants one small ChRIS on a cluster cannot justify that, and a consortium that asks every site to pay it will have fewer sites.
 
 A cluster cannot be made small freely. The control plane keeps the cluster's state in etcd, which works only while a majority of its members are up. Three members survive the loss of one. Two stop when either fails, so two are no safer than one and cost twice as much.
 

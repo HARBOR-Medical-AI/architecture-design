@@ -28,9 +28,9 @@ An architecture chapter follows a stricter form. The xref:{root}docs/writing-sty
 
 == Adding a component chapter
 
-Each component has a directory under `architecture/`. Its `main.adoc` is the chapter a contributor edits, and its `figures/` directory holds the source and the rendered image of each figure it uses. A chapter may include additional source files from its own directory.
+Each component has a directory under `architecture/`. Its `README.adoc` is the chapter a contributor edits, and its `figures/` directory holds the source and the rendered image of each figure it uses. A chapter may include additional source files from its own directory.
 
-For a new component, add the chapter and include it in `architecture/main.adoc`. Add a link to the book's chapter table so people browsing on GitHub can find it. The Makefile discovers the new chapter from the directory name.
+For a new component, add the chapter and include it in `architecture/README.adoc`. Add a link to the book's chapter table so people browsing on GitHub can find it. The Makefile discovers the new chapter from the directory name.
 
 The chapter header records the lead institution in `:institution:`, the technical lead in `:lead:`, and related schedule sections in `:rows:`. An unassigned field identifies an open responsibility. It does not establish that anyone has agreed to lead.
 

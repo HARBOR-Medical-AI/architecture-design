@@ -13,7 +13,7 @@ A site's policies are enforced at different layers. A limit on outbound network 
 
 == Why the choice matters
 
-An operator who must know which layer enforces a rule before finding it needs the knowledge of the place that the xref:{root}architecture/deployment/main.adoc[deployment design] exists to spare. The same policy may also be enforced at different layers on different kinds of foundation, so a surface organized by enforcing layer would differ from site to site.
+An operator who must know which layer enforces a rule before finding it needs the knowledge of the place that the xref:{root}architecture/deployment/README.adoc[deployment design] exists to spare. The same policy may also be enforced at different layers on different kinds of foundation, so a surface organized by enforcing layer would differ from site to site.
 
 == Options
 
@@ -30,4 +30,4 @@ This is not built.
 
 == Not settled
 
-The xref:{root}architecture/security/main.adoc[security chapter] has yet to name its controls. When one of them is enforced by OpenShift, the design has to say how a setting made at the ChRIS level reaches the cluster and how the operator can confirm that it is in force. That question is carried in the security chapter.
+The xref:{root}architecture/security/README.adoc[security chapter] has yet to name its controls. When one of them is enforced by OpenShift, the design has to say how a setting made at the ChRIS level reaches the cluster and how the operator can confirm that it is in force. That question is carried in the security chapter.

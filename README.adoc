@@ -1,8 +1,8 @@
 = HARBOR architecture design
 
-This repository is the central place for the HARBOR team's architecture work. Start with the link:architecture/main.adoc[architecture overview] to find the design chapter for each component. The link:TENETS.adoc[proposed tenets] describe the principles under review. The link:decisions/README.adoc[decision records] track open questions and preserve the reasoning when a decision is made.
+This repository is the central place for the HARBOR team's architecture work. Start with the xref:architecture/README.adoc[architecture overview] to find the design chapter for each component. The xref:TENETS.adoc[proposed tenets] describe the principles under review. The xref:decisions/README.adoc[decision records] track open questions and preserve the reasoning when a decision is made.
 
-The link:management/plan/main.adoc[project plan], link:management/risk/main.adoc[risk assessment] and link:management/schedule/main.adoc[release and milestone schedule] cover the work of delivering the design.
+The xref:management/plan/README.adoc[project plan], xref:management/risk/README.adoc[risk assessment] and xref:management/schedule/README.adoc[release and milestone schedule] cover the work of delivering the design.
 
 == Contributing
 
@@ -10,23 +10,23 @@ Anyone can contribute a working note or proposal under link:contrib/[contrib/]. 
 
 Please skip Word files. A `.docx` is a binary format, so GitHub cannot show which lines changed or let reviewers comment on the wording inline. Save your contribution as plain text.
 
-Rudolph Pienaar reviews incoming contributions and brings important design questions into `decisions/`. For example, an observation about a hospital creating accounts while the Hub is offline belongs with the existing link:decisions/0003-identity-mint-authority.adoc[decision about who issues a federation identifier]. The link:docs/decisions.adoc[decision workflow] explains how evidence follows a question through to its outcome.
+Rudolph Pienaar reviews incoming contributions and brings important design questions into `decisions/`. For example, an observation about a hospital creating accounts while the Hub is offline belongs with the existing xref:decisions/0003-identity-mint-authority.adoc[decision about who issues a federation identifier]. The xref:docs/decisions.adoc[decision workflow] explains how evidence follows a question through to its outcome.
 
-To change a chapter under `architecture/`, open a pull request against `main` and request review from the component lead. The link:docs/hygiene.adoc[contribution guide] walks through both submission paths, and the link:guidelines/main.adoc[authoring guidelines] cover chapter layout and citations.
+To change a chapter under `architecture/`, open a pull request against `main` and request review from the component lead. The xref:docs/hygiene.adoc[contribution guide] walks through both submission paths, and the xref:guidelines/README.adoc[authoring guidelines] cover chapter layout and citations.
 
 == Building the documents with Make
 
-The repository holds the sources. You can read individual chapters on GitHub or use Make to assemble them into one book. The link:Makefile[Makefile] records the publishing steps so every reviewer can build the HTML or typeset PDF from the same revision. Run these commands from the repository root.
+The repository holds the sources. You can read individual chapters on GitHub, read the built HTML at https://harbor-medical-ai.github.io/architecture-design/[harbor-medical-ai.github.io/architecture-design], which is rebuilt on every push to `main`, or use Make to assemble them into one book. The https://github.com/HARBOR-Medical-AI/architecture-design/blob/main/Makefile[Makefile] records the publishing steps so every reviewer can build the HTML or typeset PDF from the same revision. Run these commands from the repository root.
 
 [source,shell]
 ----
 make                    # Build the HTML collection under build/html/
-make architecture       # Build just the book: build/html/architecture/main.html
+make architecture       # Build just the book: build/html/architecture/README.html
 make architecture-pdf   # Typeset the book: build/pdf/architecture.pdf
 ----
 
-Run `make list` to find a particular document. The link:docs/building.adoc[build guide] covers live previews in VS Code and Neovim, setup on Linux, macOS and Windows, and building the Identity chapter. The team explains its publishing choices in link:docs/why-asciidoc.adoc[Why AsciiDoc] and link:docs/why-github.adoc[Why GitHub]. For terminology used across chapters, see the link:docs/glossary.adoc[architecture glossary]. Architecture chapters are to be written in the form of short papers; the link:docs/writing-style.adoc[chapter writing guide] sets their structure, evidence and figures.
+Run `make list` to find a particular document. The xref:docs/building.adoc[build guide] covers live previews in VS Code and Neovim, setup on Linux, macOS and Windows, and building the Identity chapter. The team explains its publishing choices in xref:docs/why-asciidoc.adoc[Why AsciiDoc] and xref:docs/why-github.adoc[Why GitHub]. For terminology used across chapters, see the xref:docs/glossary.adoc[architecture glossary]. Architecture chapters are to be written in the form of short papers; the xref:docs/writing-style.adoc[chapter writing guide] sets their structure, evidence and figures.
 
 == Licence
 
-The project licence is pending. See link:LICENSE[LICENSE].
+The project licence is pending. See https://github.com/HARBOR-Medical-AI/architecture-design/blob/main/LICENSE[LICENSE].

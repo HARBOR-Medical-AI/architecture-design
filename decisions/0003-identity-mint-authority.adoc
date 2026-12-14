@@ -7,7 +7,7 @@ Status: *{status}*
 
 == Question
 
-Under the xref:{root}architecture/identity/main.adoc[proposed identity design], a user would have an identifier that a Spoke can link to a local account. Who creates that identifier?
+Under the xref:{root}architecture/identity/README.adoc[proposed identity design], a user would have an identifier that a Spoke can link to a local account. Who creates that identifier?
 
 == Why the choice matters
 

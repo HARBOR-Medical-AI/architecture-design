@@ -47,7 +47,7 @@ note_build() {  # source, name
             pandoc "$src" -f markdown -t html -s --math-method=mathjax --embed-resources \
                 --resource-path="contrib:." --metadata pagetitle="$name" -o "$out/$name.html" ;;
         html:*)
-            asciidoctor "${html_attrs[@]}" --failure-level ERROR -o "$out/$name.html" "$src" ;;
+            asciidoctor "${html_attrs[@]}" -a cssroot=../ --failure-level ERROR -o "$out/$name.html" "$src" ;;
         pdf:*)
             tex_make "$src" "$name" "$job" || return 1
             [[ ${#bib_files[@]} -gt 0 ]] && cp "${bib_files[@]}" "$work/"

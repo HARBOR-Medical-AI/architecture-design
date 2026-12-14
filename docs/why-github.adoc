@@ -20,6 +20,6 @@ For example, xref:{root}decisions/0001-adopt-tenets.adoc[decision 0001] refers t
 
 == Using the record during implementation
 
-Suppose a developer is adding account creation at a Spoke, the institution that will run a researcher's job. A coding agent working from the same checkout can read the xref:{root}architecture/identity/main.adoc[Identity chapter] and find the proposal to link a local account to a federation identifier.
+Suppose a developer is adding account creation at a Spoke, the institution that will run a researcher's job. A coding agent working from the same checkout can read the xref:{root}architecture/identity/README.adoc[Identity chapter] and find the proposal to link a local account to a federation identifier.
 
 Who issues that identifier is an open question in xref:{root}decisions/0003-identity-mint-authority.adoc[decision 0003]. If the agent proposes code that always calls the Hub to create an identifier, the developer has a precise question for review. That dependency follows from one of the options and would fail on first use when the Hub is unreachable.

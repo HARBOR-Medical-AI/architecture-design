@@ -38,12 +38,12 @@ endif::[]
 
 [horizontal]
 Status:: {status}
-Supplement to:: xref:{root}architecture/deployment/main.adoc[Deployment]
+Supplement to:: xref:{root}architecture/deployment/README.adoc[Deployment]
 Figures measured:: {measured}
 
 == Purpose
 
-The xref:{root}architecture/deployment/main.adoc[deployment chapter] gives the least each form of deployment asks for in one table. This supplement holds the figures behind that table and the arithmetic that joins them. It is kept apart from the chapter because its numbers change with each release of the ChRIS chart and with each price list, and because an operator consults it when choosing a size and not when reading the argument. The rulings it rests on are xref:{root}decisions/0020-cluster-sizes.adoc[decision 0020] and xref:{root}decisions/0021-cluster-file-store.adoc[decision 0021].
+The xref:{root}architecture/deployment/README.adoc[deployment chapter] gives the least each form of deployment asks for in one table. This supplement holds the figures behind that table and the arithmetic that joins them. It is kept apart from the chapter because its numbers change with each release of the ChRIS chart and with each price list, and because an operator consults it when choosing a size and not when reading the argument. The rulings it rests on are xref:{root}decisions/0020-cluster-sizes.adoc[decision 0020] and xref:{root}decisions/0021-cluster-file-store.adoc[decision 0021].
 
 Every figure here names its source. A figure marked _computed_ is arithmetic done for this supplement from cited figures. Nothing in this supplement has been measured on a running cluster.
 

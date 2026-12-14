@@ -18,7 +18,7 @@ Related schedule sections:: {rows}
 
 A container listing needs to identify the software being offered and the evidence behind its trust level. That evidence may include a software bill of materials, which lists the components in the image, and the results of vulnerability scanning. Dataset listings also need to distinguish publicly available data from data offered under a provider's terms.
 
-When a listed application is run, metering supplies the usage figures needed to charge credits and pay providers. The xref:{root}architecture/execution/main.adoc[execution chapter] covers how a run records the image actually used.
+When a listed application is run, metering supplies the usage figures needed to charge credits and pay providers. The xref:{root}architecture/execution/README.adoc[execution chapter] covers how a run records the image actually used.
 
 == Open design choices
 

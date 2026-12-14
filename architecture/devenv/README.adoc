@@ -27,5 +27,5 @@ Milestone M16 (6.4.1) calls for diagrams of the Hub and Spoke development enviro
 == Open design choices
 
 * Which service runs a submitted job, and which checks determine whether its results can leave the Spoke?
-* How should the xref:{root}architecture/execution/main.adoc[run record] capture commands or code from an interactive session?
+* How should the xref:{root}architecture/execution/README.adoc[run record] capture commands or code from an interactive session?
 * Which vendor tools support editing in one cluster and running at remote sites? An initial survey identified a gap here. The comparison for M16 needs to identify the products tested and the remaining work for the team.

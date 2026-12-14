@@ -21,7 +21,7 @@ The architecture is divided into nine components, and more than one institution 
 
 The HARBOR team chose the form of a conference paper. The choice is explained in the next section because it determines everything that follows: the parts a chapter must have, the requirement that it can be read alone, and the length it may reach.
 
-The guide is a default to argue with. An author who departs from it says why in the pull request, and the reviewer judges the reason. The xref:{root}guidelines/main.adoc[authoring guidelines] cover the mechanics that every document shares, such as links, citation syntax and the build.
+The guide is a default to argue with. An author who departs from it says why in the pull request, and the reviewer judges the reason. The xref:{root}guidelines/README.adoc[authoring guidelines] cover the mechanics that every document shares, such as links, citation syntax and the build.
 
 == One source for the design record and the paper
 
@@ -29,7 +29,7 @@ A chapter serves two readers. The first is a team member who needs to know how a
 
 A paper's form demands what a design record needs and what an internal document is allowed to omit. An introduction must state a contribution and place the design among existing systems and standards. A results section must show a result, and a discussion must state limits. A chapter that meets those demands has already answered the questions a new team member or a reviewing lead would ask.
 
-The architecture document is owed in any case, as the xref:{root}management/schedule/main.adoc[schedule] records. Writing it once in publishable form avoids a second authoring effort later. A definition, a figure or a piece of evidence is corrected once, in one place, and no separate draft of the paper exists to diverge from the chapter before submission.
+The architecture document is owed in any case, as the xref:{root}management/schedule/README.adoc[schedule] records. Writing it once in publishable form avoids a second authoring effort later. A definition, a figure or a piece of evidence is corrected once, in one place, and no separate draft of the paper exists to diverge from the chapter before submission.
 
 Publication exposes the design to review by people who have no stake in it. That scrutiny is consistent with the xref:{root}TENETS.adoc[proposed tenets] on evidence, open release and public benefit.
 
@@ -47,7 +47,7 @@ A paper's reader cannot open a private repository. Before submission, a citation
 
 A chapter tells one story in one voice. A chapter assembled from separate decisions, each given its own section as it arrived, reads as an inventory and loses the reader. The narrative file prevents that.
 
-Every chapter has a file `architecture/<chapter>/narrative.md` beside its `main.adoc`. The narrative is the argument of the chapter. Its spine fits on a page, and its arc is a working outline that may run to several; `main.adoc` adds the detail, the figures and the references. The narrative can be read alone, by a person or by an agent, and after reading it the reader knows what the chapter claims and in what order.
+Every chapter has a file `architecture/<chapter>/narrative.md` beside its `README.adoc`. The narrative is the argument of the chapter. Its spine fits on a page, and its arc is a working outline that may run to several; `README.adoc` adds the detail, the figures and the references. The narrative can be read alone, by a person or by an agent, and after reading it the reader knows what the chapter claims and in what order.
 
 A narrative has these parts.
 
@@ -59,7 +59,7 @@ A narrative has these parts.
 * The voice and the target length.
 * The sources the chapter needs, marked as present in the bibliography or still to be added.
 
-The chief architect approves the narrative before the prose is written. The chapter is then drafted in one pass against it. A paragraph in `main.adoc` that serves no point in the narrative is cut. When the argument changes, the narrative is changed first and the affected sections are written again; a new decision is not patched into the chapter as an added paragraph. Decisions are recorded in `decisions/`, and a chapter narrates only those its story needs.
+The chief architect approves the narrative before the prose is written. The chapter is then drafted in one pass against it. A paragraph in `README.adoc` that serves no point in the narrative is cut. When the argument changes, the narrative is changed first and the affected sections are written again; a new decision is not patched into the chapter as an added paragraph. Decisions are recorded in `decisions/`, and a chapter narrates only those its story needs.
 
 == The parts of a chapter
 
@@ -133,7 +133,7 @@ Personal communication is not a source. A fact known only from a conversation or
 
 === Verifying a citation
 
-Every entry is stored in `bibliography/references.bib` and cited in the text as the xref:{root}guidelines/main.adoc[authoring guidelines] describe. Before adding an entry, the author opens the source and confirms that it says what the sentence claims. The reviewer opens it again. A citation added from memory, without the source in view, is treated as an error even when it turns out to be correct.
+Every entry is stored in `bibliography/references.bib` and cited in the text as the xref:{root}guidelines/README.adoc[authoring guidelines] describe. Before adding an entry, the author opens the source and confirms that it says what the sentence claims. The reviewer opens it again. A citation added from memory, without the source in view, is treated as an error even when it turns out to be correct.
 
 == Figures
 
@@ -170,7 +170,7 @@ The target length of a chapter is about eight pages in two-column IEEE conferenc
 
 == Supplements
 
-A chapter is an argument of fixed length. Reference material that an operator or a neighboring author consults, and that changes more often than the argument does, is kept in a _supplement_: another AsciiDoc file beside `main.adoc`, such as `architecture/deployment/sizing.adoc`. The chapter keeps the one table or sentence its argument needs and points to the supplement for the rest.
+A chapter is an argument of fixed length. Reference material that an operator or a neighboring author consults, and that changes more often than the argument does, is kept in a _supplement_: another AsciiDoc file beside `README.adoc`, such as `architecture/deployment/sizing.adoc`. The chapter keeps the one table or sentence its argument needs and points to the supplement for the rest.
 
 A supplement states its purpose in its first section, cites its sources by the same rules as a chapter, and marks which figures were read from a source and which were computed. It has no narrative file of its own. The chapter's narrative lists each supplement and the point it serves. The build finds a supplement by its place and names it for the chapter and the file, as `deployment-sizing`.
 

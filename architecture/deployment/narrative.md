@@ -1,6 +1,6 @@
 # Deployment: narrative
 
-This file is the story of the deployment chapter. `main.adoc` in this directory carries the detail, the figures and the references; this file says what the chapter argues and in what order. A paragraph in `main.adoc` that serves no line here is cut. A change of argument is made here first, then in the chapter.
+This file is the story of the deployment chapter. `README.adoc` in this directory carries the detail, the figures and the references; this file says what the chapter argues and in what order. A paragraph in `README.adoc` that serves no line here is cut. A change of argument is made here first, then in the chapter.
 
 ## Spine
 
@@ -66,7 +66,7 @@ Accounts, the one door, the public name of a site and identity providers belong 
 
 ## Supplements
 
-A supplement is a file beside `main.adoc` that holds reference material the chapter points to and does not carry. It has no narrative of its own. The chapter stays an argument of about six pages; a supplement may change whenever the code or a price changes.
+A supplement is a file beside `README.adoc` that holds reference material the chapter points to and does not carry. It has no narrative of its own. The chapter stays an argument of about six pages; a supplement may change whenever the code or a price changes.
 
 - `sizing.adoc`: the figures behind the table of minima, what the chart reserves container by container, the three sizes of cluster and the room they leave, and what they cost. Serves point 8.
 - `contract.adoc`: the target contract as decisions 0004, 0018, 0020 and 0021 leave it. Serves point 5.
@@ -76,7 +76,7 @@ Considered and not written. A supplement on operating a site after it stands (gr
 
 ## Voice
 
-One operator is followed from the first command to teardown. Built and proposed are stated once per section, at its head, not sentence by sentence. Each section makes one claim and gives its evidence. No hedges that a citation already covers. The name of a tool is set in code type and in the lowercase form a person types, as `stratus`, `ansible`, `terraform`, `helm` and `mise` are here; the rule holds in this file and in `main.adoc`. Target length is six pages.
+One operator is followed from the first command to teardown. Built and proposed are stated once per section, at its head, not sentence by sentence. Each section makes one claim and gives its evidence. No hedges that a citation already covers. The name of a tool is set in code type and in the lowercase form a person types, as `stratus`, `ansible`, `terraform`, `helm` and `mise` are here; the rule holds in this file and in `README.adoc`. Target length is six pages.
 
 ## Sources
 
