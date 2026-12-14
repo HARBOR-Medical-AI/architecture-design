@@ -47,7 +47,7 @@ A paper's reader cannot open a private repository. Before submission, a citation
 
 A chapter tells one story in one voice. A chapter assembled from separate decisions, each given its own section as it arrived, reads as an inventory and loses the reader. The narrative file prevents that.
 
-Every chapter has a file `architecture/<chapter>/narrative.md` beside its `main.adoc`. The narrative is the argument of the chapter on about one page; `main.adoc` adds the detail, the figures and the references. The narrative can be read alone, by a person or by an agent, and after reading it the reader knows what the chapter claims and in what order.
+Every chapter has a file `architecture/<chapter>/narrative.md` beside its `main.adoc`. The narrative is the argument of the chapter. Its spine fits on a page, and its arc is a working outline that may run to several; `main.adoc` adds the detail, the figures and the references. The narrative can be read alone, by a person or by an agent, and after reading it the reader knows what the chapter claims and in what order.
 
 A narrative has these parts.
 

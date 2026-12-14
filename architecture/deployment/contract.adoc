@@ -96,14 +96,14 @@ Decision 0004 named two runtimes, Docker Compose and Kubernetes, and said that t
 Two facts about the engines bear on the choice.
 
 * Membership of Docker's group gives a user privileges equal to the administrator's on that host {ref-docker-group}. A host on the metal with Docker therefore asks the operator for more than its row in the table suggests.
-* `podman` without root cannot open a port below 1024 unless a setting of the host is changed {ref-podman-rootless}. ChRIS is reached on ports 80 and 443. The present Docker Compose description of ChRIS also assumes Docker run as root, by the account of the `mise` session, which was not checked here.
+* `podman` without root cannot open a port below 1024 unless a setting of the host is changed {ref-podman-rootless}. ChRIS is reached on ports 80 and 443, and the Docker Compose description that `stratus` writes publishes both. That description also assumes Docker run as root: the compute service is given the host's user namespace and Docker's own socket (https://github.com/HARBOR-Medical-AI/mise/blob/adb6c41af9bc0310bc036824516dfbbd4f40e983/packages/stratus/src/chris/compose.ts[compose.ts]).
 
 == What "room" means for each runtime
 
 Decision 0004 had one floor for a profile. That is wrong for a cluster, and xref:{root}decisions/0020-cluster-sizes.adoc[decision 0020] corrects it.
 
 * On a host, room is checked against the floor of the profile: 2 processors, 4 GiB and 50 GB for `minimal`.
-* On a cluster, room is checked against what the chart of ChRIS reserves: 3.55 processors and 7.25 GiB at version 1.1.0.
+* On a cluster, room is checked against what the chart of ChRIS reserves: 3.55 processors and 7.25 GiB in all at version 1.1.0. That total is a necessary amount. Each part must also fit on one node.
 
 The xref:{root}architecture/deployment/sizing.adoc[sizing supplement] gives the sources and the arithmetic.
 

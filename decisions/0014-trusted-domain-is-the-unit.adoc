@@ -30,7 +30,7 @@ Rudolph Pienaar chose the second option on 2026-12-11. The `mise` session that w
 
 *One surface lists every Trusted Domain, grouped by kind of foundation.* Rudolph: "Maybe we just need a TRUSTED DOMAIN pane \-- this shows ALL the TDs \-- VM, metal, OpenShift (maybe organized by type?) and a user can then choose which extant one to edit or create a new ChRIS." The kinds are those of decision 0004: a virtual machine, a host on the metal, and an OpenShift cluster. From a row the operator edits that Trusted Domain. From the list the operator creates a new ChRIS, by the procedure of xref:{root}decisions/0005-standup-journey.adoc[decision 0005].
 
-In the `mise` web console one tile named TRUSTED DOMAINS leads the `stratus` dashboard, and there is no separate tile for ChRIS. This is not built.
+In the `mise` web console one tile named TRUSTED DOMAINS leads the `stratus` dashboard, and there is no separate tile for ChRIS. This was not built when the record was written, on 2026-12-11. A reviewer later found the tile in `argus` at commit `adb6c41a` of the `mise` repository. How far it matches this record was not examined.
 
 == Rows that are not one ChRIS on one foundation
 

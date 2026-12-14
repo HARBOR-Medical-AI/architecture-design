@@ -27,13 +27,13 @@ Rudolph Pienaar ruled in two steps on 2026-12-12. The `mise` session that works 
 
 *The type gets a pane of its own.* "Yes exactly... When creating a new TD the first decision point is the TYPE. I suggets this be a pane of its own so that possible future types (k8, slurm, etc) can be accommodated".
 
-*The pane sits inside "where".* That ruling, read as the first option, did not fit decisions 0005, 0011 and 0015. The two options above were put to him and he answered: "I lean b too.. the point of this is to create a Chris not to create a cluster without a Chris." His answer is a lean and is recorded here as the decision in force.
+*The pane sits inside "where".* That ruling, read as the first option, did not fit decisions 0005, 0011 and 0015. The two options above were put to him and he answered: "I lean b too.. the point of this is to create a Chris not to create a cluster without a Chris." That answer was a lean. Asked on 2026-12-13 to rule plainly between the two, he answered the session that keeps these records: "b". The second option is decided.
 
 The procedure is therefore unchanged in its order. The operator names the ChRIS and chooses its profile. At the step that asks where, the foundations that stand and fit are listed first, and one further choice offers a new foundation. That choice opens the type pane. Choosing a type opens its specification, sized from the minimum the profile needs. One confirmation then builds the foundation and deploys the ChRIS, as xref:{root}decisions/0011-one-run-from-chris.adoc[decision 0011] provides.
 
 Decisions 0005, 0011 and 0015 stand.
 
-The pane is not built. It was being written on a branch of the `mise` repository that had not been pushed when this record was written.
+When this record was written the pane was not built, and was being written on a branch of the `mise` repository that had not been pushed. A reviewer later found a type pane in `argus` at commit `adb6c41a` (https://github.com/HARBOR-Medical-AI/mise/blob/adb6c41af9bc0310bc036824516dfbbd4f40e983/apps/argus/src/features/vm/machines.ts[machines.ts]). How far it matches this record was not examined.
 
 == How the `mise` session reads the ruling
 
@@ -54,7 +54,7 @@ Rudolph raised the metal as a type on 2026-12-12: "other types include ON THE ME
 
 *The help follows the host.* The `mise` session proposed tying the help to the first check made of a host, and Rudolph answered: "Agree". Before the check, a row shows the help for every operating system. After it, the row shows only that host's system and only the steps still missing, each with its remedy, until the host is ready.
 
-None of this is built.
+None of this was built when this section was written, on 2026-12-12.
 
 The `mise` session reported three facts that bear on the two rows. They were not checked against a source for this record.
 

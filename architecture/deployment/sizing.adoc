@@ -75,7 +75,7 @@ The floor applies to a host only. It does not describe a cluster, as the next se
 
 On Kubernetes each container states a _request_, the amount of processor and memory set aside for it, and a _limit_, the most it may use. The scheduler places a container on a node only when the requests already placed there, with the new one, fit within the node's capacity. A container that fits nowhere is not started, and it waits until room appears {ref-k8s-resources}. A cluster that lacks the processors an analysis requests therefore does not run that analysis slowly. It does not run it.
 
-Table 2 lists what version 1.1.0 of the ChRIS chart requests with its default values {ref-chart}. The figures were obtained on {measured} by rendering the chart at the cited commit with `helm template` and reading the requests and limits of every container that runs continuously. The values that `stratus` supplies for OpenShift change none of them, by the account of the `mise` session that works on `stratus`. That was not repeated here.
+Table 2 lists what version 1.1.0 of the ChRIS chart requests with its default values {ref-chart}. The figures were obtained on {measured} by rendering the chart at the cited commit with `helm template` and reading the requests and limits of every container that runs continuously. A reviewer rendered the chart a second time with the values that `stratus` supplies for OpenShift and obtained the same requests and limits; with those values the storage claims become 20, 5 and 1 GiB.
 
 .Requests and limits of the containers of ChRIS that always run, chart 1.1.0, default values {ref-chart}.
 [cols="3,1,1,1,1",options="header"]
@@ -98,7 +98,7 @@ The services that receive medical images are off by default and add to these fig
 
 The chart also claims storage: 8 GiB for the file tree of ChRIS and 1 GiB each for the database and the queue, all three for one node at a time {ref-chart}. `stratus` replaces these when it deploys: 20 GiB of files, 5 GiB for the database and 1 GiB for the queue {ref-spec}, with the file tree on storage that many nodes mount at once (decision 0021).
 
-*The chart's requests are the floor for a cluster.* A cluster must have at least 3.55 processors and 7.25 GiB free for ChRIS before it has room for any analysis. The floor of the `minimal` profile, 2 processors and 4 GiB, is below this and was never meant for a cluster. Decision 0020 records the rule.
+*The chart's requests are the floor for a cluster.* A cluster must have at least 3.55 processors and 7.25 GiB free for ChRIS before it has room for any analysis. The total is necessary and not sufficient. The scheduler places each pod on one node, against what that node offers after its own services, so free room spread over several nodes may not hold one pod. The largest single request here is 2 GiB. The floor of the `minimal` profile, 2 processors and 4 GiB, is below this and was never meant for a cluster. Decision 0020 records the rule.
 
 == The three sizes of cluster
 
@@ -133,7 +133,7 @@ Two statements in Red Hat's documentation bear on the sizes with one control-pla
 
 === Room for analyses
 
-Table 4 subtracts what ChRIS reserves from what the workers have. It is an upper bound. Each node also keeps part of its capacity for its own services, so the amount a node offers is less than its capacity {ref-k8s-reserve}, and OpenShift runs its own services on every node. Neither was measured.
+Table 4 subtracts what ChRIS reserves from what the workers have, in all. It is an upper bound on the whole cluster and says nothing about any one node: with more than one worker, the room on each depends on where the parts of ChRIS are placed. Each node also keeps part of its capacity for its own services, so the amount a node offers is less than its capacity {ref-k8s-reserve}, and OpenShift runs its own services on every node. Neither was measured.
 
 .Room left on the workers after ChRIS, before what each node keeps for itself. All figures _computed_.
 [cols="2,2,2,2,2",options="header"]
@@ -165,7 +165,21 @@ On {measured} the price list gave 0.03 dollars for an E5 OCPU for an hour, 0.002
 | Standard | 1.104 | about 805 | 0.60 an hour
 |===
 
-A control-plane node is 0.168 dollars an hour and a worker is 0.20. The table leaves out boot disks, the three load balancers that Oracle's installation creates for every size {ref-stratus}, the file store, which is billed by what it holds, and the Red Hat subscription. With boot disks and load balancers the `mise` session estimates about 325, 485 and 905 dollars a month. Those estimates are its own and were not reproduced here.
+A control-plane node is 0.168 dollars an hour and a worker is 0.20.
+
+`stratus` prices a whole cluster by adding the boot disks, the volumes of ChRIS that are not on the file store, and three load balancers ({mise}/packages/stratus/src/cluster/sizing.ts[sizing.ts]). Table 6 repeats that calculation by hand with the defaults of the cluster specification {ref-spec}: a boot disk of 200 GiB at the highest performance tier on each control-plane node and of 120 GiB at the balanced tier on each worker, 6 GiB for the database and the queue, and three load balancers of 10 megabits a second. The price list gave 0.0255 dollars a month for a gigabyte of block storage, 0.0017 for each performance unit on it, 0.0113 dollars an hour for a load balancer and 0.0001 for each megabit a second {ref-oci-prices}.
+
+.A whole cluster at list price on {measured}, for a month of 730 hours. All figures _computed_.
+[cols="2,2,2,2,2",options="header"]
+|===
+| Size | Machines | Boot disks and volumes | Load balancers | Dollars a month
+
+| Compact | 268.64 | 20.66 | 26.94 | about 316
+| Basic | 414.64 | 25.76 | 26.94 | about 467
+| Standard | 805.92 | 61.46 | 26.94 | about 894
+|===
+
+The file store is billed by what it holds and is left out, as is the Red Hat subscription. A reviewer obtained the same three totals independently. The `mise` session's earlier estimates of 325, 485 and 905 dollars were made by hand and are replaced by these.
 
 == What is not known
 

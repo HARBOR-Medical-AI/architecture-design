@@ -46,3 +46,7 @@ Rudolph Pienaar chose the second option on 2026-12-09. The decision has three pa
 |===
 
 The xref:{root}architecture/deployment/main.adoc[deployment chapter] carries the design that follows from this decision.
+
+== Later decisions
+
+Three later records change the contract in the table above, which is left as it was decided. xref:{root}decisions/0018-type-pane.adoc[Decision 0018] adds `podman` without root as a runtime. xref:{root}decisions/0020-cluster-sizes.adoc[Decision 0020] gives "room" on a cluster a floor of its own. xref:{root}decisions/0021-cluster-file-store.adoc[Decision 0021] adds a fact for a cluster, storage that many nodes can mount at once. The xref:{root}architecture/deployment/contract.adoc[contract supplement] gives the contract as those records leave it.

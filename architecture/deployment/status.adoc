@@ -116,7 +116,7 @@ The evidence for every entry is the `stratus` design document {ref-stratus}, a m
 
 | porter on a cluster
 | Decided
-| xref:{root}decisions/0012-porter-in-every-chris.adoc[Decision 0012]; link:{issue}/1098[issue 1098], open. Until it exists a ChRIS on a cluster has no public entry.
+| xref:{root}decisions/0012-porter-in-every-chris.adoc[Decision 0012]; link:{issue}/1098[issue 1098], open. Until it exists a site on a cluster has no entry for people, and the ChRIS server there is reached at its own public route.
 
 | The `complete` profile
 | Decided
@@ -134,12 +134,12 @@ The evidence for every entry is the `stratus` design document {ref-stratus}, a m
 | What | State | Evidence
 
 | `stratus` from a terminal with no ChRIS
-| Run
-| Reported by the `mise` session for 2026-12-13; recorded in decision 0019. No log was examined.
-
-| `tug`, the operator's local entry on the `stratus` sign-in
 | Tested
-| link:{pr}/1666[pull request 1666]; xref:{root}decisions/0023-two-logins.adoc[decision 0023]
+| Its own console, in {mise}/packages/stratus/src/stratus.ts[stratus.ts]. The `mise` session reports using it on 2026-12-13. No record of that run was examined, so it is not counted as run.
+
+| `tug`, the operator's local entry on the `stratus` sign-in, serving the operator's interface with no ChRIS
+| Tested
+| link:{pr}/1666[pull request 1666]; {mise}/docs/tug.adoc[tug design]; xref:{root}decisions/0023-two-logins.adoc[decision 0023]. Its tests include refusals: an address that is not local, a pass used twice or after ten minutes, and a request that names another host ({mise}/apps/porter/tests/unit/tug.test.ts[tug.test.ts]).
 
 | The switch from a ChRIS session to the cloud, on the ChRIS sign-in alone
 | Run, and ruled to be removed
@@ -150,8 +150,8 @@ The evidence for every entry is the `stratus` design document {ref-stratus}, a m
 | Decision 0019; the repository https://github.com/HARBOR-Medical-AI/ChRIS-tug[ChRIS-tug] holds documents and no program yet
 
 | The operator's list of Trusted Domains, and the pane for the type of a new foundation
-| Decided
-| xref:{root}decisions/0014-trusted-domain-is-the-unit.adoc[Decisions 0014] and xref:{root}decisions/0018-type-pane.adoc[0018]. Parts are built in `argus`; they were not examined for this supplement.
+| Tested
+| xref:{root}decisions/0014-trusted-domain-is-the-unit.adoc[Decisions 0014] and xref:{root}decisions/0018-type-pane.adoc[0018]. A reviewer found both present in `argus` at the cited commit ({mise}/apps/argus/src/features/vm/machines.ts[machines.ts]). How far they match the decisions was not examined.
 
 | A site's policies shown and set
 | Decided
