@@ -1,0 +1,75 @@
+= MVP NNNN: <the question, phrased as a user outcome>
+ifndef::root[:root: ../../]
+:status: proposed
+:opened: YYYY-MM-DD
+:feeds: <sheet ids>
+:prototype: <month and programme month, or none>
+:owner: unassigned
+
+Status: *{status}*. Prototype: {prototype}. Feeds {feeds}.
+
+== Summary
+
+One paragraph that can be read alone: what the users do, on what, and why this MVP comes before others.
+
+== Question
+
+The one thing the team wants to learn, and which answer would change the plan.
+
+== Who
+
+The outside user group and its persona, and how its members are recruited. Link the recruitment milestone, such as 2.1.1. Name institutions and roles, not individuals.
+
+== Milestones fed
+
+[cols="1,1,1,3,3",options="header"]
+|===
+| Sheet id | Month | Prime | What it supplies to this MVP | Exit criterion, verbatim from the sheet
+
+| | | | |
+|===
+
+The MVP adds no engineering scope beyond these rows.
+
+== Journey
+
+. A numbered step the user takes. Name the architecture chapter the step lands in.
+
+== Scope cut
+
+Built:: What is real.
+Faked or manual:: What a person does behind the scenes.
+Out:: What is deliberately excluded.
+
+== Architecture touched
+
+[cols="1,3,1",options="header"]
+|===
+| Chapter | What this MVP needs from it | Exists, planned or gap
+
+| | |
+|===
+
+Bears on decisions: xref:{root}decisions/00NN-name.adoc[00NN].
+
+Open design questions, each to become a decision record:
+
+. The question.
+
+== Tenets under strain
+
+Which xref:{root}TENETS.adoc[tenet] this MVP bends, why, and until when.
+
+== Evidence
+
+The ARPA-H acceptance bar: a URL, a login, a fixed dataset with a manifest, and at least five test cases with expected results. Keep the test cases in `test-cases.adoc` and the manifest in `manifest.adoc` in this directory.
+
+User evidence: what is recorded, such as sessions or interviews, and the success threshold, set before the MVP is shown.
+
+== Risks and dependencies
+
+Risk register ids, legal gates such as data-use agreements, and the milestones the MVP waits on.
+
+== Outcome
+
+Filled in at close: the answer to the question, what changed, and links to the decisions and tickets that followed.

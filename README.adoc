@@ -1,6 +1,6 @@
 = HARBOR architecture design
 
-This repository is the central place for the HARBOR team's architecture work. Start with the xref:architecture/README.adoc[architecture overview] to find the design chapter for each component. The xref:TENETS.adoc[proposed tenets] describe the principles under review. The xref:decisions/README.adoc[decision records] track open questions and preserve the reasoning when a decision is made.
+This repository is the central place for the HARBOR team's architecture work. Start with the xref:architecture/README.adoc[architecture overview] to find the design chapter for each component. The xref:TENETS.adoc[proposed tenets] describe the principles under review. The xref:decisions/README.adoc[decision records] track open questions and preserve the reasoning when a decision is made. The xref:mvps/README.adoc[minimum viable products] describe the early versions the team puts in front of outside users, each built from milestones already in the schedule.
 
 The xref:management/plan/README.adoc[project plan], xref:management/risk/README.adoc[risk assessment] and xref:management/schedule/README.adoc[release and milestone schedule] cover the work of delivering the design.
 

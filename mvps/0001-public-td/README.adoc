@@ -1,0 +1,111 @@
+= MVP 0001: Will outside researchers compute on a public Trusted Domain instead of downloading the data?
+ifndef::root[:root: ../../]
+:status: designing
+:opened: 2026-12-15
+:feeds: 4.2.2, 5.1.1, 5.6.1, 6.1.1, 4.4.1
+:prototype: March 2027 (month 4)
+:owner: unassigned
+:planning: https://github.com/HARBOR-Medical-AI/HARBOR-planning/blob/main/docs/mvp
+
+Status: *{status}*. Prototype: {prototype}. Feeds {feeds}.
+
+== Summary
+
+A single Trusted Domain on one cloud holds openly licensed imaging datasets and runs ChRIS. Outside researchers sign in, find a dataset, run an existing ChRIS app on it where it sits, and take away the result. Public data needs no data-use agreement, so this MVP avoids the chain of legal approvals that gates every MVP built on hospital data (risk R-21). A prototype is planned for March 2027, month 4 of the programme, and is built only on deliverables due in month 3. The MVP opens to outside users when accounts for them exist under 4.4.1 in month 6. The {planning}/milestone-map.md[milestone map] in HARBOR-planning places "search public data, run a pipeline, log in" at month 6.
+
+== Question
+
+Will outside imaging researchers run their analyses on a remote Trusted Domain rather than download the data and install their own tools? The {planning}/brief.md[planning brief] states the test as "remote must beat download". If researchers prefer to download public data, the case for computing where the data live rests on hospital data alone, and the developer experience needs rework before the MVPs that use a hospital's Spoke.
+
+== Who
+
+Outside academic imaging researchers and model developers who already work with public datasets. Recruitment runs through 2.1.1, in which NewCo identifies beta candidates and enrols beta users by month 6. The users of the March prototype are the team and a few invited collaborators.
+
+== Milestones fed
+
+[cols="1,1,1,3,3",options="header"]
+|===
+| Sheet id | Month | Prime | What it supplies to this MVP | Exit criterion, verbatim from the sheet
+
+| 4.2.2 | 3 | BCH | A Trusted Domain on one cloud with ChRIS job orchestration | to be copied from the sheet
+| 5.1.1 | 3 | to confirm | Public datasets ingested and validated | to be copied from the sheet
+| 5.6.1 | 3 | UoU | Metadata search over public data in a browser prototype | to be copied from the sheet
+| 6.1.1 | 3 | NewCo | A workload run at the Mass Open Cloud, with a report on the deployment | to be copied from the sheet
+| 4.4.1 | 6 | BCH | Credentials and permissions, so outside users can sign in | to be copied from the sheet
+| 2.1.1 | 6 | NewCo | Beta users enrolled | to be copied from the sheet
+| 1.1.5 | 6 | NewCo | Capability Demonstration Review V0. This is the sponsor's demo, which the same build can serve | to be copied from the sheet
+| 6.4.2 | 9 | BCH | A developer sandbox. Needed only once users bring their own code | to be copied from the sheet
+|===
+
+The March prototype depends only on the month-3 rows. The MVP adds no engineering scope beyond these rows.
+
+== Journey
+
+. The user signs in. Lands in xref:{root}architecture/identity/README.adoc[Identity].
+. The user finds a dataset by its metadata. Lands in xref:{root}architecture/search/README.adoc[Search and cohorts] and xref:{root}architecture/data/README.adoc[Data].
+. The user chooses an app from the existing ChRIS store. Lands in xref:{root}architecture/marketplace/README.adoc[Marketplace].
+. The user runs the app on the dataset inside the Trusted Domain. The data does not move. Lands in xref:{root}architecture/execution/README.adoc[Execution] and xref:{root}architecture/deployment/README.adoc[Deployment].
+. The user views the result and downloads it. The download is recorded. Lands in xref:{root}architecture/security/README.adoc[Security].
+. The user runs a second app on the first app's output, then reruns the two as a saved pipeline. Lands in xref:{root}architecture/execution/README.adoc[Execution].
+
+== Scope cut
+
+Built:: One Trusted Domain on one cloud running ChRIS. Two or three openly licensed datasets loaded in advance. Apps from the existing ChRIS store. Metadata search over the loaded datasets.
+Faked or manual:: Accounts are created by hand until 4.4.1 delivers sign-in for outside users in month 6. Datasets are chosen and loaded by hand. Each account's compute quota is set by hand, with no credits.
+Out:: A second Trusted Domain and federation between domains. Patient data. Federated learning. Payments and the credit ledger. Users' own code, until the sandbox arrives under 6.4.2 in month 9. SafeViewer.
+
+== Architecture touched
+
+[cols="1,3,1",options="header"]
+|===
+| Chapter | What this MVP needs from it | Exists, planned or gap
+
+| Deployment | Stand up one Trusted Domain with ChRIS on the chosen cloud | planned, 4.2.2
+| Identity | Accounts for people outside the partner institutions | gap until 4.4.1
+| Execution | Run store apps and two-app pipelines on loaded data | exists in ChRIS
+| Data | Load, convert and validate the public datasets | planned, 5.1.1
+| Search | Find a dataset and its studies by metadata | planned, 5.6.1
+| Marketplace | Present the existing store apps to users | exists as the ChRIS store
+| Security | Record what each user downloads | gap
+|===
+
+Bears on decisions: xref:{root}decisions/0004-foundation-and-chris.adoc[0004], xref:{root}decisions/0005-standup-journey.adoc[0005], xref:{root}decisions/0006-chris-profiles.adoc[0006], xref:{root}decisions/0013-local-machine-first.adoc[0013], xref:{root}decisions/0014-trusted-domain-is-the-unit.adoc[0014], xref:{root}decisions/0021-cluster-file-store.adoc[0021], xref:{root}decisions/0022-public-address.adoc[0022], xref:{root}decisions/0023-two-logins.adoc[0023].
+
+Open design questions, each to become a decision record:
+
+. What kind of Trusted Domain is this? Public data has no hospital governing it, so it may be a Hub, a Spoke, or a public Spoke with no institution behind it.
+. Where does it run: the Mass Open Cloud, a commercial cloud, or a local machine first under decision 0013? The Hub's cloud is not yet chosen.
+. Who may sign in? The options are open sign-up and approved accounts. How an outside user's identity relates to decisions 0007 and 0023 is not yet settled.
+. Does egress follow the real rules? The proposal is to run the real egress gate in record-only mode. The data is harmless, and the MVP then exercises the gate and produces the record of what left.
+. How do the datasets get in? The options are the Orthanc path of decision 0010 or loading straight to the file store of decision 0021. Any dataset not already in DICOM needs converting.
+. Who pays for compute, and what caps apply to each user?
+. Which datasets? Choose from the 5.1.1 register, and exclude any that require credentialed access or a data-use agreement.
+
+== Tenets under strain
+
+The xref:{root}TENETS.adoc[draft tenets] are not yet agreed. This MVP bends two of them. Privacy enforced by construction is exercised only in record-only form, because the data is public. One package on every kind of site is shown on a single cloud. Both hold until the first hospital Spoke.
+
+== Evidence
+
+The ARPA-H acceptance bar: the Trusted Domain's URL, a login, the fixed datasets with a manifest, and at least five test cases with expected results. The test cases will go in `test-cases.adoc` and the manifest in `manifest.adoc` in this directory. Candidate cases:
+
+. A user signs in with an issued account and reaches the ChRIS home page.
+. A metadata search for a stated modality and body part returns the study count given in the manifest.
+. A stated app run on a stated study produces output whose checksum matches the expected value.
+. A two-app pipeline run on a stated study produces the expected result.
+. A user's download of a result appears in the egress record with the user, the time and the file.
+
+User evidence: sessions are logged, and each user is interviewed after first use. Proposed thresholds, to be agreed before the MVP is shown: at least ten outside users each complete a run without help, and the median time from sign-in to first result is shorter than the time to download the same dataset and set up the same tool, measured as a baseline by the team.
+
+== Risks and dependencies
+
+* The prototype moves if 4.2.2 slips past month 3.
+* The Hub's cloud is not yet chosen.
+* Staffing starts in month 2 (R-20), and subawards can follow the notice of award by one to three months, so subcontracted work on the Trusted Domain may not be staffed by March.
+* A dataset's licence may restrict redistribution or require credentialed access.
+* Compute open to outside users invites abuse without per-user caps.
+* Hospital legal approvals (R-21) do not apply, because the data is public.
+
+== Outcome
+
+Not yet reached.

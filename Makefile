@@ -39,9 +39,14 @@ SUPPLEMENTS := $(subst /,-,$(patsubst architecture/%.adoc,%,$(SUPPLEMENT_SRCS)))
 MANAGEMENT := $(patsubst management/%/README.adoc,management-%,$(wildcard management/*/README.adoc))
 DECISION_SRCS := $(filter-out decisions/README.adoc,$(wildcard decisions/*.adoc))
 DECISIONS := $(addprefix decision-,$(basename $(notdir $(DECISION_SRCS))))
+# An MVP is a directory under mvps/ whose README.adoc is the record; the other
+# files in the directory are its dependencies. TEMPLATE/ is copied for a new
+# MVP and is not built.
+MVP_DIRS := $(filter-out TEMPLATE,$(patsubst mvps/%/README.adoc,%,$(wildcard mvps/*/README.adoc)))
+MVPS := $(addprefix mvp-,$(MVP_DIRS))
 
 # The reviewed documents. A failure here fails the build.
-TREE_DOCS := tenets guidelines $(REPO_DOCS) decisions-guide architecture $(DIMENSIONS) $(SUPPLEMENTS) $(MANAGEMENT) decisions $(DECISIONS)
+TREE_DOCS := tenets guidelines $(REPO_DOCS) decisions-guide architecture $(DIMENSIONS) $(SUPPLEMENTS) $(MANAGEMENT) decisions $(DECISIONS) mvps $(MVPS)
 
 .DEFAULT_GOAL := html
 export BUILD TEMPLATE PDF_ENGINE ADOC_ATTRS HTML_ATTRS PANDOC_FLAGS BIB_FILES
@@ -105,6 +110,8 @@ $(foreach s,$(SUPPLEMENT_SRCS),$(eval $(call adoc_document,$(subst /,-,$(patsubs
 $(foreach m,$(MANAGEMENT),$(eval $(call adoc_document,$(m),management/$(patsubst management-%,%,$(m))/README.adoc,management/$(patsubst management-%,%,$(m)))))
 $(eval $(call adoc_document,decisions,decisions/README.adoc,))
 $(foreach s,$(DECISION_SRCS),$(eval $(call adoc_document,decision-$(basename $(notdir $(s))),$(s),)))
+$(eval $(call adoc_document,mvps,mvps/README.adoc,))
+$(foreach m,$(MVP_DIRS),$(eval $(call adoc_document,mvp-$(m),mvps/$(m)/README.adoc,mvps/$(m))))
 
 # ---------------------------------------------------------------------- PDF
 
