@@ -1,0 +1,36 @@
+= Minimum viable products
+ifndef::root[:root: ../]
+
+An MVP puts an early version of HARBOR in front of the people it is meant for, so that the team learns from their use before the full build. Each MVP is defined by three things: the performance milestones it feeds, the outside users who will use it, and the one question the team wants answered. A candidate that cannot name all three is parked.
+
+An MVP adds no engineering scope beyond the milestones it feeds. Year 1 carries most of the programme's money and its staff start in month 2, so an MVP rides on work the payment schedule already requires. The planning calendar counts December 2026 as month 1, as the xref:{root}management/schedule/README.adoc[schedule] records.
+
+A demo and an MVP differ in audience. A demo, such as the Capability Demonstration Reviews in month 6 (1.1.5) and month 12 (1.1.7), shows the sponsor that a payment milestone has been met. An MVP goes to intended users early to collect their feedback. One build can serve both, and the record states which users it is for.
+
+An MVP may first run as a prototype: a working build used by the team and a few invited users before the MVP opens to its target group. The record gives the date of each stage.
+
+== Find an MVP
+
+[cols="1,4,2,2,1",options="header"]
+|===
+| MVP | Question | Feeds | Prototype | Status
+
+| xref:{root}mvps/0001-public-td/README.adoc[0001] | Will outside researchers compute on a public Trusted Domain instead of downloading the data? | 4.2.2, 5.1.1, 5.6.1, 4.4.1 | March 2027 (month 4) | designing
+|===
+
+== Start an MVP
+
+Propose a candidate as a note in `contrib/`. Once it is taken up, copy `TEMPLATE/` to a new directory `mvps/NNNN-short-name/` with the next free number and add a row to the table above. The `README.adoc` in that directory is the record. Test cases, the demo script, the dataset manifest and figures go beside it in the same directory, so a link to the MVP stays valid as its evidence grows.
+
+An MVP draws on the architecture chapters and does not redesign them. Its record names the chapters and decision records it depends on. A design question the MVP raises becomes a new record in xref:{root}decisions/README.adoc[decisions].
+
+The repository is visible to the whole organisation. A record names institutions and roles, not individuals. Feedback that identifies a person, and any budget figures, are kept outside this repository.
+
+== Read the status
+
+`proposed`:: The candidate names its milestones, users and question. Work has not started.
+`designing`:: The journey, scope and evidence are being specified.
+`building`:: The work is under way on the milestones the MVP feeds.
+`shown`:: Outside users have used it, and their feedback is being collected.
+`closed`:: The record states the answer to the question and what changed as a result.
+`parked`:: The candidate is set aside. The record says why.

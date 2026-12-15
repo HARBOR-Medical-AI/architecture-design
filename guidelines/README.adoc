@@ -13,6 +13,7 @@ Informal contributions go directly in `contrib/`. Files there must be plain text
 | `architecture/` | One AsciiDoc chapter per component. For an architecture change, open a pull request against `main` and request review by the component lead.
 | `management/` | The project plan, risk assessment and release schedule. Coordinate changes with the lead responsible for the document.
 | `decisions/` | The question, evidence, options and outcome for a design choice. The xref:{root}decisions/README.adoc[decision index] explains how to contribute evidence.
+| `mvps/` | One directory per minimum viable product, holding its record, test cases and demo script. The xref:{root}mvps/README.adoc[MVP index] explains how to start one.
 | `docs/` | Guides to using this repository, including how to build the documents and why the team uses AsciiDoc.
 |===
 

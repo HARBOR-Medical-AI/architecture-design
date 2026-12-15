@@ -1,0 +1,77 @@
+= MVP 0001: notes from the MVP discussion
+ifndef::root[:root: ../../]
+:received: 2026-12-15
+
+These are notes of a discussion of the HARBOR MVPs, supplied by Rudolph Pienaar on {received} and entered here as they were written, with the layout tidied and names of people removed. They are a source for the xref:README.adoc[record of this MVP] and are not part of its design. Where the two differ, the section <<differs>> says how.
+
+== Discussion
+
+* One participant strongly opposed having different platforms, offerings or prototypes for pathology and for radiology. The goal is a common platform.
+* There may well be different tools for each domain. A unified platform will allow training across modalities, eventually beyond radiology and pathology. In the longer term, linked records will be very valuable.
+* The whole value proposition of the platform should be discussed first, and then which parts of it each offering serves.
+
+== Value of the long-term offering: distributed, federated Trusted Domains
+
+. A multi-sided marketplace with participation by data aggregators, service providers, hospitals and app developers, competing and collaborating to bring diverse offerings to it.
+. For data users:
+.. access to large amounts of diverse data;
+.. access to compute co-located with the data, reducing the cost of moving data, storing it and obtaining compute;
+.. a reduced burden of cleaning and annotation;
+.. a reduced burden for computing on sensitive data;
+.. rich tooling and services for developing models.
+. For data providers: not filled in.
+. For service providers: not filled in.
+
+[#offering-1]
+== Offering 1: compute in a single Trusted Domain on local public datasets
+
+What:: Public data are available in a shared Trusted Domain. Users log in, search for a cohort, and train a model on that data. It has no federation and needs no protection for sensitive data.
+When:: A basic version of this could be for March.
+Details::
+* Determine a good public dataset for radiology to ingest, with metadata, for a compelling use case. This requires DICOM.
+* Build a simple search engine that identifies a filtered cohort: a list of datasets the user wants to run a training run on, which appear in a subdirectory of the user's home directory in ChRIS.
+* Kick off a user-defined training on that dataset.
+Value:: Items 1, 2a, 2b and 2c of the list above.
+
+From that point there can be a series of incremental releases:
+
+* enable third-party apps;
+* a harmonization app;
+* enable download based on policy, for example for all public datasets;
+* enable permissions and policies on datasets.
+
+== Offering 2: a Trusted Domain with confidential information, for trusted users only
+
+No detail was recorded.
+
+== Offering 3: an initial federated deployment
+
+The note breaks off after "Initial federated deployment with secure".
+
+== Information on MIDRC
+
+The notes carry three answers about the Medical Imaging and Data Resource Center (MIDRC), a data commons funded by the National Institute of Biomedical Imaging and Bioengineering. They read as answers from an assistant, and the first says that current figures could not be fetched. Nothing in this section was checked against MIDRC for this record. It is to be verified before any of it is relied on.
+
+*How many images, and of what types.* The public data commons holds several hundred thousand imaging studies, which is millions of individual images, from well over 100,000 patients. Most was originally chest imaging from the COVID-19 period. Chest radiographs make up most of it. Computed tomography is the second largest group, mostly of the chest. Magnetic resonance, ultrasound, nuclear medicine and others add smaller amounts, and that share has grown as the collection widened. The counts change with every data release. Sources named in the notes: https://www.nibib.nih.gov/medical-imaging-and-data-resource-center[the institute's page on MIDRC], https://rsna.org/news/2022/june/studies-added-to-midrc[a notice of studies added in 2022], https://catalog.data.gov/dataset/medical-imaging-and-data-resource-center-midrc[the catalogue entry].
+
+*What exists apart from the images.*
+
+* Patient level: de-identified demographics such as age, sex, race, ethnicity, and a coarse location.
+* Clinical: COVID-19 test results and dates. Some cases also have conditions, medications and procedures, laboratory results and vital signs, and outcomes such as hospitalization, intensive care, ventilation and death.
+* Imaging metadata: DICOM header fields such as modality, body part, manufacturer and scanner, acquisition settings, counts of series and instances, and study dates shifted for privacy.
+* Annotations: for a subset, expert labels such as severity scores on chest radiographs, segmentations and bounding boxes, and some annotations made by software.
+* Provenance: the contributing site or program, a submission batch, and a version for each data release.
+
+Coverage of the clinical fields varies a great deal between sites, so many cases have only demographics and the COVID-19 test result.
+
+*Whether the images are DICOM.* Yes, by the notes: de-identified DICOM files, usually downloaded as zipped series. Some annotations come in other formats, and the clinical data are tables.
+
+[#differs]
+== Where these notes differ from the record
+
+The record was written before these notes were received and has not yet been revised to follow them.
+
+* *One Trusted Domain, or two.* The record describes a Hub and a separate public Spoke. <<offering-1,Offering 1>> is a single Trusted Domain with no federation. Rudolph Pienaar said on {received}: "The MVP will run off the Oracle HUB". Whether a Spoke is still built for milestone 4.2.2 was asked and not answered.
+* *What the user does.* The record has the user dispatch an existing ChRIS app. The notes have the user start a training run that the user defines.
+* *Which data.* The record lists a register of five public collections. The notes consider MIDRC and ask for one good radiology dataset with metadata.
+* *Search.* The notes ask for a simple search that yields a cohort, placed in the user's home directory in ChRIS. The record leaves search to milestone 5.6.1.

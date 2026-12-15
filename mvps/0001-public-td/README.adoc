@@ -1,0 +1,146 @@
+= MVP 0001: Will outside researchers compute on a public Trusted Domain instead of downloading the data?
+ifndef::root[:root: ../../]
+:status: designing
+:opened: 2026-12-15
+:feeds: 4.2.2, 5.1.1, 5.6.1, 4.4.1
+:prototype: March 2027 (month 4)
+:owner: unassigned
+:planning: https://github.com/HARBOR-Medical-AI/HARBOR-planning/blob/main/docs/mvp
+:sheet: https://docs.google.com/spreadsheets/d/1tdYssxwiq2XBdeOv1G-TPzf-lx8aU1PY0GpTbFj-L3I
+
+Status: *{status}*. Prototype: {prototype}. Feeds {feeds}.
+
+Notes of the discussion that shaped this MVP were received on 2026-12-15 and are kept beside this record: https://github.com/HARBOR-Medical-AI/architecture-design/blob/main/mvps/0001-public-td/notes.adoc[notes.adoc]. The record has not yet been revised to follow them, and the notes say where the two differ.
+
+== Summary
+
+Openly licensed imaging datasets sit in a Spoke Trusted Domain running ChRIS. Outside researchers sign in at the Hub, find a dataset, dispatch an existing ChRIS app to the Spoke where the data sits, and take away the result. Public data needs no data-use agreement, so this MVP avoids the chain of legal approvals that gates every MVP built on hospital data (risk R-21). A prototype is planned for March 2027, month 4 of the programme, on the Hub and Spoke that 4.2.2 delivers in month 3. The MVP opens to outside users when accounts for them exist under 4.4.1 in month 6. The {planning}/milestone-map.md[milestone map] in HARBOR-planning places "search public data, run a pipeline, log in" at month 6.
+
+== Question
+
+Will outside imaging researchers run their analyses on a remote Trusted Domain rather than download the data and install their own tools? The {planning}/brief.md[planning brief] states the test as "remote must beat download". If researchers prefer to download public data, the case for computing where the data live rests on hospital data alone, and the developer experience needs rework before the MVPs that use a hospital's Spoke.
+
+== Who
+
+Outside academic imaging researchers and model developers who already work with public datasets. Recruitment runs through 2.1.1, in which NewCo identifies beta candidates and enrols beta users by month 6. The users of the March prototype are the team and a few invited collaborators.
+
+== Milestones fed
+
+The exit criteria are copied from the {sheet}[HARBOR-TDD-and-Milestones-december-2026] sheet, which replaced HARBOR-SUBMISSION as the authority on 2026-12-09.
+
+[cols="1,1,1,3,4",options="header"]
+|===
+| Sheet id | Month | Prime | What it supplies to this MVP | Exit criterion, verbatim from the sheet
+
+| 4.2.2 | 3 | BCH | A Hub and a Spoke Trusted Domain with ChRIS job orchestration
+a| * Logging into the Hub and deploying a job to a Spoke TD provides feedback verifying successful execution of the job
+
+| 5.1.1 | 3 | UoU | The register of public datasets to onboard
+a| * A public dataset ingestion register is created
+* Each entry identifies the dataset, source, access requirements, assigned owner, scheduled ingestion, validation period, and current status
+
+| 5.6.1 | 3 | UoU | Metadata search over public data in a browser prototype
+a| * The initial public-data search index and browser prototype run using the provided instructions
+* The browser and federated queries return the expected records
+* The test confirms that patient-level data are not persisted
+* The search approach and requirements are documented
+
+| 4.4.1 | 6 | BCH | Accounts and permissions, so outside users can sign in
+a| * Hub and Spoke TD permissions support access by administrators and end users at the TD, HARBOR and Compute provider levels
+
+| 2.1.1 | 6 | NewCo | Beta users enrolled
+a| * Identify ≥25 beta user candidates to contact
+* ≥10 beta users enrolled in the platform with executed agreements
+
+| 1.1.5 | 6 | NewCo | Capability Demonstration Review V0. This is the sponsor's demo, which the same build can serve
+a| * End to End User funnels for health data participants, compute users, and service providers
+
+| 6.4.2 | 9 | BCH | A developer sandbox. Needed only once users bring their own code
+a| * All code developed in sandbox has full app software bill of materials for every third-party import
+* A fully working HARBOR app template is available in the sandbox
+* The template executes in any spoke TD associated with the cohort, any outputs created in spokes are sanitized (no original spoke data is permitted, and stdout messages are filtered) and mirrored back to hub sandbox
+* All network attempts to access the code from the Spoke are blocked
+|===
+
+The March prototype depends only on the month-3 rows. The MVP adds no engineering scope beyond these rows.
+
+These criteria are the sponsor's acceptance tests for what is built. None of them asks whether an outside user found the platform worth using; 2.1.1 counts enrolments and logins but not continued use. The user thresholds under <<Evidence>> are this MVP's own success criteria.
+
+Three of the rows fit the MVP less closely than their titles suggest.
+
+* 5.1.1 delivers a register with ingestion only scheduled. It loads no data by month 3, so the datasets for the March prototype are loaded by hand.
+* 2.1.1 requires executed agreements with each beta user. For public data, terms of use may be enough. What counts as an agreement is to be settled with NewCo.
+* 6.1.1, NewCo's workload at the Mass Open Cloud, was considered and left out. With the Hub and Spoke on Oracle OCI, it feeds this MVP only if the public data also sits at the Mass Open Cloud.
+
+== Journey
+
+. The user signs in at the Hub. Lands in xref:{root}architecture/identity/README.adoc[Identity].
+. The user finds a dataset by its metadata. Lands in xref:{root}architecture/search/README.adoc[Search and cohorts] and xref:{root}architecture/data/README.adoc[Data].
+. The user chooses an app from the existing ChRIS store. Lands in xref:{root}architecture/marketplace/README.adoc[Marketplace].
+. The Hub dispatches the app to the Spoke, which runs it on the dataset. The data does not move. Lands in xref:{root}architecture/execution/README.adoc[Execution] and xref:{root}architecture/deployment/README.adoc[Deployment].
+. The user views the result and downloads it. The download is recorded. Lands in xref:{root}architecture/security/README.adoc[Security].
+. The user runs a second app on the first app's output, then reruns the two as a saved pipeline. Lands in xref:{root}architecture/execution/README.adoc[Execution].
+
+== Scope cut
+
+Built:: A Hub Trusted Domain and a Spoke Trusted Domain on Oracle OCI, each running ChRIS. Two or three openly licensed datasets in the Spoke. Apps from the existing ChRIS store. Metadata search over the loaded datasets.
+Faked or manual:: Accounts are created by hand until 4.4.1 delivers sign-in for outside users in month 6. Datasets are chosen from the 5.1.1 register and loaded by hand. Each account's compute quota is set by hand, with no credits.
+Out:: A second Spoke and federation across Spokes. Patient data. Federated learning. Payments and the credit ledger. Users' own code, until the sandbox arrives under 6.4.2 in month 9. SafeViewer.
+
+== Architecture touched
+
+[cols="1,3,1",options="header"]
+|===
+| Chapter | What this MVP needs from it | Exists, planned or gap
+
+| Deployment | Stand up a Hub and a Spoke with ChRIS on Oracle OCI | planned, 4.2.2
+| Identity | Accounts for people outside the partner institutions | gap until 4.4.1
+| Execution | Dispatch store apps and two-app pipelines from the Hub to the Spoke | planned, 4.2.2; running an app exists in ChRIS
+| Data | Load, convert and validate the public datasets | register planned, 5.1.1; loading is a gap
+| Search | Find a dataset and its studies by metadata | planned, 5.6.1
+| Marketplace | Present the existing store apps to users | exists as the ChRIS store
+| Security | Record what each user downloads | gap
+|===
+
+Bears on decisions: xref:{root}decisions/0004-foundation-and-chris.adoc[0004], xref:{root}decisions/0005-standup-journey.adoc[0005], xref:{root}decisions/0006-chris-profiles.adoc[0006], xref:{root}decisions/0013-local-machine-first.adoc[0013], xref:{root}decisions/0014-trusted-domain-is-the-unit.adoc[0014], xref:{root}decisions/0021-cluster-file-store.adoc[0021], xref:{root}decisions/0022-public-address.adoc[0022], xref:{root}decisions/0023-two-logins.adoc[0023].
+
+Rudolph Pienaar ruled on 2026-12-09 that 4.2.2 means two Trusted Domains, a Hub and a Spoke, both on Oracle OCI. The ruling is recorded in the HARBOR_TDD_MILESTONES repository and has no decision record here yet. The sheet's deliverable for 4.2.2 still reads "IaC repository for deploying 1 TD" and does not name OCI.
+
+Open design questions, each to become a decision record:
+
+. What kind of Spoke holds public data? No hospital governs it, so it may be a public Spoke with no institution behind it, with its own rules for who may run what.
+. Who may sign in? The options are open sign-up and approved accounts. How an outside user's identity relates to decisions 0007 and 0023 is not yet settled.
+. Does egress follow the real rules? The proposal is to run the real egress gate in record-only mode. The data is harmless, and the MVP then exercises the gate and produces the record of what left.
+. How do the datasets get in? The options are the Orthanc path of decision 0010 or loading straight to the file store of decision 0021. Any dataset not already in DICOM needs converting.
+. Who pays for compute, and what caps apply to each user?
+. Which datasets? Choose from the 5.1.1 register, which names NLST, ChestX-ray14, LIDC, IDC and TCIA. Their licences differ, so exclude any that require credentialed access or a data-use agreement.
+
+== Tenets under strain
+
+The xref:{root}TENETS.adoc[draft tenets] are not yet agreed. This MVP bends two of them. Privacy enforced by construction is exercised only in record-only form, because the data is public. One package on every kind of site is shown on a single cloud. Both hold until the first hospital Spoke.
+
+[[Evidence]]
+== Evidence
+
+The ARPA-H acceptance bar: the Hub's URL, a login, the fixed datasets with a manifest, and at least five test cases with expected results. The test cases will go in `test-cases.adoc` and the manifest in `manifest.adoc` in this directory. Candidate cases:
+
+. A user signs in at the Hub with an issued account and reaches the ChRIS home page.
+. A metadata search for a stated modality and body part returns the study count given in the manifest.
+. A stated app dispatched from the Hub runs on a stated study in the Spoke and produces output whose checksum matches the expected value.
+. A two-app pipeline run on a stated study produces the expected result.
+. A user's download of a result appears in the egress record with the user, the time and the file.
+
+User evidence: sessions are logged, and each user is interviewed after first use. Proposed thresholds, to be agreed before the MVP is shown: at least ten outside users each complete a run without help, and the median time from sign-in to first result is shorter than the time to download the same dataset and set up the same tool, measured as a baseline by the team.
+
+== Risks and dependencies
+
+* The prototype moves if 4.2.2 slips past month 3.
+* No milestone loads public data by month 3, so the March prototype carries the loading by hand.
+* Staffing starts in month 2 (R-20), and subawards can follow the notice of award by one to three months, so subcontracted work on the Trusted Domains may not be staffed by March.
+* A dataset's licence may restrict redistribution or require credentialed access.
+* Compute open to outside users invites abuse without per-user caps.
+* Hospital legal approvals (R-21) do not apply, because the data is public.
+
+== Outcome
+
+Not yet reached.

@@ -13,7 +13,7 @@ endif::[]
 [abstract]
 == Abstract
 
-Each chapter under `architecture/` is written as a scientific paper. The agreed target is a standalone paper of about eight pages in two-column IEEE conference format; the build does not yet produce that format. The chapter is the design of record for one component, and the same source is intended to be submitted for publication once its claims have been demonstrated. This guide fixes the narrative that governs a chapter, the structure, the voice, the standard of evidence and the style of figures that make both uses possible. It applies to architecture chapters only. Notes in `contrib/`, decision records and the guides in `docs/` are outside its scope.
+Each chapter under `architecture/` is written as a scientific paper. The agreed target is a standalone paper of about eight pages in two-column IEEE conference format; the build does not yet produce that format. The chapter is the design of record for one component, and the same source is intended to be submitted for publication once its claims have been demonstrated. This guide fixes the narrative that governs a chapter, the structure, the voice, the standard of evidence and the style of figures that make both uses possible. It applies to architecture chapters only. Notes in `contrib/`, decision records, MVP records and the guides in `docs/` are outside its scope.
 
 == Introduction
 
