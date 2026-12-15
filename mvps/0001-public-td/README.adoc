@@ -10,6 +10,8 @@ ifndef::root[:root: ../../]
 
 Status: *{status}*. Prototype: {prototype}. Feeds {feeds}.
 
+Notes of the discussion that shaped this MVP were received on 2026-12-15 and are kept beside this record: https://github.com/HARBOR-Medical-AI/architecture-design/blob/main/mvps/0001-public-td/notes.adoc[notes.adoc]. The record has not yet been revised to follow them, and the notes say where the two differ.
+
 == Summary
 
 Openly licensed imaging datasets sit in a Spoke Trusted Domain running ChRIS. Outside researchers sign in at the Hub, find a dataset, dispatch an existing ChRIS app to the Spoke where the data sits, and take away the result. Public data needs no data-use agreement, so this MVP avoids the chain of legal approvals that gates every MVP built on hospital data (risk R-21). A prototype is planned for March 2027, month 4 of the programme, on the Hub and Spoke that 4.2.2 delivers in month 3. The MVP opens to outside users when accounts for them exist under 4.4.1 in month 6. The {planning}/milestone-map.md[milestone map] in HARBOR-planning places "search public data, run a pipeline, log in" at month 6.
