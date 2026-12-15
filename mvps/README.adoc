@@ -15,7 +15,7 @@ An MVP may first run as a prototype: a working build used by the team and a few 
 |===
 | MVP | Question | Feeds | Prototype | Status
 
-| xref:{root}mvps/0001-public-td/README.adoc[0001] | Will outside researchers compute on a public Trusted Domain instead of downloading the data? | 4.2.2, 5.1.1, 5.6.1, 6.1.1, 4.4.1 | March 2027 (month 4) | designing
+| xref:{root}mvps/0001-public-td/README.adoc[0001] | Will outside researchers compute on a public Trusted Domain instead of downloading the data? | 4.2.2, 5.1.1, 5.6.1, 4.4.1 | March 2027 (month 4) | designing
 |===
 
 == Start an MVP
