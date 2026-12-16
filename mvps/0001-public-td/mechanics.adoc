@@ -152,6 +152,24 @@ The paper proposes MIDRC-RICORD-1c. These were weighed against it. Entries were 
 
 A control group, if one is added later, needs documented infection status and comparable recruitment. A label of "negative for pneumonia" from another collection is not that.
 
+== The exemplar in detail
+
+The paper names MIDRC-RICORD-1c and `pl-covidnet` as the exemplars and keeps their detail out of the argument. It is kept here.
+
+The release was audited from its manifest, its clinical workbook and its annotation file. They join on the DICOM study identifier for all 998 examinations of 361 patients, in 1,241 series and 1,257 images. Every examination's patient is recorded as positive.
+
+The readings are by study and not by image, and 239 examinations hold more than one image, so one frontal radiograph is chosen for each examination by a rule fixed before any inference. Readers worked blind; where at least two agreed their reading stands, and otherwise the case was adjudicated. A grade of airspace disease exists only when the film is not negative for pneumonia. Where a reading is unavailable, not applicable or invalid it is kept as that, and no examination is counted twice.
+
+The images, readings and clinical file are under CC BY-NC 4.0. The citation and the terms appear on the collection's page in the catalog and on every result a user exports.
+
+The plugin reports two scores of severity besides its call, and the MVP leaves them out. It computes them only when its call is COVID-19, and the code loads the same weights for both (https://github.com/FNNDSC/pl-covidnet/blob/e8f5cd3cb9c85c2d4a49a1b8a55b76f5978843a4/covidnet/inference.py#L101-L128[`inference.py`]), so they are not two measurements. The readers' grade can still be used to choose a cohort.
+
+The plugin restores its model for each image, so no speed is promised until it is measured. The address its build fetches model weights from failed with an expired certificate when tried, so the working container and its weights are pinned first.
+
+Independent work has shown that radiograph classifiers of this period could rest on features unrelated to disease. A review of 62 studies found none of their models fit for clinical use (https://doi.org/10.1038/s42256-021-00307-0[Roberts and others]), and experiments showed such models learning shortcuts (https://doi.org/10.1038/s42256-021-00338-7[DeGrave and others]). Neither examined this model on this collection. The MVP does not evaluate the model; the page where a user runs it states what the table does and does not show.
+
+Which images the pinned checkpoint was trained on is not yet traced. A later release of the model's training set drew on RICORD, which does not show that this checkpoint of 2020 did. Until its training sources are identified, the table describes how the model behaves on these studies and claims no more.
+
 == A request to MIDRC
 
 The wider commons can be held only with written permission. The request would be for permission to hold a copy on which registered users compute and from which no image is released. It is independent of starting with the collection above and can be made at any time. Who makes it is not decided.

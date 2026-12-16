@@ -1,4 +1,4 @@
-= MVP 0001: Will researchers return to the Hub? A test with COVID-Net and public chest radiographs
+= MVP 0001: Compute at the Hub, or download? A test on public data
 ifndef::root[:root: ../../]
 :status: designing
 :opened: 2026-12-15
@@ -13,44 +13,48 @@ ifndef::root[:root: ../../]
 
 Status: *{status}*. Prototype: {prototype}. Feeds {feeds}.
 
-The milestones, exit criteria, open questions, risks, the other collections considered and the full list of catalog fields are in xref:mechanics.adoc[mechanics.adoc]. The notes of the discussion that shaped this MVP are in xref:notes.adoc[notes.adoc].
+The milestones, exit criteria, open questions, risks, the other collections considered, the detail of the exemplar and the full list of catalog fields are in xref:mechanics.adoc[mechanics.adoc]. The notes of the discussion that shaped this MVP are in xref:notes.adoc[notes.adoc].
 
 [abstract]
 == Abstract
 
-A patient can test positive for COVID-19 while the chest radiograph shows no pneumonia. What does COVID-Net call that film? We propose to let a researcher outside the project answer that on the HARBOR Hub. The public RICORD collection holds 998 examinations of 361 patients who tested positive, each read by thoracic radiologists. The researcher runs a fixed version of COVID-Net on the eligible frontal radiographs, sees how often it calls COVID-19 within each category of radiographic appearance, then chooses a different cohort and asks again. That second question is the point. To make it possible the Hub must know which examinations belong to a release of a dataset and what its readers found in each, and ChRIS knows neither today. The same images are free to download from the archive. We will measure the time and the help each route takes, and watch which one researchers choose for a question of their own.
+HARBOR rests on one claim: a researcher is better off sending an analysis to the data than bringing the data home. Hospital data cannot test that claim, because nobody is allowed to bring it home. Public data can, because anyone may download it. We propose to put a public collection of medical images in the HARBOR Hub, with its expert labels and an application that runs on it, and to ask outside researchers to answer the same question twice: once at the Hub, and once the way they work today, by downloading. We measure the time and the help each route takes, and then watch which route they choose for a question of their own. The collection and the application are exemplars, chosen because they are ready. The result we want is the comparison.
 
-== A test with people who have a choice
+== The claim under test
 
-A researcher can get these radiographs directly from the Cancer Imaging Archive. The Hub earns its place only if changing the clinical question and running the model again is easier there than on a laptop. Public data lets us test that with researchers who are free to walk away, which hospital data never will. If they come back for a second question, HARBOR's central claim has its first evidence. If they download instead, we learn it in month 4.
+Every later MVP runs on hospital data, where the researcher has no alternative to computing in place. Use of the system there shows that it works. It does not show that anyone prefers it. A researcher who would have downloaded the data if allowed is a reluctant user, and a platform built for reluctant users is built on a guess.
 
-== One table
+Public data removes the guess. The images are free to take, so a researcher who stays at the Hub has chosen it. If they stay, the central claim has its first evidence, from people who could have walked away. If they download, we learn in month 4 what the Hub fails to offer, while there is still time to change it.
 
-The application is one ChRIS already has. `pl-covidnet` packages https://doi.org/10.1038/s41598-020-76550-z[COVID-Net] as a ChRIS plugin. For one radiograph it gives three scores, for normal, pneumonia and COVID-19, and reports the highest as its call ({covidnet}/covidnet/inference.py#L84-L99[`inference.py`]). Red Hat and DarwinAI https://www.redhat.com/en/about/press-releases/darwinai-and-red-hat-team-bring-covid-net-radiography-screening-ai-hospitals-using-underlying-technology-boston-childrens-hospital[announced] their work to bring it to hospitals through ChRIS in November 2020. Its authors wrote that it was "by no means a production-ready solution".
+The MVP runs in the Hub alone. The Hub holds the public collection and runs the analyses on it. No Spoke takes part and nothing is federated.
 
-Within a year, independent work had shown that apparently strong radiograph classifiers could rest on features unrelated to disease. A review of 62 studies found none of their models fit for clinical use (https://doi.org/10.1038/s42256-021-00307-0[Roberts and others]), and experiments showed such models learning shortcuts (https://doi.org/10.1038/s42256-021-00338-7[DeGrave and others]). Neither examined this model on this collection. That is what makes it a good exemplar: a published model whose inputs, cohorts and outputs a researcher can inspect for themselves.
+== What downloading costs
 
-We start with one table. Within each category of appearance that the readers assigned, how many eligible examinations does the model call COVID-19? A film read as typical of COVID-19 and a film read as negative for pneumonia come from patients who all tested positive, so the table shows how the model's call follows what is visible on the film. A researcher who sees a difference picks a new cohort and runs the same model again.
+Downloading the files is the easy part. The collection we propose is about 12 GB, and a researcher on a good connection has it the same day. The work comes after.
 
-The table is a description of one model on one cohort. It does not measure false alarms, because nobody here is uninfected. It does not measure clinical accuracy, and it does not settle what the reviews raised. We say so on the page where the user runs it.
+The files arrive as DICOM, and most models do not read DICOM, so the researcher converts them. The labels arrive apart from the images, in a spreadsheet or a file of annotations, so the researcher joins the two by study identifier and checks the join. The model has to be found, its weights fetched, its container built or its dependencies installed, and a machine with enough memory found to run it. Then the researcher runs it, and writes down, if careful, which files went in and which version of the model produced the result.
 
-The plugin also reports two scores of severity, and we leave them out. It computes them only when its call is COVID-19, and the code loads the same weights for both ({covidnet}/covidnet/inference.py#L101-L128[`inference.py`]), so they are not two measurements. The readers' grade of mild, moderate or severe can still be used to choose a cohort.
+All of that is setup, and a capable researcher gets through it. The cost that matters comes with the second question. A new cohort means a new selection from the labels, a new list of files, another run, and another record to keep. By the third question the researcher is maintaining a small private system.
 
-== The collection
+== What the Hub offers instead
 
-A dataset for this purpose has to be three things. It has to be DICOM, because that is what hospitals hold and what HARBOR exists to compute on. It has to be one that imaging researchers know and respect. And it has to be labeled by people qualified to label it, or a user can run a model and never learn what the output means. Its terms must also let us hold a copy for others to compute on.
+At the Hub the setup has been done once, by us, for everyone. The collection is loaded and converted. Its labels are stored with the images and can be searched. The application is installed and pinned to a version. Compute is attached.
 
-{tcia}/midrc-ricord-1c/[MIDRC-RICORD-1c] is all of these, and it supplies both sides of the comparison: original DICOM radiographs, and independent readings tied to each examination. It is the public COVID-19 radiograph release of the RSNA International COVID-19 Open Radiology Database, published through the Cancer Imaging Archive (https://doi.org/10.1148/radiol.2021203957[Tsai and others]; https://doi.org/10.7937/91ah-v663[DOI 10.7937/91ah-v663]). The release was audited for this paper from its manifest, its clinical workbook and its annotation file. They join on the DICOM study identifier for all 998 examinations of 361 patients, in 1,241 series and 1,257 images. Every examination's patient is recorded as positive.
+A researcher signs in, opens the collection, and reads what it is, who made it and what its terms allow. They choose a cohort by label, run the application on it, and get a result. Then they change the cohort and run it again. The second question costs a new selection and a wait. The Hub records the cohort, the version of the application and the result together, so the analysis can be repeated or handed to a colleague without notes.
 
-The readings are by study and not by image, and 239 examinations hold more than one image, so we choose one frontal radiograph for each examination by a rule fixed before any inference. Readers worked blind; where at least two agreed their reading stands, and otherwise the case was adjudicated. Appearance is typical, indeterminate, atypical or negative for pneumonia. A grade of airspace disease exists only when the film is not negative for pneumonia. Where a reading is unavailable, not applicable or invalid we keep it as that, and count no examination twice.
+That is the whole offer: the second question is cheap, and the record keeps itself. It is a narrow advantage against a capable researcher, and we would rather test a narrow claim honestly than a broad one loosely. The same motion, choosing a cohort by label and running a pinned application where the data lives, is what a researcher will do on hospital data, where it is the only motion available.
 
-The images, readings and clinical file are under CC BY-NC 4.0. The test is a non-commercial purpose with attribution, which this use meets. The citation and the terms appear on the collection's page in the catalog and on every result a user exports.
+== The exemplar
 
-The wider MIDRC commons would be the larger prize, and its agreement forbids passing a copy to others without written permission. Asking for that permission is worth doing and does not hold up this experiment. It and the other collections we weighed are in xref:mechanics.adoc[mechanics].
+The comparison needs a real collection and a real application, or researchers will not take it seriously. The choice is secondary to the comparison, and it still has to be a good one.
 
-== The second query
+A collection for this purpose has to be three things. It has to be DICOM, because that is what hospitals hold and what HARBOR exists to compute on. It has to be one that imaging researchers know and respect. And it has to be labeled by people qualified to label it, or a user can run a model and never learn what the output means. Its terms must also let us hold a copy for others to compute on.
 
-At the Hub a researcher opens the collection and reads what it is, who made it and what its terms allow. They run the model on every eligible examination and get the table below.
+We propose {tcia}/midrc-ricord-1c/[MIDRC-RICORD-1c], the public chest radiograph release of the RSNA International COVID-19 Open Radiology Database (https://doi.org/10.1148/radiol.2021203957[Tsai and others]; https://doi.org/10.7937/91ah-v663[DOI 10.7937/91ah-v663]). It holds 998 examinations of 361 patients in original DICOM. Thoracic radiologists read each examination and recorded its appearance as typical, indeterminate, atypical or negative for pneumonia, with a grade of mild, moderate or severe. It is under CC BY-NC 4.0, which permits what we intend.
+
+The application is `pl-covidnet`, which packages https://doi.org/10.1038/s41598-020-76550-z[COVID-Net] as a ChRIS plugin. For one radiograph it reports a call of normal, pneumonia or COVID-19 ({covidnet}/covidnet/inference.py#L84-L99[`inference.py`]). ChRIS already has it, and a pipeline that converts DICOM and feeds it is already published (https://github.com/FNNDSC/chris-plugins/blob/177e77e/pipelines/covidnet_full_with_joins.yml[`covidnet_full_with_joins.yml`]).
+
+Together they give a researcher a question worth asking twice. Within each appearance the readers assigned, how often does the model call COVID-19? The answer is one small table. A researcher who sees something in it picks a different cohort, say the examinations graded severe, and asks again.
 
 .The table a researcher receives. No values are shown because none has been measured.
 [cols="3,1,2,2,2",options="header"]
@@ -64,15 +68,17 @@ At the Hub a researcher opens the collection and reads what it is, who made it a
 | Excluded or failed, with the reason | | | |
 |===
 
-Looking at the row for films read as typical, they wonder whether the pattern holds among the examinations graded severe. They select that subset, run the same fixed model, and get the table again, with a list of exactly which examinations went into it. Nothing has left the Hub but two small tables.
+The table describes one model on one cohort. Every patient in the release tested positive, so it measures neither false alarms nor clinical accuracy, and the page where a user runs it says so. The MVP does not set out to evaluate COVID-Net. It needs an application whose output a researcher can set against expert labels, and this one is at hand. Another labeled DICOM collection with a matching application would serve the same test, and xref:mechanics.adoc[mechanics] lists the ones we weighed.
 
-Whether they ask a third question, and whether they ask it here, is what the MVP observes.
+== What ChRIS cannot yet do
 
-== What ChRIS cannot yet answer
+The offer depends on one step that ChRIS cannot perform today: choosing a cohort by label. ChRIS can find an examination by its identifier and by fields from the DICOM header, such as modality and study description ({cube}/chris_backend/pacsfiles/models.py[`pacsfiles/models.py`]). It holds studies, series and files. It cannot answer "which examinations in this collection did the readers call typical?", and without that answer the researcher is back to joining a spreadsheet by hand, which is the cost the Hub was meant to remove.
 
-ChRIS can find an examination by its identifier, and by fields from the DICOM header such as modality and study description ({cube}/chris_backend/pacsfiles/models.py[`pacsfiles/models.py`]). It holds studies, series and files. It cannot answer the question this journey turns on: which examinations in this release did its readers call typical?
+Two things are missing, and both are general. Neither is particular to COVID or to this collection.
 
-Two things are missing. The first is membership. Nothing records that a set of studies is a named release of a dataset, from one publisher, under one license. The project's register of public datasets, milestone 5.1.1, lists such facts for people and does not connect them to the images. The second is the reading itself. `argus` can save what a user measures on an image as a DICOM structured report in that user's files ({mise}/apps/argus/docs/aegis.adoc[`aegis.adoc`]), but a finding assigned by a dataset's publisher, which a search can select on, has no home.
+The first is a catalog that knows what a dataset contains. Nothing in ChRIS records that a set of studies is a named release, from one publisher, under one license. The project's register of public datasets, milestone 5.1.1, lists such facts for people to read and does not connect them to the images.
+
+The second is a label attached to an image or a study that a search can select on. `argus` can save what a user measures on an image as a DICOM structured report in that user's files ({mise}/apps/argus/docs/aegis.adoc[`aegis.adoc`]). A finding assigned by a dataset's publisher, in the simplest case "this examination is normal, this one is not", has no home.
 
 Three linked records close the gap. One example shows all three.
 
@@ -82,22 +88,24 @@ Three linked records close the gap. One example shows all three.
 | Record | What it says
 
 | Release
-| MIDRC-RICORD-1c, as published by the archive, with its citation, its license, and what the license allows here: computing yes, export of images no
+| The collection as published, with its citation, its license, and what the license allows here: computing yes, export of images no
 
 | Membership
-| This release contains this study, these series, and this image chosen for inference. Every member is listed, labeled or not
+| This release contains this study, these series, and this image chosen for the application. Every member is listed, labeled or not
 
 | Reading
-| For this study: appearance, typical; grade, severe. Assigned by the release's readers, by agreement of at least two. From this release
+| For this study: appearance, typical; grade, severe. Assigned by the release's readers. From this release
 |===
 
-A fourth record is kept apart from these: what a model said. A prediction names the image, the exact model and the run that produced it, and is never mixed with a reader's finding. The cohort, the conversion from DICOM, the model and the rules for exclusion are frozen with every result, so a table can be produced again.
+A fourth record is kept apart from these: what an application said. A prediction names the image, the exact application and the run that produced it, and is never mixed with a reader's finding.
 
-The rest already exists. `mise` has a cohort, which takes the result of a query or a saved list and makes a run over the chosen paths ({mise}/packages/brasa/src/builtins/res/gather.ts[`gather.ts`]). The new work is a query on readings that yields those paths. The images are not copied into a user's space. A chain that converts DICOM to JPEG and passes it to `pl-covidnet` is already published as a ChRIS pipeline (https://github.com/FNNDSC/chris-plugins/blob/177e77e/pipelines/covidnet_full_with_joins.yml[`covidnet_full_with_joins.yml`]).
+The rest exists. `mise` has a cohort, which takes the result of a query or a saved list and makes a run over the chosen paths ({mise}/packages/brasa/src/builtins/res/gather.ts[`gather.ts`]). The new work is a query on readings that yields those paths.
+
+These records are the MVP's lasting product. Every dataset HARBOR holds afterward, public or hospital, needs the same three.
 
 == What must be built
 
-Before anything is scheduled, the engineers take one examination with several images from the archive through conversion, inference and the join to its reading, and then do the same signed in as an invited user. That run answers what reading code cannot: whether the published container still works, whether the frontal view is chosen and windowed correctly, how long a film takes, and what an invitee's account can see. The plugin restores its model for each image, so we promise no speed until it is measured. The address its build fetches model weights from failed with an expired certificate when tried, so the working container and its weights are pinned first.
+Before anything is scheduled, the engineers take one examination from the archive through conversion, the application and the join to its reading, and then do the same signed in as an invited user. That run answers what reading code cannot: whether the published container still works, how long a film takes, and what an invitee's account can see.
 
 .The work beyond the Hub, in person-weeks. Estimates from reading the code, to be revised after the first run.
 [cols="3,6,1",options="header"]
@@ -109,31 +117,33 @@ Before anything is scheduled, the engineers take one examination with several im
 | Release and membership | The two records, and the collection's page in `argus` | 2 to 3
 | Readings | The record, a loader for this release's annotation file, and a query that selects on a reading | 3
 | Cohort from a query | The existing cohort, filled from that query | 1
-| Model | The existing chain, pinned and checked against reference films | 1 to 2
+| Application | The existing chain, pinned and checked against reference films | 1 to 2
 | Table | A plugin that joins calls to readings and writes the table, with exclusions | 1
 | Invited users | Accounts by hand, a check of what each may see and retrieve, and a test that their jobs leave sign-in responsive | 1
 |===
 
-That is 11 to 13 person-weeks. The rule for an MVP is that it adds no work beyond the milestones it feeds, and this one does. The data and search milestones, 5.1.1 and 5.6.1, pay for a register and a search of metadata; they do not commit to these records in full, and nothing pays for the model and the table. So the team has a choice to make openly. It can resource the work. Or it can start smaller: load the release by script, freeze one manifest, answer the reading query from a local file, and run the existing chain. That version shows the second query to invited users and defers the catalog.
+That is 11 to 13 person-weeks. About half of it, the catalog records and the query on readings, is work the platform needs whatever this MVP finds. The rule for an MVP is that it adds no work beyond the milestones it feeds, and this one does. The data and search milestones, 5.1.1 and 5.6.1, pay for a register and a search of metadata; they do not commit to these records in full, and nothing pays for the application and the table. So the team has a choice to make openly. It can resource the work. Or it can start smaller: load the release by script, freeze one manifest, answer the reading query from a local file, and run the existing chain. That version still puts the comparison in front of invited users and defers the catalog.
 
-March is a pilot for the team and invited users. Accounts for outsiders at large arrive with milestone 4.4.1 in month 6.
-
-The discussion that shaped this MVP asked that a user be able to start a training run. This first release tests choosing a cohort and running a model, and training is a separate decision. This collection alone could not train a detector of infection, since every patient in it is positive.
+March is a pilot for the team and invited users. Accounts for outsiders at large arrive with milestone 4.4.1 in month 6. The discussion that shaped this MVP asked that a user be able to start a training run. This first release tests choosing a cohort and running an application, and training is a separate decision.
 
 == How we will know
 
-We invite researchers from outside the project who already analyze chest radiographs. Each starts from the same clinical question, the same release, the same eligible cohort and the same model, once at the Hub and once on their own system. The comparison is a fair one: the archive's copy at the https://portal.imaging.datacommons.cancer.gov/explore/filters/?collection_id=midrc_ricord_1c[Imaging Data Commons] can be fetched by patient, study or a list of the researcher's own, so they need download no more than the cohort. Half try the Hub first and half their own system. We time three things apart: setting up, reaching the first correct table, and repeating the analysis on a new cohort. We record every request for help and every failure.
+We invite researchers from outside the project who already analyze chest radiographs. Each starts from the same question, the same release, the same cohort and the same application, once at the Hub and once on their own system. The comparison is a fair one: the archive's copy at the https://portal.imaging.datacommons.cancer.gov/explore/filters/?collection_id=midrc_ricord_1c[Imaging Data Commons] can be fetched by patient, study or a list of the researcher's own, so they need download no more than the cohort. Half try the Hub first and half their own system.
 
-Then each researcher is given a new question about a cohort and chooses where to answer it. We report that choice with the times, for everyone who started and not only those who finished.
+We time three things apart: setting up, reaching the first correct table, and repeating the analysis on a new cohort. We record every request for help and every failure. The third time is the one the Hub is built to win.
 
-What the Hub offers against a capable researcher with the same data is narrow and specific: the reading, the version of the model and the result travel together through the second query, with no joining by hand. That is the advantage under test. Ten volunteers in a March pilot can show whether it is real enough to guide the next design, and cannot show how widely it holds.
+Then each researcher is given a new question about a cohort and chooses where to answer it. We report that choice with the times, for everyone who started and not only those who finished. A researcher who chooses to download tells us why, and that answer is worth as much to the design as a researcher who stays.
+
+Ten volunteers in a March pilot can show whether the advantage is real enough to guide the next design. They cannot show how widely it holds.
 
 == Limits
 
-This experiment runs at the Hub at Oracle, which holds the collection and runs the analyses. The Spoke built in month 3 and the job sent to it are tested apart, under milestone 4.2.2. The pilot measures one researcher's work at one site.
+The collection is small. At 12 GB the download is no burden, so this test cannot show the advantage the Hub has when a collection is too large to move. It tests the harder case for the Hub, where only the work after the download is saved.
 
-Two things are unknown until the first run: whether the chosen checkpoint executes on this release, and how long it takes. One is unknown until someone traces it: which images the checkpoint was trained on. A later release of the model's training set drew on RICORD, which does not show that this checkpoint of 2020 did. We identify its training sources before reading the table as a test on unseen data. If overlap cannot be excluded, the table describes how the model behaves on these studies and claims no more.
+The pilot measures one researcher's work at one site. The Spoke built in month 3, and the job sent to it from the Hub, are tested apart under milestone 4.2.2.
+
+Whether the pinned application runs on this release, and how fast, is unknown until the first run. Those and the other unknowns of the exemplar are in xref:mechanics.adoc[mechanics].
 
 == Conclusion
 
-The first table tells a researcher how COVID-Net responds to what radiologists saw on the film. The second analysis tells us whether that researcher chose the Hub again. That choice is the reason to build this MVP. The records it requires, of what a release contains and what its readers found, serve every dataset that follows, whichever way the researchers choose.
+The question this MVP answers is whether a researcher with a free choice computes at the Hub or downloads. The collection and the application give that choice something real to turn on. Whichever way the researchers go, HARBOR leaves with a measured answer to its central claim and with the catalog records that every later dataset needs.
