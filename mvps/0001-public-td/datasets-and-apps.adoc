@@ -140,7 +140,7 @@ Neuroimaging repositories remove faces and convert to NIfTI before release, whic
 | {fnndsc}/pl-fastsurfer_inference[`pl-fastsurfer_inference`]
 | Segments an adult brain into labeled regions and reports their volumes
 | T1 brain MR
-| A published pipeline runs DICOM through `pl-dcm2niix` to the segmentation, a report and an overlay. Image of October 2024. About a minute a scan on a GPU and about 90 minutes without one, with 24 GB of memory
+| A published pipeline runs DICOM through `pl-dcm2niix` to the segmentation, a report and an overlay. Image of October 2024. The published descriptor asks for 16 CPUs and 16 GB of memory and accepts no GPU. Its authors give about 90 minutes a scan without a GPU
 
 | {fnndsc}/pl-freesurfer[`pl-freesurfer`]
 | The same task by the reference method
@@ -150,7 +150,7 @@ Neuroimaging repositories remove faces and convert to NIfTI before release, whic
 | {fnndsc}/pl-covidnet[`pl-covidnet`]
 | Calls a chest radiograph normal, pneumonia or COVID-19
 | Chest radiographs
-| A published pipeline runs DICOM in and a report out. Image of June 2022 with its weights inside. It cannot be rebuilt: its build fetches weights from a host whose certificate has expired. A model of 2020 that its authors called not ready for production
+| A published pipeline takes DICOM in and gives a report out. Image of June 2022 with its weights inside, not yet run by us. It cannot be rebuilt: its build fetches weights from a host whose certificate has expired. A model of 2020 that its authors called not ready for production
 
 | {fnndsc}/pl-monai_spleenseg[`pl-monai_spleenseg`]
 | Trains a spleen segmentation model and runs it
@@ -170,7 +170,7 @@ The open collections that do fit are published as NIfTI, with faces removed. The
 +
 So the brain pairing asks for a ruling on the first requirement above. Taken as NIfTI, the application runs and the result is strong, and the search by DICOM header and the DICOM viewer have nothing to work on. Converted to DICOM on loading, the viewer works and the headers are ones we wrote ourselves. Taken as tumor DICOM, the platform is shown whole and the segmentations may be poor.
 
-Chest radiographs with COVID-Net.:: It runs as shipped. The collection is small, every patient in it tested positive, the model is dated, and the result is a score with nothing to look at. It is the fallback if the brain pairing fails its test.
+Chest radiographs with COVID-Net.:: Its image is published with its weights inside and awaits a first run. The collection is small, every patient in it tested positive, the model is dated, and the result is a score with nothing to look at. It is the fallback if the brain pairing fails its test.
 
 Chest CT from NLST with a new TotalSegmentator plugin.:: The strongest collection by size and standing, and it comes with published segmentations to set an application's output against. It needs an application ChRIS does not have. Wrapping TotalSegmentator as a ChRIS plugin that reads DICOM is inference only, with public weights, and is estimated at two weeks. A subset of about 2,000 studies is near 300 GB.
 
@@ -186,10 +186,10 @@ A new training application.:: For example nodule detection on LIDC-IDRI, which h
 
 == Tests that settle the choice
 
-Each test takes one engineer one to two days and replaces an estimate with a fact.
+Each test takes one engineer one to two days and replaces an estimate with a fact. The first January version depends on tests 1 or 2, 4 and 5. Test 3 can wait for February.
 
-. Pull 20 studies of UPENN-GBM, run the published FastSurfer pipeline unchanged, and look at the overlays. This settles whether the brain pairing works on these patients.
+. Pull 20 studies of UPENN-GBM, run the published FastSurfer pipeline unchanged, and look at the overlays. This settles whether the brain pairing works on these patients, and whether the tenancy's workers can schedule the application at all. Run two studies in one cohort and confirm two results, each traceable to its study.
 . Pull 20 studies of MIDRC-RICORD-1c and run the published COVID-Net pipeline unchanged. This settles whether the fallback still runs.
 . Run `pl-monai_spleenseg` in training mode on its own data on a GPU, and time it. This settles the first training route.
 . Read the DICOM headers of each candidate collection and list the fields a user could search. This settles which collections can be gathered into cohorts without new work.
-. Load 200 studies into ChRIS and time it. This settles how large a collection the January version can hold.
+. Load 200 studies into ChRIS and record the bytes, the number of instances, the time to register and index them, and the storage left. This settles how large a collection the January version can hold.

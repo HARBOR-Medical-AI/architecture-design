@@ -27,11 +27,17 @@ This is the largest gap. ChRIS finds a study by its identifier and by fields of 
 | 6 to 7
 |===
 
+The estimate for the side table is for one fixed release of one collection, with one label for each study in a file a program can read, and one interface. It includes checking each identifier against the studies held, handling labels that match nothing or match twice, resolving a study to the series paths that a cohort is made of, a query an invited user is allowed to run, and a test that a known cohort comes back the same. Labels for each image, several readers' labels, masks, and further collections are each estimated apart. A script over a label file that is already clean and joined is a smaller task.
+
 The side table is not wasted if the catalog follows. Its loader and its query carry over.
+
+== Running over a cohort
+
+A user expects one result for each study gathered. At the revision of `mise` read for this file, the step that processes a gathered cohort runs the named pipeline once over all of the cohort's folders ({mise}/packages/brasa/src/builtins/res/gather.process.ts[`gather.process.ts`]). It does not start one run for each study. Whether a given pipeline then yields a separate result for each study depends on the pipeline. The first version is accepted only when two different studies in one cohort give two results, each traceable to its study. If the pipeline does not do that, starting one run for each study is new work, not yet estimated.
 
 == Viewing a cohort
 
-A user can open a series in the viewer. Whether a user can page through the studies of a gathered cohort, as opposed to opening them one at a time, has not been checked. If not, the smallest fix is a list of the cohort's studies with a link into the viewer for each, estimated at one week.
+Part of this exists. In `argus` the gathered cohort is listed, and a member that has been fetched opens in the viewer; one that has not offers to be fetched ({mise}/apps/argus/src/features/gather/panel.ts[`panel.ts`]). The current cohort is restored when `argus` starts, and a cohort can be saved under a name. What was not found is a way to reopen a named cohort as a list of its studies, or to step from one study to the next. The list is of series, and its study column is a description, not a stable identifier. The missing work is grouping by study and reopening a named cohort, estimated at half a week to one week.
 
 No application on ChRIS writes DICOM SEG, so a segmentation cannot be laid over its image in a DICOM viewer. The FastSurfer pipeline works around this by rendering overlay images. A general writer of DICOM SEG is estimated at two weeks and is not needed for a first version.
 
@@ -45,11 +51,15 @@ The training application ships no weights and reads no DICOM. The routes and the
 
 == Compute
 
-Segmentation and training need a GPU. Whether the tenancy has one that ChRIS can schedule onto is not established. Without one FastSurfer takes about 90 minutes a scan, which is slow for a demonstration and workable for a prepared one. Training without one is not practical.
+An application runs only if the tenancy has a worker large enough for what its descriptor asks. The published FastSurfer plugin, version 1.4.0, asks for 16 CPUs and 16 GB of memory and sets its GPU limit to zero (https://github.com/FNNDSC/chris-plugins/blob/177e77e945fccb789cc96d87c184da862cce85fc/plugins/pl-fastsurfer_inference.json#L15-L18[descriptor]). It cannot be scheduled on a worker of eight CPUs, and a GPU elsewhere in the tenancy does not help it. Its authors' figures of about a minute a scan on a GPU and about 90 minutes without are for one scan on their machines, and say nothing of a cohort on the Hub. Training needs a GPU that ChRIS can schedule onto, and whether the tenancy has one is not established.
 
 == Loading a collection
 
-How fast ChRIS registers DICOM files has not been measured for collections of this size. A few hundred studies is safe. A few thousand needs the measurement first. The load is a script that fetches, verifies and registers the files, estimated at one week including the measurement.
+How fast ChRIS registers DICOM files has not been measured for collections of this size. A few hundred studies is expected to be manageable and a few thousand is unknown. A trial load of 200 studies records the bytes, the number of instances, the time to register and index them, and the storage left. The load is a script that fetches, verifies and registers the files, estimated at one week including the measurement.
+
+== Moving to the Hub built from code
+
+The first version runs on a Trusted Domain Hub stood up by hand. When the infrastructure code of milestone 4.2.2 is ready, the collections, applications, accounts and saved cohorts are loaded again on the Hub it builds, and the recorded run is repeated there. Estimated at one week, and it belongs to this MVP and not to the milestone.
 
 == Accounts
 
@@ -61,4 +71,4 @@ The value of the MVP rests on showing that users prefer to work on the platform.
 
 == Which interface
 
-A user can reach ChRIS through the existing web interface or through `argus` in `mise`. The January version uses whichever shows search, the viewer and a pipeline run today with no new work. Which that is has not been settled and is part of the first test.
+A user can reach ChRIS through the existing web interface or through `argus` in `mise`. `argus` has the gathered cohort and the viewer together. The January version uses whichever shows search, the viewer and a pipeline run today with no new work. Which that is has not been settled and is part of the first test.

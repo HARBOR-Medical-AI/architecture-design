@@ -17,11 +17,11 @@ HARBOR relies on several core tenets, one of which is that the experience of com
 
 Hospital data will not tell us whether users like the platform, because they have nowhere else to work on it. Public data will. A user who could have downloaded the images and chose to stay has shown a preference, and a preference can be measured.
 
-That measurement is what a price rests on. If work on the platform is preferred to work off it, HARBOR sells more than access to data it has gathered: it sells a better way to work, and can charge for that wherever it holds data. If the preference is not there, we learn it early, on data that costs nothing to obtain, and know what to improve.
+That measurement is where thinking about a price can start. If work on the platform is preferred to work off it, HARBOR offers more than access to data it has gathered: it offers a better way to work. If the preference is not there, we learn it early, on data that costs nothing to obtain, and know what to improve.
 
-Nobody appears to have published this measurement. The research platforms funded by the NIH fall into two groups. Those with large and growing use, such as the All of Us Researcher Workbench and the N3C Data Enclave, forbid download, so their use shows that the data is wanted and says nothing about preference. Those that allow download, such as the Imaging Data Commons and AnVIL, publish no account of how many users compute in place. A 2024 poll of AnVIL's community found most respondents still analyzing on their own institutions' machines, with the cost of cloud computing named as a barrier. Those platforms are paid for by grants, with small trial credits for users and the cloud bill passed on afterward. None shows a price charged for a better experience on public data.
+The research platforms funded by the NIH do not settle the matter. The All of Us Researcher Workbench does not let participant-level data leave, and the N3C Data Enclave releases only reviewed summaries, so use of them shows that the data is wanted and says nothing about preference. AnVIL allows download, and reports both analysis on its platform and wide use of institutions' own computers: in a voluntary poll of 50 of its community in 2024, 35 said they used their institution's cluster, among other answers they could give (https://doi.org/10.12688/f1000research.173844.2[poll]). Those observations do not establish what an imaging researcher would choose for the same task on public data, or what they would pay. This MVP is a first step toward finding out.
 
-The precedent teaches one more thing. Computing in place wins where the data is too large to move, where a curated application saves real labor, or where someone else pays for the compute. A small collection with a weak application has none of the three. The choice of collection and application is therefore the business question as much as the engineering one.
+Experience with those platforms suggests that computing in place wins where the data is too large to move, where a curated application saves real labor, or where someone else pays for the compute. A small collection with a weak application has none of the three. The choice of collection and application is therefore the business question as much as the engineering one.
 
 The project's xref:{root}contrib/value-prop.adoc[statement of value] lists what the long-term offering gives each kind of participant. The table repeats it and says what this MVP shows of each entry.
 
@@ -63,7 +63,7 @@ The project's xref:{root}contrib/value-prop.adoc[statement of value] lists what 
 | Nothing
 |===
 
-What the MVP leaves behind is something a prospective customer can use on the first day, while access to hospital data waits on agreements that take months. A hospital sees what researchers will see on its data. A researcher gets a result in minutes with nothing installed.
+What the MVP leaves behind is something a prospective customer can use on the first day, while access to hospital data waits on agreements that take months. A hospital sees what researchers will see on its data. A researcher gets a result with nothing installed.
 
 == What a user does
 
@@ -93,11 +93,11 @@ A first version has been asked for by mid January. The full plan, with its assum
 | A system an invited user can sign in to
 
 | End of March
-| Search by the labels a collection's publisher assigned. Training on a DICOM collection. The Trusted Domain Hub built from the infrastructure code
-| Measured use, and a comparison with downloading
+| Search one collection by the labels its publisher assigned, on a Trusted Domain Hub built from the infrastructure code. Stretch: training on a DICOM collection
+| Search by label on the Hub that the code builds. Stretch: measured use and a comparison with downloading
 |===
 
-The table assumes one engineer on this MVP and no building time from the chief architect, who is committed to the architecture and to the infrastructure code of milestone 4.2.2. On that assumption January fits with nothing to spare, and February and March hold more than one engineer can do. The comparison with downloading, which is the evidence the argument above needs, is the last item and the first to slip.
+The table assumes one engineer on this MVP and no building time from the chief architect, who is committed to the architecture and to the infrastructure code of milestone 4.2.2. That engineer has not been named and would have to be at work now. On that assumption January is conditional: it is delivered if one pairing of collection and application passes its test in the first week, and it has nothing to spare. February and March each hold more than one engineer can do. The comparison with downloading, which is the evidence the argument above needs, is a stretch item at the end of the plan and the first to slip.
 
 == The open decision: collection and application
 
@@ -107,7 +107,7 @@ Three pairings are worth a test.
 
 * *Brain MR with FastSurfer or FreeSurfer.* The best application: a published ChRIS pipeline goes from DICOM to a labeled overlay and a table of volumes. The data does not meet it on DICOM. The open DICOM brain collections are of tumors, which these applications handle poorly. The open collections of healthy brains, one of 928 subjects with published FreeSurfer results to compare against, are NIfTI. This pairing needs a ruling on whether the DICOM requirement holds.
 * *Chest CT from the National Lung Screening Trial with a new TotalSegmentator plugin.* The strongest DICOM collection, with 73,116 studies and published segmentations to compare against. It needs an application ChRIS does not have, estimated at two weeks.
-* *Chest radiographs with COVID-Net.* Runs as shipped. The collection is small, the model dates from 2020, and the result is a score with nothing to look at. A fallback.
+* *Chest radiographs with COVID-Net.* Published with its weights inside and not yet run by us. The collection is small, at 998 studies, the model dates from 2020, and the result is a score with nothing to look at. A fallback.
 
 For training, `pl-monai_spleenseg` is the one candidate on ChRIS. It trains on its own small collection with little work, provided a GPU is present. Training it on a DICOM collection is two to three weeks more.
 
@@ -118,9 +118,10 @@ Five short tests, of a day or two each, replace these estimates with facts. They
 The platform cannot yet do several things this MVP needs. Each is scoped, with options and time, in xref:gaps.adoc[gaps.adoc].
 
 * *Search.* ChRIS searches DICOM headers only. It cannot search a publisher's labels, and does not know that a set of studies is one collection. Three options, from no work to seven weeks.
-* *Viewing a cohort.* Not yet checked beyond opening a single series.
+* *Running over a cohort.* The existing step runs a pipeline once over the whole cohort. One result for each study has to be shown, and may be new work.
+* *Viewing a cohort.* `argus` lists a gathered cohort and opens its series. Reopening a saved cohort as a list of studies is missing.
 * *Applications.* Built between 2020 and 2024, not run since, and one cannot be rebuilt. Each is pinned before use.
-* *Compute.* Whether the tenancy has a GPU that ChRIS can use is not established.
+* *Compute.* The brain application asks for a worker of 16 CPUs. Whether the tenancy has one, or a GPU for training, is not established.
 * *Loading.* The rate at which ChRIS takes in a large collection has not been measured.
 * *Measuring use.* The report that shows who ran what, and who came back, does not exist.
 
