@@ -4,6 +4,31 @@ This repository is the central place for the HARBOR team's architecture work. St
 
 The xref:management/plan/README.adoc[project plan], xref:management/risk/README.adoc[risk assessment] and xref:management/schedule/README.adoc[release and milestone schedule] cover the work of delivering the design.
 
+== Contents
+
+[cols="2,5",options="header"]
+|===
+| Section | What it holds
+
+| xref:architecture/README.adoc[Architecture]
+| The overview and the design chapter for each component
+
+| xref:TENETS.adoc[Tenets]
+| The principles under review
+
+| xref:decisions/README.adoc[Decisions]
+| Open questions, and the reasoning behind each decision made
+
+| xref:mvps/README.adoc[Minimum viable products]
+| Early versions put in front of outside users. xref:mvps/0001-public-td/README.adoc[MVP 0001] tests computing on the platform with public data
+
+| Management
+| The xref:management/plan/README.adoc[plan], the xref:management/risk/README.adoc[risk assessment] and the xref:management/schedule/README.adoc[schedule]
+
+| link:contrib/[Contributions]
+| Working notes and proposals from the team
+|===
+
 == Contributing
 
 Anyone can contribute a working note or proposal under link:contrib/[contrib/]. *Files in this directory must be plain text.* A few sentences in a `.txt` file are enough. Markdown, AsciiDoc and CSV are also welcome. Choose your own filename and structure. Add the file from GitHub, or clone the repository, write the file under `contrib/`, commit it and push directly to `main`. You can share a note without building anything.
