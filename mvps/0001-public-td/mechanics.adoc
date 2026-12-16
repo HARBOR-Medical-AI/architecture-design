@@ -10,6 +10,11 @@ ifndef::root[:root: ../../]
 
 Status: *{status}*. Prototype: {prototype}. Feeds {feeds}.
 
+[IMPORTANT]
+====
+This record predates the reframing of the MVP on 2026-12-16. It describes a plan built on one collection of chest radiographs and one classifier, which is no longer the plan. No collection has been chosen. The xref:README.adoc[summary], xref:datasets-and-apps.adoc[collections and applications], xref:gaps.adoc[gaps] and xref:delivery.adoc[delivery] are current. The milestones, exit criteria and catalog fields here still stand; the rest awaits revision.
+====
+
 This file holds the working record of the MVP: the milestones it feeds with their exit criteria, the scope cut, the chapters it touches, the open questions, the evidence and the risks. The argument for the MVP is the xref:README.adoc[paper] beside it.
 
 Notes of the discussion that shaped this MVP were received on 2026-12-15 and are kept beside this record: xref:notes.adoc[notes.adoc]. The record was revised on that day to place the public datasets in the Hub. The notes say where the two still differ.

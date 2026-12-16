@@ -1,0 +1,195 @@
+= MVP 0001: collections and applications
+ifndef::root[:root: ../../]
+:tcia: https://www.cancerimagingarchive.net/collection
+:fnndsc: https://github.com/FNNDSC
+
+This file sets out what the MVP needs from a public collection and from an application, the candidates surveyed against those needs, and the tests that would settle the choice. No collection has been chosen. The argument for the MVP is the xref:README.adoc[summary] beside this file.
+
+The figures for collections come from their publishers' pages, read on 2026-12-16. The facts about applications come from their repositories and from registry listings read on the same day. No image was pulled, no application was run, and no DICOM header was inspected. Every ranking below is a lean until those tests are done and the chief architect rules.
+
+== What a collection must be
+
+The MVP shows a user four things: finding and gathering a cohort, looking at its images, running an application on it, and getting the results. A collection serves that only if it meets these requirements.
+
+It is DICOM as published.:: HARBOR computes on what hospitals hold. A collection published only as NIfTI or PNG skips the viewer and the search and shows less than half of the platform.
+
+It is large enough to search.:: A user must be able to ask a question and get a cohort that is a fraction of the whole. A few thousand studies is the target. A few hundred makes search a formality.
+
+Its cohort axes are in the DICOM headers.:: ChRIS searches header fields today and nothing else. A collection whose interesting facts sit in a spreadsheet beside the images needs new work before it can be searched, which xref:gaps.adoc[gaps.adoc] scopes.
+
+Its terms let us hold a copy for others to compute on.:: The license must permit redistribution. Several of the best-known collections do not.
+
+It is known to imaging researchers.:: A user who recognizes the collection takes the result seriously.
+
+For training, it carries expert labels.:: Segmentations or annotations made or reviewed by qualified readers, in DICOM or in a form that joins to the images without guesswork.
+
+== What an application must be
+
+It runs today.:: A published container that starts, with its weights inside it or fetched from a place that still answers.
+
+It takes the collection's images.:: Through a conversion step that already exists as a ChRIS plugin, if the application does not read DICOM itself.
+
+Its result can be seen and checked.:: An overlay on the image, or a number a reader can judge, serves better than a score.
+
+It suits the population.:: Several ChRIS applications were trained on children and do not suit public collections of adults.
+
+== Collections surveyed
+
+.Collections that meet the license requirement. Sizes as the publishers state them.
+[cols="3,2,3,2,4",options="header"]
+|===
+| Collection | Modality | Size | License | Labels
+
+| {tcia}/nlst/[NLST]
+| Chest CT
+| 26,254 patients, 73,116 studies, about 11 TB
+| CC BY 4.0
+| Organ segmentations for 126,088 series as DICOM SEG, made by TotalSegmentator without expert review. Expert lesion masks for 581 patients
+
+| {tcia}/covid-19-ny-sbu/[COVID-19-NY-SBU]
+| CT, radiographs, MR, PET
+| 1,384 patients, 7,361 studies, 511 GB
+| CC BY 4.0
+| Clinical file. No segmentations
+
+| {tcia}/lidc-idri/[LIDC-IDRI]
+| Chest CT
+| 1,010 patients, 1,308 studies, 133 GB
+| CC BY 3.0
+| Nodules marked by four radiologists, as DICOM SEG and SR for 875 patients
+
+| {tcia}/ct-colonography/[CT Colonography]
+| Abdominal CT
+| 825 patients, 836 studies, 497 GB
+| CC BY 3.0
+| Polyp findings in a spreadsheet. No organ segmentations
+
+| {tcia}/upenn-gbm/[UPENN-GBM]
+| Brain MR
+| 630 patients, 3,301 studies, 139 GB
+| CC BY 4.0
+| Tumor segmentations as NIfTI, registered to an atlas. Clinical file
+
+| {tcia}/pancreas-ct/[Pancreas-CT]
+| Abdominal CT
+| 80 patients, 10 GB
+| CC BY 3.0
+| Pancreas masks for all. Spleen and seven other organs for 43 cases, as NIfTI, from a separate publication
+
+| {tcia}/midrc-ricord-1c/[MIDRC-RICORD-1c]
+| Chest radiographs
+| 361 patients, 998 studies, 12 GB
+| CC BY-NC 4.0
+| Radiologists' readings by study, in an annotation file
+|===
+
+Collections ruled out, and why:
+
+* Not DICOM: the Medical Segmentation Decathlon, the TotalSegmentator training set, CT-ORG, AMOS, AbdomenCT-1K, BTCV, NIH ChestX-ray14.
+* Redistribution forbidden: MIMIC-CXR and VinDr-CXR (credentialed access), the wider MIDRC commons, the RSNA abdominal trauma set, PadChest.
+* Terms not established: the RSNA Pneumonia and SIIM-ACR Pneumothorax challenge sets, CheXpert.
+
+No permissively licensed collection of abdominal CT with thousands of studies was found. Which header fields each collection carries, age and sex among them, is not yet confirmed for any of them.
+
+== Brain MR for FreeSurfer
+
+FreeSurfer and FastSurfer need a three-dimensional T1-weighted volume at about 1 mm, taken without contrast, of the MPRAGE kind, from a brain without a large lesion. Brain collections were searched separately against that need on 2026-12-16. Entries marked "recalled" were not confirmed from the publisher's page.
+
+.Brain collections in DICOM.
+[cols="3,2,3,3,3",options="header"]
+|===
+| Collection | Size | Population | T1 | Terms
+
+| Vestibular-Schwannoma-MC-RC | 160 patients, 14 GB | A small tumor at the skull base | Mostly with contrast, not confirmed | CC BY 4.0. Faces removed
+| Vestibular-Schwannoma-SEG | 242 patients, 28 GB | The same | With contrast only | CC BY 4.0
+| ReMIND | 114 patients, 44 GB | Brain tumors before surgery | Without contrast, present | CC BY 4.0. Faces removed
+| UPENN-GBM | 630 patients, 139 GB | Glioblastoma | Without contrast, present | CC BY 4.0
+| TCGA-GBM, TCGA-LGG | 262 and 199 patients | Tumor | Mixed | NIH controlled access, since faces can be reconstructed
+| ADNI, PPMI | Large | Dementia, Parkinson's disease | MPRAGE | Agreements forbid passing the data on
+|===
+
+The Cancer Imaging Archive holds no collection of healthy brains. No collection was found that is DICOM, licensed for redistribution, and of healthy or near-healthy adults with MPRAGE taken without contrast.
+
+.Brain collections in NIfTI. All have faces removed unless noted.
+[cols="3,2,3,3,3",options="header"]
+|===
+| Collection | Size | Population | Ships with | Terms
+
+| AOMIC ID1000 | 928 subjects | Healthy young adults | Complete FreeSurfer results, age, sex | CC0
+| AOMIC PIOP1, PIOP2 | 216 and 226 subjects | Healthy young adults | The same | CC0
+| UCLA Consortium for Neuropsychiatric Phenomics | 272 subjects | 130 healthy, and schizophrenia, bipolar disorder, ADHD | Diagnosis | CC0
+| Dallas Lifespan Brain Study | 464 subjects, three visits | Ages 21 to 89 | Not confirmed | CC0
+| IXI | About 600 subjects, three scanners | Healthy | Age, sex | CC BY-SA 3.0. Faces probably not removed
+| HCP Young Adult | About 1,100 subjects, recalled | Healthy, ages 22 to 35 | FreeSurfer results, recalled | Redistribution allowed under the same terms
+| OASIS | Not checked | Aging and dementia | FreeSurfer results for OASIS-3 | Agreement does not grant redistribution
+| ABIDE | 1,112 subjects | Autism and controls, mostly children | | CC BY-NC-SA 3.0
+| Cam-CAN | About 650 subjects | Lifespan | | Redistribution forbidden
+|===
+
+AOMIC ID1000 is the strongest. It is large, healthy, MPRAGE, free of restriction, and its published FreeSurfer results give a ready check on what an application produces on the platform. The UCLA set is smaller and adds diagnosis, which gives a cohort a clinical meaning.
+
+Neuroimaging repositories remove faces and convert to NIfTI before release, which is why the open brain collections are not DICOM. What that means for the MVP is set out under the brain pairing below.
+
+== Applications on ChRIS today
+
+.Applications that could serve without new development, and the two the discussion named.
+[cols="3,3,2,5",options="header"]
+|===
+| Application | What it does | Images | State
+
+| {fnndsc}/pl-fastsurfer_inference[`pl-fastsurfer_inference`]
+| Segments an adult brain into labeled regions and reports their volumes
+| T1 brain MR
+| A published pipeline runs DICOM through `pl-dcm2niix` to the segmentation, a report and an overlay. Image of October 2024. About a minute a scan on a GPU and about 90 minutes without one, with 24 GB of memory
+
+| {fnndsc}/pl-freesurfer[`pl-freesurfer`]
+| The same task by the reference method
+| T1 brain MR
+| Maintained in November 2026. Reads a DICOM series directly. Hours per scan
+
+| {fnndsc}/pl-covidnet[`pl-covidnet`]
+| Calls a chest radiograph normal, pneumonia or COVID-19
+| Chest radiographs
+| A published pipeline runs DICOM in and a report out. Image of June 2022 with its weights inside. It cannot be rebuilt: its build fetches weights from a host whose certificate has expired. A model of 2020 that its authors called not ready for production
+
+| {fnndsc}/pl-monai_spleenseg[`pl-monai_spleenseg`]
+| Trains a spleen segmentation model and runs it
+| Abdominal CT, as NIfTI
+| Image of May 2024. Ships no trained weights, so a training run comes first. Needs a GPU. Reads NIfTI in one fixed directory layout and has no DICOM path. No pipeline joins it to a converter. Built for the 61 volumes of the Medical Segmentation Decathlon
+|===
+
+ChRIS has no wrapper for TotalSegmentator, no application that writes DICOM SEG or SR, and no maintained application for the chest. The leg-length chain is the best maintained analysis on ChRIS and needs standing leg radiographs, which public collections of adults seldom hold.
+
+== Pairings
+
+The collection and the application have to be chosen together. Three pairings are worth a test.
+
+Brain MR with FastSurfer.:: The nearest to working today on the application's side: the pipeline exists and starts from DICOM, and the result is an overlay with a table of volumes. The collection is the difficulty. FreeSurfer and FastSurfer need a T1-weighted volume without contrast, of the MPRAGE kind, from a brain without a large lesion. A search on 2026-12-16 found no collection that is DICOM, licensed for redistribution and of that kind. The open DICOM brain collections are of tumors (UPENN-GBM, ReMIND) or of vestibular schwannoma, where the T1 is mostly taken with contrast. The well-known DICOM collections of healthy and aging brains, ADNI and PPMI, forbid passing the data on.
++
+The open collections that do fit are published as NIfTI, with faces removed. The strongest is AOMIC ID1000, on OpenNeuro: 928 healthy young adults, MPRAGE at 1 mm, under CC0, published with complete FreeSurfer results that an application's output could be set against. The UCLA Consortium for Neuropsychiatric Phenomics set (272 subjects, CC0) adds diagnoses. IXI (about 600 subjects, CC BY-SA 3.0) is the best known.
++
+So the brain pairing asks for a ruling on the first requirement above. Taken as NIfTI, the application runs and the result is strong, and the search by DICOM header and the DICOM viewer have nothing to work on. Converted to DICOM on loading, the viewer works and the headers are ones we wrote ourselves. Taken as tumor DICOM, the platform is shown whole and the segmentations may be poor.
+
+Chest radiographs with COVID-Net.:: It runs as shipped. The collection is small, every patient in it tested positive, the model is dated, and the result is a score with nothing to look at. It is the fallback if the brain pairing fails its test.
+
+Chest CT from NLST with a new TotalSegmentator plugin.:: The strongest collection by size and standing, and it comes with published segmentations to set an application's output against. It needs an application ChRIS does not have. Wrapping TotalSegmentator as a ChRIS plugin that reads DICOM is inference only, with public weights, and is estimated at two weeks. A subset of about 2,000 studies is near 300 GB.
+
+== Training
+
+The stretch goal is a training run that a user starts on the platform. Three routes exist, in order of cost.
+
+`pl-monai_spleenseg` on its own data.:: The plugin trains on the Decathlon spleen volumes, which a companion plugin fetches. This needs a GPU in the tenancy and little else, and is estimated at one week to prove. It shows training on the platform. It does not show DICOM, search or the viewer, because the data is NIfTI, and 61 volumes is a small collection.
+
+`pl-monai_spleenseg` on DICOM.:: The same plugin fed from a DICOM collection through a converter, with labels converted to match. NLST with its published segmentations would give thousands of cases, with the caution that those labels were made by a model. Pancreas-CT gives 43 cases with expert labels. Estimated at two to three weeks beyond the first route, for the converter chain and a pipeline.
+
+A new training application.:: For example nodule detection on LIDC-IDRI, which has the best expert labels in DICOM. Estimated at four to eight weeks, and the estimate is weak because nothing like it exists on ChRIS to measure from.
+
+== Tests that settle the choice
+
+Each test takes one engineer one to two days and replaces an estimate with a fact.
+
+. Pull 20 studies of UPENN-GBM, run the published FastSurfer pipeline unchanged, and look at the overlays. This settles whether the brain pairing works on these patients.
+. Pull 20 studies of MIDRC-RICORD-1c and run the published COVID-Net pipeline unchanged. This settles whether the fallback still runs.
+. Run `pl-monai_spleenseg` in training mode on its own data on a GPU, and time it. This settles the first training route.
+. Read the DICOM headers of each candidate collection and list the fields a user could search. This settles which collections can be gathered into cohorts without new work.
+. Load 200 studies into ChRIS and time it. This settles how large a collection the January version can hold.

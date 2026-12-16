@@ -1,0 +1,64 @@
+= MVP 0001: gaps
+ifndef::root[:root: ../../]
+:cube: https://github.com/FNNDSC/ChRIS_ultron_backEnd/blob/8e14defa61a1104e0f346bf72af313ce1986916f
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/a15d4951f285c7f4011327492a015ede9a4d2881
+
+This file lists what ChRIS and `mise` cannot yet do that the MVP needs, the options for each gap, and the engineering time each option asks for. The times are estimates in person-weeks made from reading the code. None has been tested, and each is revised when the tests in xref:datasets-and-apps.adoc[datasets-and-apps.adoc] are done.
+
+== Search and gathering a cohort
+
+This is the largest gap. ChRIS finds a study by its identifier and by fields of the DICOM header such as modality and study description ({cube}/chris_backend/pacsfiles/models.py[`pacsfiles/models.py`]). It cannot search what a collection's publisher recorded beside the images: a diagnosis, a reader's finding, an outcome. It does not record that a set of studies is one named collection under one license.
+
+.Three ways to close the gap.
+[cols="3,6,1",options="header"]
+|===
+| Option | What a user gets | Weeks
+
+| Headers only
+| Search on what the DICOM headers hold, as ChRIS does now. The collection is chosen so that its headers are worth searching. No new work, and the collection's own labels cannot be searched
+| 0
+
+| Labels in a side table
+| The publisher's labels are loaded into one table keyed by study. A query on a label returns the paths of the matching studies, and the existing cohort in `mise` ({mise}/packages/brasa/src/builtins/res/gather.ts[`gather.ts`]) runs over them. The table is specific to each collection and has no page of its own
+| 3 to 4
+
+| Catalog records
+| Three linked records: a release with its license and terms, the membership of every study in it, and the readings its publisher assigned. A page for each collection. This is what the data and search milestones, 5.1.1 and 5.6.1, need in the end. The fields are listed in xref:mechanics.adoc[mechanics.adoc]
+| 6 to 7
+|===
+
+The side table is not wasted if the catalog follows. Its loader and its query carry over.
+
+== Viewing a cohort
+
+A user can open a series in the viewer. Whether a user can page through the studies of a gathered cohort, as opposed to opening them one at a time, has not been checked. If not, the smallest fix is a list of the cohort's studies with a link into the viewer for each, estimated at one week.
+
+No application on ChRIS writes DICOM SEG, so a segmentation cannot be laid over its image in a DICOM viewer. The FastSurfer pipeline works around this by rendering overlay images. A general writer of DICOM SEG is estimated at two weeks and is not needed for a first version.
+
+== Applications
+
+The applications that would serve were built between 2020 and 2024 and have not been run since on the platform as it now stands. One cannot be rebuilt. Before any is shown to a user its image is pulled, pinned by digest and copied to a registry the project controls. Estimated at two days for each application.
+
+ChRIS has no TotalSegmentator plugin. Writing one is estimated at two weeks.
+
+The training application ships no weights and reads no DICOM. The routes and their costs are in xref:datasets-and-apps.adoc[datasets-and-apps.adoc].
+
+== Compute
+
+Segmentation and training need a GPU. Whether the tenancy has one that ChRIS can schedule onto is not established. Without one FastSurfer takes about 90 minutes a scan, which is slow for a demonstration and workable for a prepared one. Training without one is not practical.
+
+== Loading a collection
+
+How fast ChRIS registers DICOM files has not been measured for collections of this size. A few hundred studies is safe. A few thousand needs the measurement first. The load is a script that fetches, verifies and registers the files, estimated at one week including the measurement.
+
+== Accounts
+
+Single sign-on is out of scope. Accounts are made by hand for the team and for invited users. What an invited user can see and retrieve is checked once before the first invitation, estimated at two days. Accounts for outside users at large arrive with milestone 4.4.1 in month 6.
+
+== Measuring use
+
+The value of the MVP rests on showing that users prefer to work on the platform. That needs a record of who ran what and when, and whether they came back. ChRIS records each job with its owner. A report drawn from those records is estimated at three days. A comparison with the same work done off the platform needs test users and a protocol, and is a stretch goal.
+
+== Which interface
+
+A user can reach ChRIS through the existing web interface or through `argus` in `mise`. The January version uses whichever shows search, the viewer and a pipeline run today with no new work. Which that is has not been settled and is part of the first test.
