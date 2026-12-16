@@ -69,9 +69,9 @@ Coverage of the clinical fields varies a great deal between sites, so many cases
 [#differs]
 == Where these notes differ from the record
 
-The record was written before these notes were received and has not yet been revised to follow them.
+The record was written before these notes were received. The first difference below was settled on {received} and the record was revised. The others stand.
 
-* *One Trusted Domain, or two.* The record describes a Hub and a separate public Spoke. <<offering-1,Offering 1>> is a single Trusted Domain with no federation. Rudolph Pienaar said on {received}: "The MVP will run off the Oracle HUB". Whether a Spoke is still built for milestone 4.2.2 was asked and not answered.
+* *One Trusted Domain, or two. Settled.* The record described a Hub and a separate public Spoke. <<offering-1,Offering 1>> is a single Trusted Domain with no federation. Rudolph Pienaar ruled on {received}: "The MVP will run off the Oracle HUB", and "the public data sets are not in a spoke for the MVP. They are in the 'hub'." The record now places the datasets in the Hub. The Spoke of milestone 4.2.2 is still built, by his word of the same day: "spoke is built in month 3 for first q1 milestone". The MVP does not use it.
 * *What the user does.* The record has the user dispatch an existing ChRIS app. The notes have the user start a training run that the user defines.
 * *Which data.* The record lists a register of five public collections. The notes consider MIDRC and ask for one good radiology dataset with metadata.
 * *Search.* The notes ask for a simple search that yields a cohort, placed in the user's home directory in ChRIS. The record leaves search to milestone 5.6.1.

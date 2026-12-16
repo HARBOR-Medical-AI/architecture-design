@@ -1,146 +1,139 @@
-= MVP 0001: Will outside researchers compute on a public Trusted Domain instead of downloading the data?
+= MVP 0001: Will researchers return to the Hub? A test with COVID-Net and public chest radiographs
 ifndef::root[:root: ../../]
 :status: designing
 :opened: 2026-12-15
 :feeds: 4.2.2, 5.1.1, 5.6.1, 4.4.1
 :prototype: March 2027 (month 4)
 :owner: unassigned
-:planning: https://github.com/HARBOR-Medical-AI/HARBOR-planning/blob/main/docs/mvp
-:sheet: https://docs.google.com/spreadsheets/d/1tdYssxwiq2XBdeOv1G-TPzf-lx8aU1PY0GpTbFj-L3I
+:here: https://github.com/HARBOR-Medical-AI/architecture-design/blob/main/mvps/0001-public-td
+:cube: https://github.com/FNNDSC/ChRIS_ultron_backEnd/blob/8e14defa61a1104e0f346bf72af313ce1986916f
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/a15d4951f285c7f4011327492a015ede9a4d2881
+:tcia: https://www.cancerimagingarchive.net/collection
+:covidnet: https://github.com/FNNDSC/pl-covidnet/blob/e8f5cd3cb9c85c2d4a49a1b8a55b76f5978843a4
 
 Status: *{status}*. Prototype: {prototype}. Feeds {feeds}.
 
-Notes of the discussion that shaped this MVP were received on 2026-12-15 and are kept beside this record: https://github.com/HARBOR-Medical-AI/architecture-design/blob/main/mvps/0001-public-td/notes.adoc[notes.adoc]. The record has not yet been revised to follow them, and the notes say where the two differ.
+The milestones, exit criteria, open questions, risks, the other collections considered and the full list of catalog fields are in xref:mechanics.adoc[mechanics.adoc]. The notes of the discussion that shaped this MVP are in xref:notes.adoc[notes.adoc].
 
-== Summary
+[abstract]
+== Abstract
 
-Openly licensed imaging datasets sit in a Spoke Trusted Domain running ChRIS. Outside researchers sign in at the Hub, find a dataset, dispatch an existing ChRIS app to the Spoke where the data sits, and take away the result. Public data needs no data-use agreement, so this MVP avoids the chain of legal approvals that gates every MVP built on hospital data (risk R-21). A prototype is planned for March 2027, month 4 of the programme, on the Hub and Spoke that 4.2.2 delivers in month 3. The MVP opens to outside users when accounts for them exist under 4.4.1 in month 6. The {planning}/milestone-map.md[milestone map] in HARBOR-planning places "search public data, run a pipeline, log in" at month 6.
+A patient can test positive for COVID-19 while the chest radiograph shows no pneumonia. What does COVID-Net call that film? We propose to let a researcher outside the project answer that on the HARBOR Hub. The public RICORD collection holds 998 examinations of 361 patients who tested positive, each read by thoracic radiologists. The researcher runs a fixed version of COVID-Net on the eligible frontal radiographs, sees how often it calls COVID-19 within each category of radiographic appearance, then chooses a different cohort and asks again. That second question is the point. To make it possible the Hub must know which examinations belong to a release of a dataset and what its readers found in each, and ChRIS knows neither today. The same images are free to download from the archive. We will measure the time and the help each route takes, and watch which one researchers choose for a question of their own.
 
-== Question
+== A test with people who have a choice
 
-Will outside imaging researchers run their analyses on a remote Trusted Domain rather than download the data and install their own tools? The {planning}/brief.md[planning brief] states the test as "remote must beat download". If researchers prefer to download public data, the case for computing where the data live rests on hospital data alone, and the developer experience needs rework before the MVPs that use a hospital's Spoke.
+A researcher can get these radiographs directly from the Cancer Imaging Archive. The Hub earns its place only if changing the clinical question and running the model again is easier there than on a laptop. Public data lets us test that with researchers who are free to walk away, which hospital data never will. If they come back for a second question, HARBOR's central claim has its first evidence. If they download instead, we learn it in month 4.
 
-== Who
+== One table
 
-Outside academic imaging researchers and model developers who already work with public datasets. Recruitment runs through 2.1.1, in which NewCo identifies beta candidates and enrols beta users by month 6. The users of the March prototype are the team and a few invited collaborators.
+The application is one ChRIS already has. `pl-covidnet` packages https://doi.org/10.1038/s41598-020-76550-z[COVID-Net] as a ChRIS plugin. For one radiograph it gives three scores, for normal, pneumonia and COVID-19, and reports the highest as its call ({covidnet}/covidnet/inference.py#L84-L99[`inference.py`]). Red Hat and DarwinAI https://www.redhat.com/en/about/press-releases/darwinai-and-red-hat-team-bring-covid-net-radiography-screening-ai-hospitals-using-underlying-technology-boston-childrens-hospital[announced] their work to bring it to hospitals through ChRIS in November 2020. Its authors wrote that it was "by no means a production-ready solution".
 
-== Milestones fed
+Within a year, independent work had shown that apparently strong radiograph classifiers could rest on features unrelated to disease. A review of 62 studies found none of their models fit for clinical use (https://doi.org/10.1038/s42256-021-00307-0[Roberts and others]), and experiments showed such models learning shortcuts (https://doi.org/10.1038/s42256-021-00338-7[DeGrave and others]). Neither examined this model on this collection. That is what makes it a good exemplar: a published model whose inputs, cohorts and outputs a researcher can inspect for themselves.
 
-The exit criteria are copied from the {sheet}[HARBOR-TDD-and-Milestones-december-2026] sheet, which replaced HARBOR-SUBMISSION as the authority on 2026-12-09.
+We start with one table. Within each category of appearance that the readers assigned, how many eligible examinations does the model call COVID-19? A film read as typical of COVID-19 and a film read as negative for pneumonia come from patients who all tested positive, so the table shows how the model's call follows what is visible on the film. A researcher who sees a difference picks a new cohort and runs the same model again.
 
-[cols="1,1,1,3,4",options="header"]
+The table is a description of one model on one cohort. It does not measure false alarms, because nobody here is uninfected. It does not measure clinical accuracy, and it does not settle what the reviews raised. We say so on the page where the user runs it.
+
+The plugin also reports two scores of severity, and we leave them out. It computes them only when its call is COVID-19, and the code loads the same weights for both ({covidnet}/covidnet/inference.py#L101-L128[`inference.py`]), so they are not two measurements. The readers' grade of mild, moderate or severe can still be used to choose a cohort.
+
+== The collection
+
+A dataset for this purpose has to be three things. It has to be DICOM, because that is what hospitals hold and what HARBOR exists to compute on. It has to be one that imaging researchers know and respect. And it has to be labeled by people qualified to label it, or a user can run a model and never learn what the output means. Its terms must also let us hold a copy for others to compute on.
+
+{tcia}/midrc-ricord-1c/[MIDRC-RICORD-1c] is all of these, and it supplies both sides of the comparison: original DICOM radiographs, and independent readings tied to each examination. It is the public COVID-19 radiograph release of the RSNA International COVID-19 Open Radiology Database, published through the Cancer Imaging Archive (https://doi.org/10.1148/radiol.2021203957[Tsai and others]; https://doi.org/10.7937/91ah-v663[DOI 10.7937/91ah-v663]). The release was audited for this paper from its manifest, its clinical workbook and its annotation file. They join on the DICOM study identifier for all 998 examinations of 361 patients, in 1,241 series and 1,257 images. Every examination's patient is recorded as positive.
+
+The readings are by study and not by image, and 239 examinations hold more than one image, so we choose one frontal radiograph for each examination by a rule fixed before any inference. Readers worked blind; where at least two agreed their reading stands, and otherwise the case was adjudicated. Appearance is typical, indeterminate, atypical or negative for pneumonia. A grade of airspace disease exists only when the film is not negative for pneumonia. Where a reading is unavailable, not applicable or invalid we keep it as that, and count no examination twice.
+
+The images, readings and clinical file are under CC BY-NC 4.0. The test is a non-commercial purpose with attribution, which this use meets. The citation and the terms appear on the collection's page in the catalog and on every result a user exports.
+
+The wider MIDRC commons would be the larger prize, and its agreement forbids passing a copy to others without written permission. Asking for that permission is worth doing and does not hold up this experiment. It and the other collections we weighed are in xref:mechanics.adoc[mechanics].
+
+== The second query
+
+At the Hub a researcher opens the collection and reads what it is, who made it and what its terms allow. They run the model on every eligible examination and get the table below.
+
+.The table a researcher receives. No values are shown because none has been measured.
+[cols="3,1,2,2,2",options="header"]
 |===
-| Sheet id | Month | Prime | What it supplies to this MVP | Exit criterion, verbatim from the sheet
+| Appearance, as read | Patients | Examinations with a prediction | Called COVID-19 | Fraction
 
-| 4.2.2 | 3 | BCH | A Hub and a Spoke Trusted Domain with ChRIS job orchestration
-a| * Logging into the Hub and deploying a job to a Spoke TD provides feedback verifying successful execution of the job
-
-| 5.1.1 | 3 | UoU | The register of public datasets to onboard
-a| * A public dataset ingestion register is created
-* Each entry identifies the dataset, source, access requirements, assigned owner, scheduled ingestion, validation period, and current status
-
-| 5.6.1 | 3 | UoU | Metadata search over public data in a browser prototype
-a| * The initial public-data search index and browser prototype run using the provided instructions
-* The browser and federated queries return the expected records
-* The test confirms that patient-level data are not persisted
-* The search approach and requirements are documented
-
-| 4.4.1 | 6 | BCH | Accounts and permissions, so outside users can sign in
-a| * Hub and Spoke TD permissions support access by administrators and end users at the TD, HARBOR and Compute provider levels
-
-| 2.1.1 | 6 | NewCo | Beta users enrolled
-a| * Identify ≥25 beta user candidates to contact
-* ≥10 beta users enrolled in the platform with executed agreements
-
-| 1.1.5 | 6 | NewCo | Capability Demonstration Review V0. This is the sponsor's demo, which the same build can serve
-a| * End to End User funnels for health data participants, compute users, and service providers
-
-| 6.4.2 | 9 | BCH | A developer sandbox. Needed only once users bring their own code
-a| * All code developed in sandbox has full app software bill of materials for every third-party import
-* A fully working HARBOR app template is available in the sandbox
-* The template executes in any spoke TD associated with the cohort, any outputs created in spokes are sanitized (no original spoke data is permitted, and stdout messages are filtered) and mirrored back to hub sandbox
-* All network attempts to access the code from the Spoke are blocked
-|===
-
-The March prototype depends only on the month-3 rows. The MVP adds no engineering scope beyond these rows.
-
-These criteria are the sponsor's acceptance tests for what is built. None of them asks whether an outside user found the platform worth using; 2.1.1 counts enrolments and logins but not continued use. The user thresholds under <<Evidence>> are this MVP's own success criteria.
-
-Three of the rows fit the MVP less closely than their titles suggest.
-
-* 5.1.1 delivers a register with ingestion only scheduled. It loads no data by month 3, so the datasets for the March prototype are loaded by hand.
-* 2.1.1 requires executed agreements with each beta user. For public data, terms of use may be enough. What counts as an agreement is to be settled with NewCo.
-* 6.1.1, NewCo's workload at the Mass Open Cloud, was considered and left out. With the Hub and Spoke on Oracle OCI, it feeds this MVP only if the public data also sits at the Mass Open Cloud.
-
-== Journey
-
-. The user signs in at the Hub. Lands in xref:{root}architecture/identity/README.adoc[Identity].
-. The user finds a dataset by its metadata. Lands in xref:{root}architecture/search/README.adoc[Search and cohorts] and xref:{root}architecture/data/README.adoc[Data].
-. The user chooses an app from the existing ChRIS store. Lands in xref:{root}architecture/marketplace/README.adoc[Marketplace].
-. The Hub dispatches the app to the Spoke, which runs it on the dataset. The data does not move. Lands in xref:{root}architecture/execution/README.adoc[Execution] and xref:{root}architecture/deployment/README.adoc[Deployment].
-. The user views the result and downloads it. The download is recorded. Lands in xref:{root}architecture/security/README.adoc[Security].
-. The user runs a second app on the first app's output, then reruns the two as a saved pipeline. Lands in xref:{root}architecture/execution/README.adoc[Execution].
-
-== Scope cut
-
-Built:: A Hub Trusted Domain and a Spoke Trusted Domain on Oracle OCI, each running ChRIS. Two or three openly licensed datasets in the Spoke. Apps from the existing ChRIS store. Metadata search over the loaded datasets.
-Faked or manual:: Accounts are created by hand until 4.4.1 delivers sign-in for outside users in month 6. Datasets are chosen from the 5.1.1 register and loaded by hand. Each account's compute quota is set by hand, with no credits.
-Out:: A second Spoke and federation across Spokes. Patient data. Federated learning. Payments and the credit ledger. Users' own code, until the sandbox arrives under 6.4.2 in month 9. SafeViewer.
-
-== Architecture touched
-
-[cols="1,3,1",options="header"]
-|===
-| Chapter | What this MVP needs from it | Exists, planned or gap
-
-| Deployment | Stand up a Hub and a Spoke with ChRIS on Oracle OCI | planned, 4.2.2
-| Identity | Accounts for people outside the partner institutions | gap until 4.4.1
-| Execution | Dispatch store apps and two-app pipelines from the Hub to the Spoke | planned, 4.2.2; running an app exists in ChRIS
-| Data | Load, convert and validate the public datasets | register planned, 5.1.1; loading is a gap
-| Search | Find a dataset and its studies by metadata | planned, 5.6.1
-| Marketplace | Present the existing store apps to users | exists as the ChRIS store
-| Security | Record what each user downloads | gap
+| Typical | | | |
+| Indeterminate | | | |
+| Atypical | | | |
+| Negative for pneumonia | | | |
+| Excluded or failed, with the reason | | | |
 |===
 
-Bears on decisions: xref:{root}decisions/0004-foundation-and-chris.adoc[0004], xref:{root}decisions/0005-standup-journey.adoc[0005], xref:{root}decisions/0006-chris-profiles.adoc[0006], xref:{root}decisions/0013-local-machine-first.adoc[0013], xref:{root}decisions/0014-trusted-domain-is-the-unit.adoc[0014], xref:{root}decisions/0021-cluster-file-store.adoc[0021], xref:{root}decisions/0022-public-address.adoc[0022], xref:{root}decisions/0023-two-logins.adoc[0023].
+Looking at the row for films read as typical, they wonder whether the pattern holds among the examinations graded severe. They select that subset, run the same fixed model, and get the table again, with a list of exactly which examinations went into it. Nothing has left the Hub but two small tables.
 
-Rudolph Pienaar ruled on 2026-12-09 that 4.2.2 means two Trusted Domains, a Hub and a Spoke, both on Oracle OCI. The ruling is recorded in the HARBOR_TDD_MILESTONES repository and has no decision record here yet. The sheet's deliverable for 4.2.2 still reads "IaC repository for deploying 1 TD" and does not name OCI.
+Whether they ask a third question, and whether they ask it here, is what the MVP observes.
 
-Open design questions, each to become a decision record:
+== What ChRIS cannot yet answer
 
-. What kind of Spoke holds public data? No hospital governs it, so it may be a public Spoke with no institution behind it, with its own rules for who may run what.
-. Who may sign in? The options are open sign-up and approved accounts. How an outside user's identity relates to decisions 0007 and 0023 is not yet settled.
-. Does egress follow the real rules? The proposal is to run the real egress gate in record-only mode. The data is harmless, and the MVP then exercises the gate and produces the record of what left.
-. How do the datasets get in? The options are the Orthanc path of decision 0010 or loading straight to the file store of decision 0021. Any dataset not already in DICOM needs converting.
-. Who pays for compute, and what caps apply to each user?
-. Which datasets? Choose from the 5.1.1 register, which names NLST, ChestX-ray14, LIDC, IDC and TCIA. Their licences differ, so exclude any that require credentialed access or a data-use agreement.
+ChRIS can find an examination by its identifier, and by fields from the DICOM header such as modality and study description ({cube}/chris_backend/pacsfiles/models.py[`pacsfiles/models.py`]). It holds studies, series and files. It cannot answer the question this journey turns on: which examinations in this release did its readers call typical?
 
-== Tenets under strain
+Two things are missing. The first is membership. Nothing records that a set of studies is a named release of a dataset, from one publisher, under one license. The project's register of public datasets, milestone 5.1.1, lists such facts for people and does not connect them to the images. The second is the reading itself. `argus` can save what a user measures on an image as a DICOM structured report in that user's files ({mise}/apps/argus/docs/aegis.adoc[`aegis.adoc`]), but a finding assigned by a dataset's publisher, which a search can select on, has no home.
 
-The xref:{root}TENETS.adoc[draft tenets] are not yet agreed. This MVP bends two of them. Privacy enforced by construction is exercised only in record-only form, because the data is public. One package on every kind of site is shown on a single cloud. Both hold until the first hospital Spoke.
+Three linked records close the gap. One example shows all three.
 
-[[Evidence]]
-== Evidence
+.One examination, as the Hub would hold it.
+[cols="1,4",options="header"]
+|===
+| Record | What it says
 
-The ARPA-H acceptance bar: the Hub's URL, a login, the fixed datasets with a manifest, and at least five test cases with expected results. The test cases will go in `test-cases.adoc` and the manifest in `manifest.adoc` in this directory. Candidate cases:
+| Release
+| MIDRC-RICORD-1c, as published by the archive, with its citation, its license, and what the license allows here: computing yes, export of images no
 
-. A user signs in at the Hub with an issued account and reaches the ChRIS home page.
-. A metadata search for a stated modality and body part returns the study count given in the manifest.
-. A stated app dispatched from the Hub runs on a stated study in the Spoke and produces output whose checksum matches the expected value.
-. A two-app pipeline run on a stated study produces the expected result.
-. A user's download of a result appears in the egress record with the user, the time and the file.
+| Membership
+| This release contains this study, these series, and this image chosen for inference. Every member is listed, labeled or not
 
-User evidence: sessions are logged, and each user is interviewed after first use. Proposed thresholds, to be agreed before the MVP is shown: at least ten outside users each complete a run without help, and the median time from sign-in to first result is shorter than the time to download the same dataset and set up the same tool, measured as a baseline by the team.
+| Reading
+| For this study: appearance, typical; grade, severe. Assigned by the release's readers, by agreement of at least two. From this release
+|===
 
-== Risks and dependencies
+A fourth record is kept apart from these: what a model said. A prediction names the image, the exact model and the run that produced it, and is never mixed with a reader's finding. The cohort, the conversion from DICOM, the model and the rules for exclusion are frozen with every result, so a table can be produced again.
 
-* The prototype moves if 4.2.2 slips past month 3.
-* No milestone loads public data by month 3, so the March prototype carries the loading by hand.
-* Staffing starts in month 2 (R-20), and subawards can follow the notice of award by one to three months, so subcontracted work on the Trusted Domains may not be staffed by March.
-* A dataset's licence may restrict redistribution or require credentialed access.
-* Compute open to outside users invites abuse without per-user caps.
-* Hospital legal approvals (R-21) do not apply, because the data is public.
+The rest already exists. `mise` has a cohort, which takes the result of a query or a saved list and makes a run over the chosen paths ({mise}/packages/brasa/src/builtins/res/gather.ts[`gather.ts`]). The new work is a query on readings that yields those paths. The images are not copied into a user's space. A chain that converts DICOM to JPEG and passes it to `pl-covidnet` is already published as a ChRIS pipeline (https://github.com/FNNDSC/chris-plugins/blob/177e77e/pipelines/covidnet_full_with_joins.yml[`covidnet_full_with_joins.yml`]).
 
-== Outcome
+== What must be built
 
-Not yet reached.
+Before anything is scheduled, the engineers take one examination with several images from the archive through conversion, inference and the join to its reading, and then do the same signed in as an invited user. That run answers what reading code cannot: whether the published container still works, whether the frontal view is chosen and windowed correctly, how long a film takes, and what an invitee's account can see. The plugin restores its model for each image, so we promise no speed until it is measured. The address its build fetches model weights from failed with an expired certificate when tried, so the working container and its weights are pinned first.
+
+.The work beyond the Hub, in person-weeks. Estimates from reading the code, to be revised after the first run.
+[cols="3,6,1",options="header"]
+|===
+| Work | What is built | Weeks
+
+| First run | One examination end to end, as an engineer and as an invitee | 1
+| Load the release | A script that fetches, checks and stores it, with every series registered | 1
+| Release and membership | The two records, and the collection's page in `argus` | 2 to 3
+| Readings | The record, a loader for this release's annotation file, and a query that selects on a reading | 3
+| Cohort from a query | The existing cohort, filled from that query | 1
+| Model | The existing chain, pinned and checked against reference films | 1 to 2
+| Table | A plugin that joins calls to readings and writes the table, with exclusions | 1
+| Invited users | Accounts by hand, a check of what each may see and retrieve, and a test that their jobs leave sign-in responsive | 1
+|===
+
+That is 11 to 13 person-weeks. The rule for an MVP is that it adds no work beyond the milestones it feeds, and this one does. The data and search milestones, 5.1.1 and 5.6.1, pay for a register and a search of metadata; they do not commit to these records in full, and nothing pays for the model and the table. So the team has a choice to make openly. It can resource the work. Or it can start smaller: load the release by script, freeze one manifest, answer the reading query from a local file, and run the existing chain. That version shows the second query to invited users and defers the catalog.
+
+March is a pilot for the team and invited users. Accounts for outsiders at large arrive with milestone 4.4.1 in month 6.
+
+The discussion that shaped this MVP asked that a user be able to start a training run. This first release tests choosing a cohort and running a model, and training is a separate decision. This collection alone could not train a detector of infection, since every patient in it is positive.
+
+== How we will know
+
+We invite researchers from outside the project who already analyze chest radiographs. Each starts from the same clinical question, the same release, the same eligible cohort and the same model, once at the Hub and once on their own system. The comparison is a fair one: the archive's copy at the https://portal.imaging.datacommons.cancer.gov/explore/filters/?collection_id=midrc_ricord_1c[Imaging Data Commons] can be fetched by patient, study or a list of the researcher's own, so they need download no more than the cohort. Half try the Hub first and half their own system. We time three things apart: setting up, reaching the first correct table, and repeating the analysis on a new cohort. We record every request for help and every failure.
+
+Then each researcher is given a new question about a cohort and chooses where to answer it. We report that choice with the times, for everyone who started and not only those who finished.
+
+What the Hub offers against a capable researcher with the same data is narrow and specific: the reading, the version of the model and the result travel together through the second query, with no joining by hand. That is the advantage under test. Ten volunteers in a March pilot can show whether it is real enough to guide the next design, and cannot show how widely it holds.
+
+== Limits
+
+This experiment runs at the Hub at Oracle, which holds the collection and runs the analyses. The Spoke built in month 3 and the job sent to it are tested apart, under milestone 4.2.2. The pilot measures one researcher's work at one site.
+
+Two things are unknown until the first run: whether the chosen checkpoint executes on this release, and how long it takes. One is unknown until someone traces it: which images the checkpoint was trained on. A later release of the model's training set drew on RICORD, which does not show that this checkpoint of 2020 did. We identify its training sources before reading the table as a test on unseen data. If overlap cannot be excluded, the table describes how the model behaves on these studies and claims no more.
+
+== Conclusion
+
+The first table tells a researcher how COVID-Net responds to what radiologists saw on the film. The second analysis tells us whether that researcher chose the Hub again. That choice is the reason to build this MVP. The records it requires, of what a release contains and what its readers found, serve every dataset that follows, whichever way the researchers choose.
