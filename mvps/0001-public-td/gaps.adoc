@@ -1,0 +1,74 @@
+= MVP 0001: gaps
+ifndef::root[:root: ../../]
+:cube: https://github.com/FNNDSC/ChRIS_ultron_backEnd/blob/8e14defa61a1104e0f346bf72af313ce1986916f
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/a15d4951f285c7f4011327492a015ede9a4d2881
+
+This file lists what ChRIS and `mise` cannot yet do that the MVP needs, the options for each gap, and the engineering time each option asks for. The times are estimates in person-weeks made from reading the code. None has been tested, and each is revised when the tests in xref:datasets-and-apps.adoc[datasets-and-apps.adoc] are done.
+
+== Search and gathering a cohort
+
+This is the largest gap. ChRIS finds a study by its identifier and by fields of the DICOM header such as modality and study description ({cube}/chris_backend/pacsfiles/models.py[`pacsfiles/models.py`]). It cannot search what a collection's publisher recorded beside the images: a diagnosis, a reader's finding, an outcome. It does not record that a set of studies is one named collection under one license.
+
+.Three ways to close the gap.
+[cols="3,6,1",options="header"]
+|===
+| Option | What a user gets | Weeks
+
+| Headers only
+| Search on what the DICOM headers hold, as ChRIS does now. The collection is chosen so that its headers are worth searching. No new work, and the collection's own labels cannot be searched
+| 0
+
+| Labels in a side table
+| The publisher's labels are loaded into one table keyed by study. A query on a label returns the paths of the matching studies, and the existing cohort in `mise` ({mise}/packages/brasa/src/builtins/res/gather.ts[`gather.ts`]) runs over them. The table is specific to each collection and has no page of its own
+| 3 to 4
+
+| Catalog records
+| Three linked records: a release with its license and terms, the membership of every study in it, and the readings its publisher assigned. A page for each collection. This is what the data and search milestones, 5.1.1 and 5.6.1, need in the end. The fields are listed in xref:mechanics.adoc[mechanics.adoc]
+| 6 to 7
+|===
+
+The estimate for the side table is for one fixed release of one collection, with one label for each study in a file a program can read, and one interface. It includes checking each identifier against the studies held, handling labels that match nothing or match twice, resolving a study to the series paths that a cohort is made of, a query an invited user is allowed to run, and a test that a known cohort comes back the same. Labels for each image, several readers' labels, masks, and further collections are each estimated apart. A script over a label file that is already clean and joined is a smaller task.
+
+The side table is not wasted if the catalog follows. Its loader and its query carry over.
+
+== Running over a cohort
+
+A user expects one result for each study gathered. At the revision of `mise` read for this file, the step that processes a gathered cohort runs the named pipeline once over all of the cohort's folders ({mise}/packages/brasa/src/builtins/res/gather.process.ts[`gather.process.ts`]). It does not start one run for each study. Whether a given pipeline then yields a separate result for each study depends on the pipeline. The first version is accepted only when two different studies in one cohort give two results, each traceable to its study. If the pipeline does not do that, starting one run for each study is new work, not yet estimated.
+
+== Viewing a cohort
+
+Part of this exists. In `argus` the gathered cohort is listed, and a member that has been fetched opens in the viewer; one that has not offers to be fetched ({mise}/apps/argus/src/features/gather/panel.ts[`panel.ts`]). The current cohort is restored when `argus` starts, and a cohort can be saved under a name. What was not found is a way to reopen a named cohort as a list of its studies, or to step from one study to the next. The list is of series, and its study column is a description, not a stable identifier. The missing work is grouping by study and reopening a named cohort, estimated at half a week to one week.
+
+No application on ChRIS writes DICOM SEG, so a segmentation cannot be laid over its image in a DICOM viewer. The FastSurfer pipeline works around this by rendering overlay images. A general writer of DICOM SEG is estimated at two weeks and is not needed for a first version.
+
+== Applications
+
+The applications that would serve were built between 2020 and 2024 and have not been run since on the platform as it now stands. One cannot be rebuilt. Before any is shown to a user its image is pulled, pinned by digest and copied to a registry the project controls. Estimated at two days for each application.
+
+ChRIS has no TotalSegmentator plugin. Writing one is estimated at two weeks.
+
+The training application ships no weights and reads no DICOM. The routes and their costs are in xref:datasets-and-apps.adoc[datasets-and-apps.adoc].
+
+== Compute
+
+An application runs only if the tenancy has a worker large enough for what its descriptor asks. The published FastSurfer plugin, version 1.4.0, asks for 16 CPUs and 16 GB of memory and sets its GPU limit to zero (https://github.com/FNNDSC/chris-plugins/blob/177e77e945fccb789cc96d87c184da862cce85fc/plugins/pl-fastsurfer_inference.json#L15-L18[descriptor]). It cannot be scheduled on a worker of eight CPUs, and a GPU elsewhere in the tenancy does not help it. Its authors' figures of about a minute a scan on a GPU and about 90 minutes without are for one scan on their machines, and say nothing of a cohort on the Hub. Training needs a GPU that ChRIS can schedule onto, and whether the tenancy has one is not established.
+
+== Loading a collection
+
+How fast ChRIS registers DICOM files has not been measured for collections of this size. A few hundred studies is expected to be manageable and a few thousand is unknown. A trial load of 200 studies records the bytes, the number of instances, the time to register and index them, and the storage left. The load is a script that fetches, verifies and registers the files, estimated at one week including the measurement.
+
+== Moving to the Hub built from code
+
+The first version runs on a Trusted Domain Hub stood up by hand. When the infrastructure code of milestone 4.2.2 is ready, the collections, applications, accounts and saved cohorts are loaded again on the Hub it builds, and the recorded run is repeated there. Estimated at one week, and it belongs to this MVP and not to the milestone.
+
+== Accounts
+
+Single sign-on is out of scope. Accounts are made by hand for the team and for invited users. What an invited user can see and retrieve is checked once before the first invitation, estimated at two days. Accounts for outside users at large arrive with milestone 4.4.1 in month 6.
+
+== Measuring use
+
+The value of the MVP rests on showing that users prefer to work on the platform. That needs a record of who ran what and when, and whether they came back. ChRIS records each job with its owner. A report drawn from those records is estimated at three days. A comparison with the same work done off the platform needs test users and a protocol, and is a stretch goal.
+
+== Which interface
+
+A user can reach ChRIS through the existing web interface or through `argus` in `mise`. `argus` has the gathered cohort and the viewer together. The January version uses whichever shows search, the viewer and a pipeline run today with no new work. Which that is has not been settled and is part of the first test.

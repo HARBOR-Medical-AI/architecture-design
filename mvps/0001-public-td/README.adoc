@@ -1,149 +1,142 @@
-= MVP 0001: Compute at the Hub, or download? A test on public data
+= MVP 0001: Computing on the platform, tested on public data
 ifndef::root[:root: ../../]
 :status: designing
 :opened: 2026-12-15
 :feeds: 4.2.2, 5.1.1, 5.6.1, 4.4.1
-:prototype: March 2027 (month 4)
+:prototype: mid January 2027 for a first version, March 2027 for the full one
 :owner: unassigned
-:here: https://github.com/HARBOR-Medical-AI/architecture-design/blob/main/mvps/0001-public-td
-:cube: https://github.com/FNNDSC/ChRIS_ultron_backEnd/blob/8e14defa61a1104e0f346bf72af313ce1986916f
-:mise: https://github.com/HARBOR-Medical-AI/mise/blob/a15d4951f285c7f4011327492a015ede9a4d2881
-:tcia: https://www.cancerimagingarchive.net/collection
-:covidnet: https://github.com/FNNDSC/pl-covidnet/blob/e8f5cd3cb9c85c2d4a49a1b8a55b76f5978843a4
 
 Status: *{status}*. Prototype: {prototype}. Feeds {feeds}.
-
-The milestones, exit criteria, open questions, risks, the other collections considered, the detail of the exemplar and the full list of catalog fields are in xref:mechanics.adoc[mechanics.adoc]. The notes of the discussion that shaped this MVP are in xref:notes.adoc[notes.adoc].
 
 [abstract]
 == Abstract
 
-HARBOR rests on one claim: a researcher is better off sending an analysis to the data than bringing the data home. Hospital data cannot test that claim, because nobody is allowed to bring it home. Public data can, because anyone may download it. We propose to put a public collection of medical images in the HARBOR Hub, with its expert labels and an application that runs on it, and to ask outside researchers to answer the same question twice: once at the Hub, and once the way they work today, by downloading. We measure the time and the help each route takes, and then watch which route they choose for a question of their own. The collection and the application are exemplars, chosen because they are ready. The result we want is the comparison.
+HARBOR relies on several core tenets, one of which is that the experience of computing _on_ the platform is better than _outside_ the platform. In fact, for most of the expected HARBOR use cases (federated and distributed computing), _on platform_ computing is the only available context, since users are in general unable to download data from a participating provider. One interesting edge case, however, tests the HARBOR experience against a more conventional local-first workflow. This is the case of publicly available data that a user could, in theory, already download. We propose to provision a HARBOR Trusted Domain Hub with a selection of publicly available data, deployed on a tenancy with access to compute, and with a set of curated applications already available for analysis. Moreover, the user could also use _on platform_ tools for application development; full measurement of that case is a separate proposed MVP. Here our scope is to rapidly deploy a fully functional _test_ Trusted Domain. Many core features (single sign-on, hardened security and others) are not deployed and are out of scope. The focus here is to demonstrate the utility of the simplest _on platform_ computing experience. Stretch goals include qualitative comparisons from test users in discovering and running applications within the HARBOR platform against performing the same workflow wholly _off platform_, that is, a local download of data from its upstream source and an analysis run on that data. An additional stretch goal is to provision a typical data-specific ML training application and subsequent inference.
 
-== The claim under test
+== Why it is worth doing
 
-Every later MVP runs on hospital data, where the researcher has no alternative to computing in place. Use of the system there shows that it works. It does not show that anyone prefers it. A researcher who would have downloaded the data if allowed is a reluctant user, and a platform built for reluctant users is built on a guess.
+Hospital data will not tell us whether users like the platform, because they have nowhere else to work on it. Public data will. A user who could have downloaded the images and chose to stay has shown a preference, and a preference can be measured.
 
-Public data removes the guess. The images are free to take, so a researcher who stays at the Hub has chosen it. If they stay, the central claim has its first evidence, from people who could have walked away. If they download, we learn in month 4 what the Hub fails to offer, while there is still time to change it.
+That measurement is where thinking about a price can start. If work on the platform is preferred to work off it, HARBOR offers more than access to data it has gathered: it offers a better way to work. If the preference is not there, we learn it early, on data that costs nothing to obtain, and know what to improve.
 
-The MVP runs in the Hub alone. The Hub holds the public collection and runs the analyses on it. No Spoke takes part and nothing is federated.
+The research platforms funded by the NIH do not settle the matter. The All of Us Researcher Workbench does not let participant-level data leave, and the N3C Data Enclave releases only reviewed summaries, so use of them shows that the data is wanted and says nothing about preference. AnVIL allows download, and reports both analysis on its platform and wide use of institutions' own computers: in a voluntary poll of 50 of its community in 2024, 35 said they used their institution's cluster, among other answers they could give (https://doi.org/10.12688/f1000research.173844.2[poll]). Those observations do not establish what an imaging researcher would choose for the same task on public data, or what they would pay. This MVP is a first step toward finding out.
 
-== What downloading costs
+Experience with those platforms suggests that computing in place wins where the data is too large to move, where a curated application saves real labor, or where someone else pays for the compute. A small collection with a weak application has none of the three. The choice of collection and application is therefore the business question as much as the engineering one.
 
-Downloading the files is the easy part. The collection we propose is about 12 GB, and a researcher on a good connection has it the same day. The work comes after.
+The project's xref:{root}contrib/value-prop.adoc[statement of value] lists what the long-term offering gives each kind of participant. The table repeats it and says what this MVP shows of each entry.
 
-The files arrive as DICOM, and most models do not read DICOM, so the researcher converts them. The labels arrive apart from the images, in a spreadsheet or a file of annotations, so the researcher joins the two by study identifier and checks the join. The model has to be found, its weights fetched, its container built or its dependencies installed, and a machine with enough memory found to run it. Then the researcher runs it, and writes down, if careful, which files went in and which version of the model produced the result.
-
-All of that is setup, and a capable researcher gets through it. The cost that matters comes with the second question. A new cohort means a new selection from the labels, a new list of files, another run, and another record to keep. By the third question the researcher is maintaining a small private system.
-
-== What the Hub offers instead
-
-At the Hub the setup has been done once, by us, for everyone. The collection is loaded and converted. Its labels are stored with the images and can be searched. The application is installed and pinned to a version. Compute is attached.
-
-A researcher signs in, opens the collection, and reads what it is, who made it and what its terms allow. They choose a cohort by label, run the application on it, and get a result. Then they change the cohort and run it again. The second question costs a new selection and a wait. The Hub records the cohort, the version of the application and the result together, so the analysis can be repeated or handed to a colleague without notes.
-
-That is the whole offer: the second question is cheap, and the record keeps itself. It is a narrow advantage against a capable researcher, and we would rather test a narrow claim honestly than a broad one loosely. The same motion, choosing a cohort by label and running a pinned application where the data lives, is what a researcher will do on hospital data, where it is the only motion available.
-
-== The exemplar
-
-The comparison needs a real collection and a real application, or researchers will not take it seriously. The choice is secondary to the comparison, and it still has to be a good one.
-
-A collection for this purpose has to be three things. It has to be DICOM, because that is what hospitals hold and what HARBOR exists to compute on. It has to be one that imaging researchers know and respect. And it has to be labeled by people qualified to label it, or a user can run a model and never learn what the output means. Its terms must also let us hold a copy for others to compute on.
-
-We propose {tcia}/midrc-ricord-1c/[MIDRC-RICORD-1c], the public chest radiograph release of the RSNA International COVID-19 Open Radiology Database (https://doi.org/10.1148/radiol.2021203957[Tsai and others]; https://doi.org/10.7937/91ah-v663[DOI 10.7937/91ah-v663]). It holds 998 examinations of 361 patients in original DICOM. Thoracic radiologists read each examination and recorded its appearance as typical, indeterminate, atypical or negative for pneumonia, with a grade of mild, moderate or severe. It is under CC BY-NC 4.0, which permits what we intend.
-
-The application is `pl-covidnet`, which packages https://doi.org/10.1038/s41598-020-76550-z[COVID-Net] as a ChRIS plugin. For one radiograph it reports a call of normal, pneumonia or COVID-19 ({covidnet}/covidnet/inference.py#L84-L99[`inference.py`]). ChRIS already has it, and a pipeline that converts DICOM and feeds it is already published (https://github.com/FNNDSC/chris-plugins/blob/177e77e/pipelines/covidnet_full_with_joins.yml[`covidnet_full_with_joins.yml`]).
-
-Together they give a researcher a question worth asking twice. Within each appearance the readers assigned, how often does the model call COVID-19? The answer is one small table. A researcher who sees something in it picks a different cohort, say the examinations graded severe, and asks again.
-
-.The table a researcher receives. No values are shown because none has been measured.
-[cols="3,1,2,2,2",options="header"]
+.The value of the long-term offering, and what this MVP shows of it.
+[cols="1,5,5",options="header"]
 |===
-| Appearance, as read | Patients | Examinations with a prediction | Called COVID-19 | Fraction
+| ID | Value | What this MVP shows
 
-| Typical | | | |
-| Indeterminate | | | |
-| Atypical | | | |
-| Negative for pneumonia | | | |
-| Excluded or failed, with the reason | | | |
-|===
+| 1
+| A multi-sided marketplace with participation by data aggregators, service providers, hospitals and app developers, competing and collaborating to bring diverse offerings to it.
+| Nothing. It has one operator and one kind of participant
 
-The table describes one model on one cohort. Every patient in the release tested positive, so it measures neither false alarms nor clinical accuracy, and the page where a user runs it says so. The MVP does not set out to evaluate COVID-Net. It needs an application whose output a researcher can set against expert labels, and this one is at hand. Another labeled DICOM collection with a matching application would serve the same test, and xref:mechanics.adoc[mechanics] lists the ones we weighed.
+| 2a
+| For data users: access to large amounts of diverse data.
+| Little at first, with one collection of a few hundred studies. More as collections are added
 
-== What ChRIS cannot yet do
+| 2b
+| For data users: access to compute co-located with the data, reducing the cost of moving data, storing it and obtaining compute.
+| This is the heart of the MVP. It is the one value where a user has an alternative, so the one where preference can be measured
 
-The offer depends on one step that ChRIS cannot perform today: choosing a cohort by label. ChRIS can find an examination by its identifier and by fields from the DICOM header, such as modality and study description ({cube}/chris_backend/pacsfiles/models.py[`pacsfiles/models.py`]). It holds studies, series and files. It cannot answer "which examinations in this collection did the readers call typical?", and without that answer the researcher is back to joining a spreadsheet by hand, which is the cost the Hub was meant to remove.
+| 2c
+| For data users: a reduced burden of cleaning and annotation.
+| Only once a collection's labels can be searched, which the first version does not do
 
-Two things are missing, and both are general. Neither is particular to COVID or to this collection.
+| 2d
+| For data users: a reduced burden for computing on sensitive data.
+| Nothing. The data is public
 
-The first is a catalog that knows what a dataset contains. Nothing in ChRIS records that a set of studies is a named release, from one publisher, under one license. The project's register of public datasets, milestone 5.1.1, lists such facts for people to read and does not connect them to the images.
+| 2e
+| For data users: rich tooling and services for developing models.
+| The curated applications, and the training run that is a stretch goal
 
-The second is a label attached to an image or a study that a search can select on. `argus` can save what a user measures on an image as a DICOM structured report in that user's files ({mise}/apps/argus/docs/aegis.adoc[`aegis.adoc`]). A finding assigned by a dataset's publisher, in the simplest case "this examination is normal, this one is not", has no home.
+| 3
+| For data providers: not filled in.
+| A hospital can see what researchers will see on its data
 
-Three linked records close the gap. One example shows all three.
-
-.One examination, as the Hub would hold it.
-[cols="1,4",options="header"]
-|===
-| Record | What it says
-
-| Release
-| The collection as published, with its citation, its license, and what the license allows here: computing yes, export of images no
-
-| Membership
-| This release contains this study, these series, and this image chosen for the application. Every member is listed, labeled or not
-
-| Reading
-| For this study: appearance, typical; grade, severe. Assigned by the release's readers. From this release
+| 4
+| For service providers: not filled in.
+| Nothing
 |===
 
-A fourth record is kept apart from these: what an application said. A prediction names the image, the exact application and the run that produced it, and is never mixed with a reader's finding.
+What the MVP leaves behind is something a prospective customer can use on the first day, while access to hospital data waits on agreements that take months. A hospital sees what researchers will see on its data. A researcher gets a result with nothing installed.
 
-The rest exists. `mise` has a cohort, which takes the result of a query or a saved list and makes a run over the chosen paths ({mise}/packages/brasa/src/builtins/res/gather.ts[`gather.ts`]). The new work is a query on readings that yields those paths.
+== What a user does
 
-These records are the MVP's lasting product. Every dataset HARBOR holds afterward, public or hospital, needs the same three.
+A user signs in to the Trusted Domain Hub and does four things.
 
-== What must be built
+. Searches a public collection and gathers a cohort from it.
+. Looks at the images of that cohort in the viewer.
+. Runs a curated application on the cohort.
+. Retrieves the results.
 
-Before anything is scheduled, the engineers take one examination from the archive through conversion, the application and the join to its reading, and then do the same signed in as an invited user. That run answers what reading code cannot: whether the published container still works, how long a film takes, and what an invitee's account can see.
+Then the user changes the cohort and runs it again. The second pass is where the platform should be plainly easier than a download, since nothing has to be fetched, converted, installed or tracked by hand.
 
-.The work beyond the Hub, in person-weeks. Estimates from reading the code, to be revised after the first run.
-[cols="3,6,1",options="header"]
+== What ships when
+
+A first version has been asked for by mid January. The full plan, with its assumptions and effort, is in xref:delivery.adoc[delivery.adoc].
+
+[cols="1,5,3",options="header"]
 |===
-| Work | What is built | Weeks
+| When | What a user can do | What exists to show
 
-| First run | One examination end to end, as an engineer and as an invitee | 1
-| Load the release | A script that fetches, checks and stores it, with every series registered | 1
-| Release and membership | The two records, and the collection's page in `argus` | 2 to 3
-| Readings | The record, a loader for this release's annotation file, and a query that selects on a reading | 3
-| Cohort from a query | The existing cohort, filled from that query | 1
-| Application | The existing chain, pinned and checked against reference films | 1 to 2
-| Table | A plugin that joins calls to readings and writes the table, with exclusions | 1
-| Invited users | Accounts by hand, a check of what each may see and retrieve, and a test that their jobs leave sign-in responsive | 1
+| Mid January
+| Search one collection of a few hundred studies by DICOM header, view a series, run one existing pipeline, retrieve the result. Team only, on a Trusted Domain Hub stood up by hand
+| A recorded walk through the four steps
+
+| End of February
+| The same on a few thousand studies, with a cohort saved and run again, a second application, and a training run if a GPU is present. Invited users from outside
+| A system an invited user can sign in to
+
+| End of March
+| Search one collection by the labels its publisher assigned, on a Trusted Domain Hub built from the infrastructure code. Stretch: training on a DICOM collection
+| Search by label on the Hub that the code builds. Stretch: measured use and a comparison with downloading
 |===
 
-That is 11 to 13 person-weeks. About half of it, the catalog records and the query on readings, is work the platform needs whatever this MVP finds. The rule for an MVP is that it adds no work beyond the milestones it feeds, and this one does. The data and search milestones, 5.1.1 and 5.6.1, pay for a register and a search of metadata; they do not commit to these records in full, and nothing pays for the application and the table. So the team has a choice to make openly. It can resource the work. Or it can start smaller: load the release by script, freeze one manifest, answer the reading query from a local file, and run the existing chain. That version still puts the comparison in front of invited users and defers the catalog.
+The table assumes one engineer on this MVP and no building time from the chief architect, who is committed to the architecture and to the infrastructure code of milestone 4.2.2. That engineer has not been named and would have to be at work now. On that assumption January is conditional: it is delivered if one pairing of collection and application passes its test in the first week, and it has nothing to spare. February and March each hold more than one engineer can do. The comparison with downloading, which is the evidence the argument above needs, is a stretch item at the end of the plan and the first to slip.
 
-March is a pilot for the team and invited users. Accounts for outsiders at large arrive with milestone 4.4.1 in month 6. The discussion that shaped this MVP asked that a user be able to start a training run. This first release tests choosing a cohort and running an application, and training is a separate decision.
+== The open decision: collection and application
 
-== How we will know
+No collection has been chosen, and the choice decides whether the MVP persuades. A collection must be DICOM, large enough to make search worth doing, searchable from its DICOM headers, licensed so that we may hold a copy, and known to researchers. For training it must carry expert labels. An application must run today, take those images, and give a result a person can see and check. The two are chosen together. The survey is in xref:datasets-and-apps.adoc[datasets-and-apps.adoc].
 
-We invite researchers from outside the project who already analyze chest radiographs. Each starts from the same question, the same release, the same cohort and the same application, once at the Hub and once on their own system. The comparison is a fair one: the archive's copy at the https://portal.imaging.datacommons.cancer.gov/explore/filters/?collection_id=midrc_ricord_1c[Imaging Data Commons] can be fetched by patient, study or a list of the researcher's own, so they need download no more than the cohort. Half try the Hub first and half their own system.
+Three pairings are worth a test.
 
-We time three things apart: setting up, reaching the first correct table, and repeating the analysis on a new cohort. We record every request for help and every failure. The third time is the one the Hub is built to win.
+* *Brain MR with FastSurfer or FreeSurfer.* The best application: a published ChRIS pipeline goes from DICOM to a labeled overlay and a table of volumes. The data does not meet it on DICOM. The open DICOM brain collections are of tumors, which these applications handle poorly. The open collections of healthy brains, one of 928 subjects with published FreeSurfer results to compare against, are NIfTI. This pairing needs a ruling on whether the DICOM requirement holds.
+* *Chest CT from the National Lung Screening Trial with a new TotalSegmentator plugin.* The strongest DICOM collection, with 73,116 studies and published segmentations to compare against. It needs an application ChRIS does not have, estimated at two weeks.
+* *Chest radiographs with COVID-Net.* Published with its weights inside and not yet run by us. The collection is small, at 998 studies, the model dates from 2020, and the result is a score with nothing to look at. A fallback.
 
-Then each researcher is given a new question about a cohort and chooses where to answer it. We report that choice with the times, for everyone who started and not only those who finished. A researcher who chooses to download tells us why, and that answer is worth as much to the design as a researcher who stays.
+For training, `pl-monai_spleenseg` is the one candidate on ChRIS. It trains on its own small collection with little work, provided a GPU is present. Training it on a DICOM collection is two to three weeks more.
 
-Ten volunteers in a March pilot can show whether the advantage is real enough to guide the next design. They cannot show how widely it holds.
+Five short tests, of a day or two each, replace these estimates with facts. They are the first week of work and are listed in the survey.
+
+== Gaps
+
+The platform cannot yet do several things this MVP needs. Each is scoped, with options and time, in xref:gaps.adoc[gaps.adoc].
+
+* *Search.* ChRIS searches DICOM headers only. It cannot search a publisher's labels, and does not know that a set of studies is one collection. Three options, from no work to seven weeks.
+* *Running over a cohort.* The existing step runs a pipeline once over the whole cohort. One result for each study has to be shown, and may be new work.
+* *Viewing a cohort.* `argus` lists a gathered cohort and opens its series. Reopening a saved cohort as a list of studies is missing.
+* *Applications.* Built between 2020 and 2024, not run since, and one cannot be rebuilt. Each is pinned before use.
+* *Compute.* The brain application asks for a worker of 16 CPUs. Whether the tenancy has one, or a GPU for training, is not established.
+* *Loading.* The rate at which ChRIS takes in a large collection has not been measured.
+* *Measuring use.* The report that shows who ran what, and who came back, does not exist.
 
 == Limits
 
-The collection is small. At 12 GB the download is no burden, so this test cannot show the advantage the Hub has when a collection is too large to move. It tests the harder case for the Hub, where only the work after the download is saved.
+This is a test deployment. It has no single sign-on and no hardened security, and holds only public data.
 
-The pilot measures one researcher's work at one site. The Spoke built in month 3, and the job sent to it from the Hub, are tested apart under milestone 4.2.2.
+It runs in one Trusted Domain Hub. No Spoke takes part and nothing is federated. The Spoke of milestone 4.2.2 is built and tested apart.
 
-Whether the pinned application runs on this release, and how fast, is unknown until the first run. Those and the other unknowns of the exemplar are in xref:mechanics.adoc[mechanics].
+Every estimate here was made from reading code and publishers' pages. No application has been run and no collection has been loaded.
 
-== Conclusion
+== Further reading
 
-The question this MVP answers is whether a researcher with a free choice computes at the Hub or downloads. The collection and the application give that choice something real to turn on. Whichever way the researchers go, HARBOR leaves with a measured answer to its central claim and with the catalog records that every later dataset needs.
+* xref:datasets-and-apps.adoc[Collections and applications]: requirements, the survey, pairings, training, and the tests.
+* xref:gaps.adoc[Gaps]: what is missing, options and time for each.
+* xref:delivery.adoc[Delivery]: scope by date, effort and assumptions.
+* xref:mechanics.adoc[Mechanics]: milestones, exit criteria, open questions and risks. Written when one chest radiograph collection was the plan, and not yet revised.
+* xref:notes.adoc[Notes] of the discussion that shaped this MVP.

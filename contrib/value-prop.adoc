@@ -1,0 +1,35 @@
+= Value of the long-term offering
+// Written by Orran and sent to Rudolph Pienaar, who added it here on 2026-12-16.
+// Formatting cleaned on entry; the wording of each value is the author's.
+
+[cols="1,9",options="header"]
+|===
+| ID | Value
+
+| 1
+| A multi-sided marketplace with participation by data aggregators, service providers, hospitals and app developers, competing and collaborating to bring diverse offerings to it.
+
+| 2
+| *For data users*
+
+| 2a
+| Access to large amounts of diverse data.
+
+| 2b
+| Access to compute co-located with the data, reducing the cost of moving data, storing it and obtaining compute.
+
+| 2c
+| A reduced burden of cleaning and annotation.
+
+| 2d
+| A reduced burden for computing on sensitive data.
+
+| 2e
+| Rich tooling and services for developing models.
+
+| 3
+| *For data providers:* not filled in.
+
+| 4
+| *For service providers:* not filled in.
+|===
