@@ -101,8 +101,8 @@ The project's xref:{root}contrib/value-prop.adoc[statement of value] lists what 
 | A hospital can see what researchers will see on its data
 
 | 4
-| For service providers: not filled in.
-| Nothing
+| For service providers
+| N/A
 |===
 
 What the MVP leaves behind is something a prospective customer can use on the first day, while access to hospital data waits on agreements that take months. A hospital sees what researchers will see on its data. A researcher gets a result with nothing installed.
