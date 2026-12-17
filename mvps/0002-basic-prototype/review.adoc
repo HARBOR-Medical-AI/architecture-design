@@ -17,6 +17,20 @@ What do "counts, metrics, and a similarity search" hold?:: Each could be read se
 
 How are the pathologists' labels used?:: The description collects them in step 5. The detail document uses them to train and score the classifier.
 
+=== Purposes the prototype could serve
+
+The same steps and components could answer more than one question. These are suggestions for what a run could be for, each small enough for a first prototype.
+
+Similar slides:: A researcher uploads one slide and gets back the slides in the collection most like it. This would suit the "Upload data" step and the similarity search the description already names.
+
+Search by description:: A researcher types a description, such as a tissue type or a finding, and gets back the regions of slides that match. MedSigLIP pairs images with text, so the same embeddings could serve ({medsiglip-card}[model card]).
+
+A classifier from a few labels:: Pathologists label a small set of slides, a classifier is trained on the embeddings, and labels held back from training measure how well it predicts the rest. This would put the labels of step 5 to use and give a score to report.
+
+A summary of a cohort:: A researcher gets counts and a summary of a cohort, to judge whether it is large and varied enough for a study. This would be the lightest to build, since it needs no embeddings.
+
+The detail document works the third through as its example, because it gives a number as its answer and runs as one batch. The others could follow on the same pipeline, and the choice is the prototype author's.
+
 == The run
 
 What starts a run, and what carries it from step to step?:: The detail document suggests one request from the portal to ChRIS, and a registered ChRIS pipeline that runs every step after that.
