@@ -223,6 +223,7 @@ Every estimate here was made from reading code and publishers' pages. No applica
 * xref:gaps.adoc[Gaps]: what is missing, options and time for each.
 * xref:delivery.adoc[Delivery]: scope by date, effort and assumptions.
 * xref:mechanics.adoc[Mechanics]: milestones, exit criteria, open questions and risks. Written when one chest radiograph collection was the plan, and not yet revised.
+* xref:{root}contrib/value-prop.adoc[value propositions] lists of hypothesis on the value proposition the long-term offering gives each kind of participant.
 * xref:notes.adoc[Notes] of the discussion that shaped this MVP.
 
 ifndef::backend-docbook5[]
