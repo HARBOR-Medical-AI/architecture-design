@@ -1,0 +1,32 @@
+# Machine-readable licensing per the REUSE specification, https://reuse.software/.
+# Full texts are under LICENSES/. Verify with: make reuse
+version = 1
+
+# The documents: AsciiDoc and Markdown sources, bibliography, citation
+# metadata, and chapter figures. Everything not matched by a later block.
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The HARBOR Team"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# The code: build system, scripts, output templates, CI and editor settings.
+[[annotations]]
+path = [
+    "Makefile",
+    "scripts/**",
+    "templates/**",
+    ".github/**",
+    ".editorconfig",
+    ".gitignore",
+]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 The HARBOR Team"
+SPDX-License-Identifier = "MIT"
+
+# Adapted from the Contributor Covenant 2.1, which is CC BY 4.0.
+[[annotations]]
+path = "CODE_OF_CONDUCT.md"
+precedence = "aggregate"
+SPDX-FileCopyrightText = ["2014 Coraline Ada Ehmke", "2026 The HARBOR Team"]
+SPDX-License-Identifier = "CC-BY-4.0"

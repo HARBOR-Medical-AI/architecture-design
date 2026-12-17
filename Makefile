@@ -55,7 +55,7 @@ TREE_DOCS := tenets guidelines $(REPO_DOCS) decisions-guide architecture $(DIMEN
 .DEFAULT_GOAL := html
 export BUILD TEMPLATE PDF_ENGINE ADOC_ATTRS HTML_ATTRS PANDOC_FLAGS BIB_FILES
 
-.PHONY: all html pdf tex contrib list new check clean help
+.PHONY: all html pdf tex contrib list new check reuse clean help
 
 $(BUILD)/xml $(BUILD)/tex $(BUILD)/pdf:
 	@mkdir -p $@
@@ -176,6 +176,10 @@ check:
 	python3 scripts/style_check.py scripts
 	python3 -m doctest scripts/cites_fix.py scripts/contrib_index.py
 
+# Every file is covered by REUSE.toml; the licence texts are in LICENSES/.
+reuse:
+	reuse lint
+
 clean:
 	rm -rf $(BUILD)
 
@@ -192,6 +196,7 @@ help:
 	@echo "  make list            documents the build has found"
 	@echo "  make new TITLE=\"..\"  start a note in contrib/"
 	@echo "  make check           lint and test the scripts"
+	@echo "  make reuse           check licensing metadata (needs reuse)"
 	@echo "  make clean           remove $(BUILD)/"
 	@echo "Variables:"
 	@echo "  PDF_ENGINE=tectonic|latexmk   (current: $(PDF_ENGINE))"
