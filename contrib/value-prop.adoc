@@ -2,34 +2,63 @@
 // Written by Orran and sent to Rudolph Pienaar, who added it here on 2026-12-16.
 // Formatting cleaned on entry; the wording of each value is the author's.
 
+Harbor will create a multi-sided marketplace with participation by data providers, service providers, hospitals and app developers, competing and collaborating to bring diverse offerings to it.
+These are a set of value propositions we hypothesisize will be realized by the long-term offering that need to be tested.  
+
+They are organized by the type of participant in the marketplace.  
+
 [cols="1,9",options="header"]
 |===
 | ID | Value
 
-| 1
-| A multi-sided marketplace with participation by data aggregators, service providers, hospitals and app developers, competing and collaborating to bring diverse offerings to it.
+2+| *For data users (1):* Provides value for both large (e.g., pharma, foundation model developer) that are the target of existing data aggregators while supporting researchers and startups that are not the target of existing data aggregators.
 
-| 2
-| *For data users*
+| 1a
+| Access to large amounts of diverse data from a single platform, with strong privacy protections and legal agreements in place to reduce the burden of negotiating access to data.
 
-| 2a
-| Access to large amounts of diverse data.
+| 1b
+| Access to compute co-located with the data, reducing the cost of moving data, storing it and obtaining compute. Redues the legal and technical burden of deploying a compute environnment appropriate for working with sensitive data.
 
-| 2b
-| Access to compute co-located with the data, reducing the cost of moving data, storing it and obtaining compute.
+| 1c
+| Reduced burden of cleaning and annotation.
 
-| 2c
-| A reduced burden of cleaning and annotation.
-
-| 2d
-| A reduced burden for computing on sensitive data.
-
-| 2e
+| 1d
 | Rich tooling and services for developing models.
 
-| 3
-| *For data providers:* not filled in.
+| 1e
+| Access to less expensive compute and storage by the ability of HARBOR to exploit economies of scale, regional initiatives like the AI Hub, and less expensive providers like neoclouds.
 
-| 4
-| *For service providers:* not filled in.
+| 1f
+| Provides access to mutlimodel data and longitudinal data that is not available from existing data aggregators.
+
+2+| *For data providers (2):* 
+
+| 2a
+| Provides rich environment for their own developers to gain access to their data providing them the data user advantages 1a-1f above.
+
+
+| 2b
+| Support collaboration with other data providers to solve shared problems, e.g., shared TD with data from multiple pediatric hospitals to develop models for rare pediatric diseases.
+
+
+| 2d
+| Ability to monetize their data by providing access to it for a fee while keeping control over who has access to it and with strong privacy protections.
+
+
+| 2e
+| Access to an inexpensive secure compute environment, hosting their data, that can be used to run analsysis and inference that can be integrated into, e.g., hospital workflows. 
+
+| 2f
+| Provides existing data aggreators a new  marketplace of small startups and researchers that they cannot address today. 
+
+
+2+| *For service providers (3):* This includes SIs, app developers, cloud/neocloud providers, annotators, etc... 
+
+| 3a
+| Ability to advertize and sell their services to a broad community of data providers and data users.
+
+2+| *For patients (4):*  
+
+| 4a
+| Ability to benefit from the impor
 |===
