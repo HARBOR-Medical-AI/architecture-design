@@ -23,7 +23,7 @@ They are organized by the type of participant in the marketplace.
 | Reduced burden of cleaning and annotation.
 
 | 1d
-| Rich tooling and services for developing models.
+| Rich ecosystem of vetted secure tooling, services and applications to help analyze and develop AI models on diverse data.
 
 | 1e
 | Access to less expensive compute and storage by the ability of HARBOR to exploit economies of scale, regional initiatives like the AI Hub, and less expensive providers like neoclouds.
