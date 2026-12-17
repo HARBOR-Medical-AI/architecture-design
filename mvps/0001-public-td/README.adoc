@@ -99,7 +99,7 @@ The project's xref:{root}contrib/value-prop.adoc[statement of value] lists what 
 | Provides access to mutlimodel data and longitudinal data that is not available from existing data aggregators.
 | N/A
 
-3+| *For data providers (2):* 
+3+| *For data providers (2):*  This MVP fundamentally provides a demonstration vehicle that we can show to both hospital systems and data aggregators to help us onboard them and explore how they want to appear in the platform.
 
 | 2a
 | Provides rich environment for their own developers to gain access to their data providing them the data user advantages 1a-1f above.
