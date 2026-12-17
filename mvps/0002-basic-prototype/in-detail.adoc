@@ -1,0 +1,320 @@
+= MVP 0002: the prototype in more detail
+ifndef::root[:root: ../../]
+:deid-ref: https://docs.cloud.google.com/healthcare-api/docs/reference/rest/v1/projects.locations.datasets.dicomStores/deidentify
+:medsiglip-card: https://developers.google.com/health-ai-developer-foundations/medsiglip/model-card
+:ez-wsi: https://opensource.googleblog.com/2023/05/accelerate-ai-development-for-digital-pathology-ez-wsi-dicomweb-python-library.html
+:topocopy: https://github.com/FNNDSC/pl-topologicalcopy
+:dircopy: https://github.com/FNNDSC/pl-dircopy
+:cube: https://github.com/FNNDSC/ChRIS_ultron_backEnd/blob/8e14defa61a1104e0f346bf72af313ce1986916f/chris_backend
+
+This file takes the prototype described in xref:README.adoc[README.adoc] and walks through its eight steps in more detail. The prototype is the prototype author's and is kept: the same portal, the same perimeter, the same Google services, the same eight steps in the same order. What is added is one worked example, and a closer account of how ChRIS carries the steps out.
+
+The additions are the reviewer's. They are suggestions and nothing in them has been agreed or built. Words in quotation marks are taken from the prototype description.
+
+== How ChRIS fits
+
+The prototype description's last figure draws ChRIS as a bar under every column, from raw data to models, and labels it "runs apps inside OpenShift and records provenance". That is the right picture, and this file follows it through.
+
+ChRIS is not one service in a line of services, called by the one before it and calling the one after. It is the platform the steps run on. Each step is a container application that ChRIS starts, and a run of several applications is kept as one record, a feed, with the output of every application and how it was made.
+
+Three consequences shape the rest of this file.
+
+One request starts a run:: ChRIS has no listener that a store or a queue can wake. Its API is the way in ({cube}/core/api.py[`core/api.py`]). A run starts when someone asks ChRIS to run a named pipeline on some input, and for the prototype that someone is the portal's "Run" action.
+
+ChRIS decides what runs next:: A pipeline is a set of applications registered once under a name and a version, the "versioned ChRIS workflow" of the prototype description. When it is started, ChRIS creates every application of it in a waiting state. A scheduler inside ChRIS starts each one when the application before it has finished, and cancels those that follow an application that failed ({cube}/plugininstances/tasks.py[`plugininstances/tasks.py`]). Nothing outside ChRIS has to watch the run or push it along.
+
+The Google services are called by applications:: The Healthcare API, Vertex AI and BigQuery do not call ChRIS, and they do not need to know it exists. An application running in ChRIS calls the service it needs and takes the answer. ChRIS does not block an application's network, so which services an application can reach is a setting of the cluster.
+
+Seen this way, the HARBOR connector does not have to be a separate service that someone builds, runs and monitors. Its two jobs, fetching the slides and converting them to DICOM-WSI, become the first two applications of the pipeline. They are then versioned, scheduled and recorded like every other step.
+
+== A worked example
+
+The prototype returns "Counts, metrics, and a similarity search over the embeddings". One concrete run makes those three outputs easy to picture and to check.
+
+A researcher builds a cohort of slides in the portal. Each slide carries one label from the "fixed label set" of step 5. The ChRIS workflow computes MedSigLIP embeddings for the cohort, trains a simple classifier on them, and scores it on slides it has not seen. The portal then shows:
+
+Counts:: How many slides and patches the cohort holds under each label.
+
+Metrics:: How well the classifier predicts the label on the unseen slides, for example as an area under the ROC curve.
+
+Similarity search:: For any slide in the cohort, the slides whose embeddings lie closest to it.
+
+All three come from the same embeddings, and the images never leave the perimeter. The run also gives the prototype a clear result to report: the score on unseen slides, against a score agreed before the run.
+
+== The figure, with ChRIS opened up
+
+The figure below is the prototype description's own figure of the portal and the GCP trusted domain: the same title, the same boxes, the same services. The ChRIS box is opened up to show the applications inside it and what passes between them.
+
+.The prototype description's figure with detail added. Grey and blue are as in the original. Amber is added here: a block is a ChRIS application, and a circle is the data one application writes and the next one reads. A dashed grey outline marks the connector, which now runs inside ChRIS.
+image::{root}mvps/0002-basic-prototype/figures/gcp-trusted-domain-detail.png[The trusted-domain figure of the prototype description with the ChRIS workflow drawn inside the ChRIS box]
+
+Read against the original, three things differ, and each follows from the section above.
+
+* One arrow enters ChRIS from the portal, and it is the request that starts the run.
+* The connector is drawn inside ChRIS, as the two applications that do its work.
+* The arrows to the Healthcare API and to Vertex AI have two heads, because an application calls the service and gets an answer back. The arrow to BigQuery has one, because an application writes to it.
+
+== The eight steps
+
+=== 1. Enter a HARBOR portal
+
+"Sign in a HARBOR-branded portal."
+
+Nothing is added here. The portal is where the researcher starts and where the results come back in step 8.
+
+=== 2. Select data
+
+"Browse a pre-existing collection of images based on information in the metadata. Basic collection of 1000+ slides (more over time)."
+
+Nothing is added here. For the worked example it helps if the metadata the researcher browses includes a field that can serve as a label, such as tissue type or diagnosis. Whether the collection carries such a field has not been checked.
+
+=== 3. Upload data
+
+"Have the ability to upload additional data via a graphical user interface or via a batch script."
+
+An uploaded slide follows the same path into the perimeter as a slide of the collection, described under step 6. The worked example does not need an upload, so this step can be built alongside it.
+
+=== 4. Cohort
+
+"Based on multiple searches, create a cohort and plan for a labeling activity."
+
+The suggestion is that a cohort leaves the portal as one small file: a list of slide identifiers. It holds no image. That file is what starts the run, and it gives the cohort a name that can be followed from the portal to the result.
+
+=== 5. Label it (optional)
+
+"Two invited pathologists annotate XX slides with PathPresenter's annotation toolkit, using a fixed label set."
+
+The labels are what turn the embeddings of step 7 into the metrics of step 8. The suggestion is that the cohort file carries one label beside each slide identifier. The step stays optional as written: where the collection's metadata already holds a usable label, that label fills the same column and no annotation is needed for a first run.
+
+=== 6. Send cohort to a ChRIS trusted domain
+
+"A HARBOR-owned connector pulls the approved slides and labels through the PathPresenter API into a Cloud Healthcare API DICOM store inside the GCP perimeter."
+
+Everything in that sentence happens, and it happens inside one ChRIS run.
+
+The portal's "Run" action sends ChRIS the cohort file and the name of the pipeline. In the ChRIS API this is an upload of the file ({cube}/userfiles/serializers.py[`userfiles/serializers.py`]), a feed started on it with the existing application {dircopy}[`pl-dircopy`], and one call that starts the pipeline on that feed ({cube}/workflows/serializers.py[`workflows/serializers.py`]). After that the portal only reads the status of the feed.
+
+The first applications of the pipeline then do the connector's work:
+
+. `pl-pp-fetch` reads the slide identifiers and pulls those slides through the PathPresenter API.
+. `pl-wsi2dicom` converts them to DICOM-WSI.
+. `pl-gcp-deid` writes them to the Healthcare API DICOM store and runs the store's de-identification. That operation, {deid-ref}[`dicomStores.deidentify`], copies from one DICOM store to another and takes time, so the application starts it and waits. It stops the run if any slide of the cohort is missing afterwards.
+
+Because the waiting is done by an application, ChRIS does not start the next step until de-identification has finished. No separate component has to notice that the slides have arrived.
+
+As in xref:review.adoc[review.adoc], this assumes that every slide sent to the perimeter is allowed to be there. The questions for the vendor listed there bear on `pl-pp-fetch`.
+
+=== 7. Process it
+
+"A versioned ChRIS workflow on Red Hat OpenShift tiles the slides, calls MedSigLIP on Vertex AI for embeddings, and writes results to BigQuery, with a provenance record for every step."
+
+The prototype description names three actions: tile, embed, write. They are the applications `pl-wsi-patch`, `pl-medsiglip` and `pl-bq-write` in the figure. Two more sit between embedding and writing, to turn embeddings into the metrics of the worked example.
+
+The slides stay in the DICOM store. `pl-wsi-patch` asks the store for the tiles it needs, over DICOMweb, and the store sends nothing unasked. A DICOM whole-slide image is already stored as tiles, and Google's {ez-wsi}[EZ WSI DICOMweb] library reads them from a Healthcare API store.
+
+The whole pipeline, in order:
+
+[cols="2,2,3,3",options="header"]
+|===
+| Application | In the prototype description | Reads | Writes
+
+| {dircopy}[`pl-dircopy`]
+| "Send cohort"
+| The cohort file sent by the portal: for each slide an identifier and a label
+| The same file, as the first entry of the feed
+
+| `pl-pp-fetch`
+| "connector pulls the approved slides and labels through the PathPresenter API"
+| The slide identifiers. It calls the PathPresenter API
+| The slides in the scanner's format
+
+| `pl-wsi2dicom`
+| "converts to DICOM-WSI"
+| The slides in the scanner's format
+| The slides as DICOM-WSI
+
+| `pl-gcp-deid`
+| "DICOM store, de-identify"
+| The slides as DICOM-WSI. It calls the Healthcare API
+| The list of slides now in the de-identified store
+
+| `pl-wsi-patch`
+| "tiles the slides"
+| That list. It calls the Healthcare API for tiles
+| Tissue-only patches of 448 by 448 pixels, and a table giving slide, position and magnification for each
+
+| `pl-medsiglip`
+| "calls MedSigLIP on Vertex AI for embeddings"
+| The patches. It calls Vertex AI
+| One embedding vector for each patch
+
+| `pl-embed-pool`
+| Added, for results by slide
+| The patch embeddings
+| One embedding vector for each slide, the mean of its patches
+
+| `pl-probe`
+| "Counts, metrics"
+| The slide embeddings, and the labels in the cohort file
+| `metrics.json` with the counts, the area under the ROC curve and a confusion matrix, and `predictions.csv` with the split, label and score for each slide
+
+| `pl-bq-write`
+| "writes results to BigQuery"
+| `metrics.json`, `predictions.csv` and the slide embeddings
+| The same, as tables in BigQuery
+|===
+
+`pl-dircopy` exists. The other application names are suggested, and those applications do not exist yet.
+
+Notes on the applications:
+
+* The patch size follows MedSigLIP, which takes an input of 448 by 448 pixels ({medsiglip-card}[model card]). MedSigLIP gives one embedding for each patch, and `pl-embed-pool` averages them so that a slide has one embedding to classify and to compare.
+* `pl-probe` sets aside part of the cohort with a fixed seed that it records, fits a linear classifier on the rest, and scores the part set aside.
+* An application reads the output of the application before it. `pl-probe` also needs the labels from the start of the feed, and an existing application, {topocopy}[`pl-topologicalcopy`], copies the outputs of several earlier applications into one place for that purpose. It is left out of the figure to keep the figure readable.
+* An application that calls a Google service needs a credential for it. A mounted secret is suggested, not an argument to the application.
+* ChRIS records what each application writes. The table of patches written by `pl-wsi-patch` is therefore the record of which tiles were read from the store.
+
+=== 8. Return results only
+
+"Counts, metrics, and a similarity search over the embeddings go back to the portal. Images never leave the perimeter once entered."
+
+What `pl-bq-write` sends to BigQuery is small and holds no image: `metrics.json`, `predictions.csv` and the slide embeddings. The portal reads them from BigQuery, as the prototype description says. A copy stays in the feed, so the provenance record covers the result as well.
+
+The similarity search is then a query over those embeddings for the slides nearest a chosen one.
+
+== The main uncertainty: PathPresenter
+
+Everything from conversion onward rests on open formats, on Google services with public documentation, and on ChRIS behavior read from its source. The PathPresenter end is where nothing has been confirmed yet, and it is the largest uncertainty in the prototype. It has three parts.
+
+From the portal to ChRIS:: Whether the portal can send a request to an outside API with a credential when the researcher presses "Run", and whether it can export a cohort as a list of slide identifiers with a label for each. Either may need work by the vendor.
+
+From ChRIS to the portal's slides:: Whether there is an API to download a slide's original file by its identifier, how a caller signs in to it, and in what format the file arrives. Two web searches by the reviewer on 2026-12-17 found no public documentation of such an API, which is a search result and not proof that none exists. It also needs to be reachable from inside the VPC Service Controls perimeter.
+
+From BigQuery to the portal:: Whether the portal can read results from BigQuery and show them, or whether that also needs work by the vendor.
+
+All three are settled by one conversation with the vendor about what the product exposes today and what it would build. The order of building below is chosen so that work can start before that conversation is finished.
+
+== An order to build it in
+
+The steps can be built in an order that shows a result early and keeps every part of the prototype description.
+
+. The applications from `pl-wsi-patch` to `pl-bq-write` first. A few slides are loaded into the DICOM store ahead of time, and the pipeline is started by hand on a cohort file written by hand. This shows tiling, embeddings, metrics and provenance working inside the perimeter.
+. The three applications ahead of them next: fetch, convert, de-identify. The same pipeline then starts from the PathPresenter API.
+. The portal's "Run" action last. It sends the cohort file, and the portal shows the status of the feed and then the results.
+
+At each stage the cohort file and the pipeline are the same, so nothing built earlier changes.
+
+== How long it would take
+
+The times below are the reviewer's estimates in person-weeks, for one engineer. They are made from the description of each application above and from experience of similar work. None has been tested, and each should be revised once the first application is written.
+
+[cols="2,4,5,2",options="header"]
+|===
+| Stage | Work | What the time covers | Weeks
+
+| Before any stage
+| Ramp-up of a new engineer
+| Learning ChRIS: writing an application, registering it, building a pipeline and reading a feed. Learning how an application signs in to the Google services. Counted once for each engineer who is new to ChRIS
+| 3 to 4
+
+| Before any stage
+| The environment
+| ChRIS running on OpenShift Dedicated inside the perimeter, with a Healthcare API store, a BigQuery dataset, MedSigLIP deployed on Vertex AI, and the service accounts for each. This is not application work and its owner is not named
+| 3 to 6
+
+| 1
+| `pl-wsi-patch`
+| Reading tiles over DICOMweb, keeping tissue, writing patches and their table
+| 2
+
+| 1
+| `pl-medsiglip`
+| Sending patches to Vertex AI in batches and writing the embeddings
+| 2 to 3
+
+| 1
+| `pl-embed-pool`
+| Averaging the embeddings of each slide
+| 0.5
+
+| 1
+| `pl-probe`
+| The split, the classifier, the metrics and the predictions
+| 1
+
+| 1
+| `pl-bq-write`
+| Writing the results and embeddings to BigQuery
+| 1
+
+| 1
+| The pipeline
+| Registering it, carrying the labels to `pl-probe`, mounting the credentials, and a run from end to end on a few dozen slides
+| 2
+
+| 2
+| `pl-wsi2dicom`
+| Choosing a converter and wrapping it. Google's own converter is archived, as xref:review.adoc[review.adoc] notes
+| 2 to 3
+
+| 2
+| `pl-gcp-deid`
+| Writing to the store, starting de-identification, waiting for it, and checking that every slide came through
+| 2 to 3
+
+| 2
+| `pl-pp-fetch`
+| Pulling slides through the PathPresenter API, if that API exists as needed. If it does not, this cannot be estimated
+| 1 to 2
+
+| 3
+| The portal's "Run" action and its display of results
+| Work by the vendor
+| Not estimated
+|===
+
+.The same estimates added up for one engineer new to ChRIS. No engineer is available before 2027, so the count starts on Monday, January 4, 2027. The environment is assumed to be ready when it is needed.
+[cols="4,2,2,3",options="header"]
+|===
+| Reached | Weeks of work | Weeks from the start | Date in 2027
+
+| The engineer can build and run a ChRIS application
+| 3 to 4
+| 3 to 4
+| January 25 to February 1
+
+| Stage 1: a run from a hand-written cohort file to metrics, on slides loaded ahead of time
+| 8.5 to 9.5
+| 12 to 14
+| March 29 to April 12
+
+| Stage 2: the same run starting from the PathPresenter API
+| 5 to 8
+| 17 to 22
+| May 3 to June 7
+
+| Stage 3: the run started from the portal
+| Not estimated
+| Not known until the vendor has answered
+| Not known
+|===
+
+On the xref:{root}management/schedule/README.adoc[planning calendar], which counts December 2026 as month 1, stage 1 falls in month 4 or 5 and stage 2 in month 6 or 7. A second engineer shortens stages 1 and 2, since the applications can be written side by side, but adds a second ramp-up. Every date moves later by the same amount if the engineer starts later than January 4, or if the environment is not ready.
+
+The dates assume one engineer working full time on this from January 4, no holidays or other duties, and an environment built by someone else and ready on time.
+
+Four things are outside these numbers, and each could add to them.
+
+Scale:: The estimates are for a few dozen slides. A collection of 1000 slides at several thousand patches for each slide is millions of patches. Written as image files into a feed, they could take hundreds of gigabytes, so at that size the tiling and embedding steps would need to pass patches along without keeping them. This is rough arithmetic and has not been measured.
+
+Label and macro images:: A whole-slide file can carry a photograph of the slide's paper label. If the store's de-identification does not remove it, `pl-gcp-deid` has more to do.
+
+The vendor:: Stage 3, and `pl-pp-fetch` in stage 2, depend on the answers described under the main uncertainty above.
+
+Who builds:: The estimates assume an engineer is assigned. None is named.
+
+== Open points
+
+* Whether the collection carries a field usable as a label, and how many slides fall under each value.
+* The score that counts as success, agreed before the run.
+* Whether the embedding step calls Vertex AI, as in the prototype description, or runs the published weights on a GPU inside the perimeter. The {medsiglip-card}[model card] describes both.
