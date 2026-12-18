@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1770" height="720" viewBox="0 0 1770 720" font-family="Liberation Sans, Arial, Helvetica, sans-serif">
+<defs>
+<marker id="g" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L12,6 L0,12 z" fill="#bdb9ae"/></marker>
+<marker id="b" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L12,6 L0,12 z" fill="#3273d3"/></marker>
+<marker id="k" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L12,6 L0,12 z" fill="#5f6368"/></marker>
+</defs>
+<rect width="1770" height="720" fill="white"/>
+<text x="60" y="62" font-size="40" fill="#1c1c1c" font-weight="bold" text-anchor="start">One task on public data, two ways to do it</text>
+<text x="60" y="102" font-size="24" fill="#5f6368" text-anchor="start">The researcher is free to do either. The MVP asks which they choose, and whether they come back.</text>
+<text x="220" y="196" font-size="26" fill="#1c1c1c" font-weight="bold" text-anchor="start">Download, and compute on your own machines</text>
+<polyline points="110,379 110,260 216,260" fill="none" stroke="#bdb9ae" stroke-width="3" marker-end="url(#g)"/>
+<rect x="220" y="218" width="230" height="84" rx="14" fill="#f7f8fc" stroke="#bdb9ae" stroke-width="3"/>
+<text x="335" y="268" font-size="21" fill="#1c1c1c" font-weight="bold" text-anchor="middle">Fetch the images</text>
+<rect x="490" y="218" width="230" height="84" rx="14" fill="#f7f8fc" stroke="#bdb9ae" stroke-width="3"/>
+<text x="605" y="268" font-size="21" fill="#1c1c1c" font-weight="bold" text-anchor="middle">Convert them</text>
+<polyline points="450,260 486,260" fill="none" stroke="#bdb9ae" stroke-width="3" marker-end="url(#g)"/>
+<rect x="760" y="218" width="230" height="84" rx="14" fill="#f7f8fc" stroke="#bdb9ae" stroke-width="3"/>
+<text x="875" y="255" font-size="21" fill="#1c1c1c" font-weight="bold" text-anchor="middle">Install the</text>
+<text x="875" y="281" font-size="21" fill="#1c1c1c" font-weight="bold" text-anchor="middle">application</text>
+<polyline points="720,260 756,260" fill="none" stroke="#bdb9ae" stroke-width="3" marker-end="url(#g)"/>
+<rect x="1030" y="218" width="230" height="84" rx="14" fill="#f7f8fc" stroke="#bdb9ae" stroke-width="3"/>
+<text x="1145" y="268" font-size="21" fill="#1c1c1c" font-weight="bold" text-anchor="middle">Run it</text>
+<polyline points="990,260 1026,260" fill="none" stroke="#bdb9ae" stroke-width="3" marker-end="url(#g)"/>
+<rect x="1300" y="218" width="230" height="84" rx="14" fill="#f7f8fc" stroke="#bdb9ae" stroke-width="3"/>
+<text x="1415" y="255" font-size="21" fill="#1c1c1c" font-weight="bold" text-anchor="middle">Track the results</text>
+<text x="1415" y="281" font-size="21" fill="#1c1c1c" font-weight="bold" text-anchor="middle">by hand</text>
+<polyline points="1260,260 1296,260" fill="none" stroke="#bdb9ae" stroke-width="3" marker-end="url(#g)"/>
+<polyline points="1530,260 1660,260 1660,375" fill="none" stroke="#bdb9ae" stroke-width="3" marker-end="url(#g)"/>
+<polyline points="1415,302 1415,340 335,340 335,306" fill="none" stroke="#bdb9ae" stroke-width="3" stroke-dasharray="9,7" marker-end="url(#g)"/>
+<text x="875" y="370" font-size="21" fill="#5f6368" font-style="italic" text-anchor="middle">Change the cohort: fetch, convert and track again</text>
+<text x="220" y="486" font-size="26" fill="#3273d3" font-weight="bold" text-anchor="start">Compute on the Trusted Domain Hub</text>
+<polyline points="110,431 110,550 216,550" fill="none" stroke="#3273d3" stroke-width="3" marker-end="url(#b)"/>
+<rect x="220" y="508" width="230" height="84" rx="14" fill="#edf3fb" stroke="#3273d3" stroke-width="3"/>
+<text x="335" y="558" font-size="21" fill="#1c1c1c" font-weight="bold" text-anchor="middle">Sign in</text>
+<rect x="490" y="508" width="230" height="84" rx="14" fill="#edf3fb" stroke="#3273d3" stroke-width="3"/>
+<text x="605" y="545" font-size="21" fill="#1c1c1c" font-weight="bold" text-anchor="middle">Search, and</text>
+<text x="605" y="571" font-size="21" fill="#1c1c1c" font-weight="bold" text-anchor="middle">gather a cohort</text>
+<polyline points="450,550 486,550" fill="none" stroke="#3273d3" stroke-width="3" marker-end="url(#b)"/>
+<rect x="760" y="508" width="230" height="84" rx="14" fill="#edf3fb" stroke="#3273d3" stroke-width="3"/>
+<text x="875" y="558" font-size="21" fill="#1c1c1c" font-weight="bold" text-anchor="middle">View the images</text>
+<polyline points="720,550 756,550" fill="none" stroke="#3273d3" stroke-width="3" marker-end="url(#b)"/>
+<rect x="1030" y="508" width="230" height="84" rx="14" fill="#edf3fb" stroke="#3273d3" stroke-width="3"/>
+<text x="1145" y="545" font-size="21" fill="#1c1c1c" font-weight="bold" text-anchor="middle">Run a curated</text>
+<text x="1145" y="571" font-size="21" fill="#1c1c1c" font-weight="bold" text-anchor="middle">application</text>
+<polyline points="990,550 1026,550" fill="none" stroke="#3273d3" stroke-width="3" marker-end="url(#b)"/>
+<rect x="1300" y="508" width="230" height="84" rx="14" fill="#edf3fb" stroke="#3273d3" stroke-width="3"/>
+<text x="1415" y="558" font-size="21" fill="#1c1c1c" font-weight="bold" text-anchor="middle">Retrieve the results</text>
+<polyline points="1260,550 1296,550" fill="none" stroke="#3273d3" stroke-width="3" marker-end="url(#b)"/>
+<polyline points="1530,550 1660,550 1660,435" fill="none" stroke="#3273d3" stroke-width="3" marker-end="url(#b)"/>
+<polyline points="1415,592 1415,630 605,630 605,596" fill="none" stroke="#3273d3" stroke-width="3" stroke-dasharray="9,7" marker-end="url(#b)"/>
+<text x="1010" y="660" font-size="21" fill="#3273d3" font-style="italic" text-anchor="middle">Change the cohort: run again. Nothing to fetch, convert, install or track</text>
+<circle cx="110" cy="405" r="26" fill="white" stroke="#5f6368" stroke-width="3"/>
+<text x="150" y="413" font-size="22" fill="#1c1c1c" text-anchor="start">A public collection</text>
+<circle cx="1660" cy="405" r="26" fill="white" stroke="#5f6368" stroke-width="3"/>
+<text x="1620" y="413" font-size="22" fill="#1c1c1c" text-anchor="end">The same result</text>
+</svg>

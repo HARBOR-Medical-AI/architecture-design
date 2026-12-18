@@ -67,6 +67,9 @@ HARBOR relies on several core tenets, one of which is that the experience of com
 
 Hospital data will not tell us whether users like the platform, because they have nowhere else to work on it. Public data will. A user who could have downloaded the images and chose to stay has shown a preference, and a preference can be measured.
 
+.The same task done two ways. A researcher who works on public data can take either row, and the MVP is built to learn which they take.
+image::{root}mvps/0001-public-td/figures/two-paths.png[Two rows of steps from a public collection to the same result: download and compute on your own machines, or compute on the Trusted Domain Hub]
+
 That measurement is where thinking about a price can start, and it is one step short of a price. On this test deployment HARBOR pays for the compute and the user pays nothing, so what is measured is preference when the platform is free. It shows whether the experience is better. Whether anyone would pay for it is a later question. If work on the platform is preferred to work off it, HARBOR offers more than access to data it has gathered: it offers a better way to work. If the preference is not there, we learn it early, on data that costs nothing to obtain, and know what to improve.
 
 The research platforms funded by the NIH do not settle the matter. The All of Us Researcher Workbench does not let participant-level data leave {ref-allofus}, and the N3C Data Enclave releases only reviewed summaries {ref-n3c}, so use of them shows that the data is wanted and says nothing about preference. AnVIL allows download, and reports both analysis on its platform and wide use of institutions' own computers: in a voluntary poll of 50 of its community in 2024, 35 said they used their institution's cluster, among other answers they could give {ref-isaac}. Those observations do not establish what an imaging researcher would choose for the same task on public data, or what they would pay. This MVP is a first step toward finding out.
@@ -167,6 +170,9 @@ A user signs in to the Trusted Domain Hub and does four things.
 . Retrieves the results.
 
 Then the user changes the cohort and runs it again. The second pass is where the platform should be plainly easier than a download, since nothing has to be fetched, converted, installed or tracked by hand.
+
+.The user's steps on the Hub, and how much of each is there today. A block is a function and a circle is the data passed between two of them. Each note is taken from the list under <<Gaps>>.
+image::{root}mvps/0001-public-td/figures/journey.png[The steps a user takes on the Hub drawn as blocks joined by small data circles, each block marked as present, partly present, missing or not yet measured]
 
 == What ships when
 
