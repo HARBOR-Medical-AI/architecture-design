@@ -19,6 +19,8 @@ An MVP may first run as a prototype: a working build used by the team and a few 
 | xref:{root}mvps/0002-basic-prototype/README.adoc[0002] | HARBOR basic prototype: a first pilot description, converted as received | Not stated | Not stated | proposed
 |===
 
+MVP 0002 has two companion documents beside its description: an xref:{root}mvps/0002-basic-prototype/review.adoc[initial review], which suggests questions the prototype could answer, and an xref:{root}mvps/0002-basic-prototype/in-detail.adoc[engineering analysis], which works one of those questions through the prototype's steps.
+
 == Start an MVP
 
 Propose a candidate as a note in `contrib/`. Once it is taken up, copy `TEMPLATE/` to a new directory `mvps/NNNN-short-name/` with the next free number and add a row to the table above. The `README.adoc` in that directory is the record. Test cases, the demo script, the dataset manifest and figures go beside it in the same directory, so a link to the MVP stays valid as its evidence grows.

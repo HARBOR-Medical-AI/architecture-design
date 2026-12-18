@@ -20,7 +20,7 @@ The xref:management/plan/README.adoc[project plan], xref:management/risk/README.
 | Open questions, and the reasoning behind each decision made
 
 | xref:mvps/README.adoc[Minimum viable products]
-| Early versions put in front of outside users. xref:mvps/0001-public-td/README.adoc[MVP 0001] tests computing on the platform with public data
+| Early versions put in front of outside users. xref:mvps/0001-public-td/README.adoc[MVP 0001] tests computing on the platform with public data. xref:mvps/0002-basic-prototype/README.adoc[MVP 0002] is a basic prototype for pathology slides, with an xref:mvps/0002-basic-prototype/review.adoc[initial review] and an xref:mvps/0002-basic-prototype/in-detail.adoc[engineering analysis]
 
 | Management
 | The xref:management/plan/README.adoc[plan], the xref:management/risk/README.adoc[risk assessment] and the xref:management/schedule/README.adoc[schedule]
