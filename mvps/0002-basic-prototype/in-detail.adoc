@@ -6,10 +6,13 @@ ifndef::root[:root: ../../]
 :topocopy: https://github.com/FNNDSC/pl-topologicalcopy
 :dircopy: https://github.com/FNNDSC/pl-dircopy
 :cube: https://github.com/FNNDSC/ChRIS_ultron_backEnd/blob/8e14defa61a1104e0f346bf72af313ce1986916f/chris_backend
+:bq-stream: https://docs.cloud.google.com/healthcare-api/docs/how-tos/dicom-bigquery-streaming
+:bq-export: https://docs.cloud.google.com/healthcare-api/docs/how-tos/dicom-export-bigquery
+:dicom-conf: https://docs.cloud.google.com/healthcare-api/docs/dicom
 
 This file takes the prototype described in xref:README.adoc[README.adoc] and walks through its eight steps in more detail. The prototype is the prototype author's and is kept: the same portal, the same perimeter, the same Google services, the same eight steps in the same order. What is added is one worked example, and a closer account of how ChRIS carries the steps out.
 
-The additions are the reviewer's. They are suggestions and nothing in them has been agreed or built. Words in quotation marks are taken from the prototype description.
+The additions come from an initial analysis. They are suggestions and nothing in them has been agreed or built. Words in quotation marks are taken from the prototype description.
 
 == How ChRIS fits
 
@@ -188,11 +191,71 @@ Everything from conversion onward rests on open formats, on Google services with
 
 From the portal to ChRIS:: Whether the portal can send a request to an outside API with a credential when the researcher presses "Run", and whether it can export a cohort as a list of slide identifiers with a label for each. Either may need work by the vendor.
 
-From ChRIS to the portal's slides:: Whether there is an API to download a slide's original file by its identifier, how a caller signs in to it, and in what format the file arrives. Two web searches by the reviewer on 2026-12-17 found no public documentation of such an API, which is a search result and not proof that none exists. It also needs to be reachable from inside the VPC Service Controls perimeter.
+From ChRIS to the portal's slides:: Whether there is an API to download a slide's original file by its identifier, how a caller signs in to it, and in what format the file arrives. Two web searches on 2026-12-17 found no public documentation of such an API, which is a search result and not proof that none exists. It also needs to be reachable from inside the VPC Service Controls perimeter.
 
 From BigQuery to the portal:: Whether the portal can read results from BigQuery and show them, or whether that also needs work by the vendor.
 
 All three are settled by one conversation with the vendor about what the product exposes today and what it would build. The order of building below is chosen so that work can start before that conversation is finished.
+
+[[search-in-td]]
+== Search and cohort inside the Trusted Domain
+
+In the prototype description the researcher searches the collection and gathers a cohort in the portal, in steps 2 and 4, and only the cohort crosses into the perimeter in step 6. The sections above keep that arrangement. It is a sound way to start, because the portal already browses, searches and annotates slides. It rests on one condition: that a program can query the portal's collection and read a cohort from it. If only a person signed in to the portal can do that, every run waits on that person, and no application in the Trusted Domain can ask what the collection holds.
+
+This section looks at the other arrangement, in which the catalog and the cohort live inside the Trusted Domain and the portal stays the researcher's window onto them. It is offered as a second option beside the first, and nothing in it has been built or agreed.
+
+=== What the description already provides
+
+Most of what is needed is in the prototype description. Its third figure places "Format conversion", "De-identification", "DICOM extraction" and "Indexing and cataloging" under "Clean data", ahead of "Search and cohort building" under "AI-ready usable data", and its text has the slides "cataloged" and landing "in Cloud Storage and BigQuery under one policy perimeter". Read in that order, the catalog is built inside the perimeter before any search is made.
+
+The Google services named in the description support this. A Healthcare API DICOM store can stream the metadata of every instance it receives to a BigQuery table ({bq-stream}[streaming guide]), or export it in one operation ({bq-export}[export guide]). The store also answers DICOMweb searches for studies, series and instances, on the short list of tags given in its {dicom-conf}[conformance statement]. A search on any other field of the metadata would be a query on the BigQuery table.
+
+=== What changes
+
+.Where each part sits in the two arrangements.
+[cols="2,3,3",options="header"]
+|===
+| Part | As the description reads | With search and cohort inside the Trusted Domain
+
+| The collection
+| Held by the portal. A slide enters the perimeter only as a member of a cohort
+| Loaded into the DICOM store once, converted and de-identified on the way in
+
+| The catalog
+| The portal's own
+| A BigQuery table of DICOM metadata, kept current by the DICOM store
+
+| A search
+| Made in the portal
+| A query on that table
+
+| A cohort
+| Gathered in the portal and exported as a file
+| The saved result of a query: the same list of slide identifiers, with a label where one exists
+
+| Labels
+| Made in the portal's annotation toolkit
+| Made in the portal's annotation toolkit, and then brought in as a table
+
+| Start of a run
+| `pl-pp-fetch` pulls the cohort's slides through the PathPresenter API
+| The slides are already in the store. The run starts at `pl-wsi-patch`
+|===
+
+The pipeline from `pl-wsi-patch` onward is the same in both. The cohort file keeps its form, so the first stage of the order of building below already works this way: slides loaded ahead of time, and a run started on a list of identifiers.
+
+=== What it would not solve
+
+The portal does not go away, and neither do the questions for the vendor. They change.
+
+* To show the researcher a search made inside the perimeter, the portal would have to send a query to BigQuery and display what comes back, or a small search page would have to be built for the prototype. Which is less work depends on the vendor's answer.
+* To let the researcher view a slide that is held in the DICOM store, the portal would have to read images over DICOMweb from inside the perimeter. Whether it can has not been established.
+* The pathologists' labels would still be made in the portal, and would still need a way out of it.
+* Loading the whole collection means converting and de-identifying every slide before the first search, where the description converts only the slides of a cohort. For 1000 slides that is a matter of compute time; it has not been measured.
+
+=== A way to hold both
+
+The two arrangements do not have to be chosen between at the start. The first stage of the order below loads slides into the DICOM store by hand. If that load is made of the whole collection instead of a few slides, with the store streaming its metadata to BigQuery, the catalog inside the perimeter exists from the first stage at little extra cost in engineering. The portal's own search remains what the researcher uses, and a search inside the Trusted Domain is then available to test once the vendor has said what the portal can reach. The time this adds has not been estimated.
 
 == An order to build it in
 
@@ -206,7 +269,7 @@ At each stage the cohort file and the pipeline are the same, so nothing built ea
 
 == How long it would take
 
-The times below are the reviewer's estimates in person-weeks, for one engineer. They are made from the description of each application above and from experience of similar work. None has been tested, and each should be revised once the first application is written.
+The times below are estimates from that initial analysis, in person-weeks, for one engineer. They are made from the description of each application above and from experience of similar work. None has been tested, and each should be revised once the first application is written.
 
 [cols="2,4,5,2",options="header"]
 |===
