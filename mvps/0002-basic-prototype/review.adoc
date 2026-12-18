@@ -1,55 +1,60 @@
-= MVP 0002: open questions
+= MVP 0002: an initial review
 ifndef::root[:root: ../../]
 :wsi-guide: https://docs.cloud.google.com/healthcare-api/docs/how-tos/dicom-digital-pathology
 :wsi-converter: https://github.com/GoogleCloudPlatform/wsi-to-dicom-converter
 :deid-ref: https://docs.cloud.google.com/healthcare-api/docs/reference/rest/v1/projects.locations.datasets.dicomStores/deidentify
 :medsiglip-card: https://developers.google.com/health-ai-developer-foundations/medsiglip/model-card
 
-This file lists the questions that came up while working the prototype description in xref:README.adoc[README.adoc] into more detail. The description is a first outline, and these are the points a next version would settle. xref:in-detail.adoc[in-detail.adoc] suggests an answer to several of them, and each question below says where.
+This MVP proposes a first workflow that shows the value of bringing whole-slide pathology images into a hybrid arrangement: cloud processing on Google Cloud, together with the _Trusted Domain_ concept as ChRIS on OpenShift provides it (xref:README.adoc[prototype description]). It is an extremely meaningful first piece of thinking on joining a Trusted Domain to cloud services in pathology.
 
-The questions are the reviewer's. Words in quotation marks are taken from the prototype description. A statement about a Google service links to the page it rests on. The archive status of the converter repository was checked against GitHub on 2026-12-17; the other statements about outside services are the reviewer's reading of the pages named.
+It is the view of this initial review that the prototype, as presented, describes a broad class of solutions without yet committing to one of them. Settling on one specific question, or one user's story, would help shape the delivery of a meaningful MVP. The same eight steps and the same components could answer any of the four questions below. What each would need is this review's reading and has not been tested.
 
-== The result
+. *Which slides in the collection are most like this one?* A researcher uploads one slide and gets back the slides nearest to it. This suits the "Upload data" step and the "similarity search over the embeddings" the description already names. It needs an embedding for every slide in the collection, kept where a query can reach it, and a service that answers while the researcher waits.
+. *Which regions of which slides match this description?* A researcher types a tissue type or a finding and gets back the matching regions. MedSigLIP pairs images with text, so the same embeddings could serve ({medsiglip-card}[model card]). It also needs a service that answers while the researcher waits, and its answers are harder to score than the others.
+. *Can a classifier trained on a few labeled slides predict the rest?* Pathologists label a small set of slides, a classifier is trained on the embeddings, and labels held back from training measure how well it predicts. This puts the labels of step 5 to use, gives one number as its answer, and runs as a single batch.
+. *Is this cohort large and varied enough for a study?* A researcher gets counts and a summary of a cohort before committing to it. This is the lightest to build, since it needs no embeddings, and it shows the least of the Trusted Domain.
 
-What question should the prototype answer?:: The xref:{root}mvps/README.adoc[MVP index] asks each MVP for the milestones it feeds, the outside users who will use it, and one question the team wants answered. The prototype description gives the steps and the components, and a next version could add the question. The detail document offers one: whether a classifier trained inside the perimeter on a labeled cohort beats a score agreed in advance.
+An initial analysis suggests that question 3 is a good one to explore first. Stated in full, it asks whether a classifier trained inside the Trusted Domain, on the embeddings of a cohort that pathologists have labeled, predicts the labels held back from training better than a score agreed in advance. It is the one question of the four that uses every step of the prototype, ends in a number that can be reported, and needs no interactive service.
 
-What do "counts, metrics, and a similarity search" hold?:: Each could be read several ways. The detail document suggests counts for each label, a classifier's score on unseen slides, and the slides nearest a chosen slide.
+A more detailed pass on that question, grounded in the architecture of a Trusted Domain, is in the engineering analysis, xref:in-detail.adoc[in-detail.adoc]. The engineering analysis keeps the prototype's portal, perimeter, Google services and eight steps. It works question 3 through them as an example, redraws the prototype's figure with ChRIS opened up to show how each step would be carried out, lists the applications that would have to be written, and estimates how long that would take. The other three questions could follow on the same pipeline, and the choice among them is the prototype author's.
 
-How are the pathologists' labels used?:: The description collects them in step 5. The detail document uses them to train and score the classifier.
+The rest of this file lists the points a next version of the description could settle, and says where the engineering analysis suggests an answer. Words in quotation marks are taken from the prototype description. A statement about a Google service links to the page it rests on. The archive status of the converter repository was checked against GitHub on 2026-12-17; the other statements about outside services are this review's reading of the pages named.
 
-=== Purposes the prototype could serve
+== First observations
 
-The same steps and components could answer more than one question. These are suggestions for what a run could be for, each small enough for a first prototype.
+Which milestones does the prototype feed, and who uses it?:: The xref:{root}mvps/README.adoc[MVP index] asks each MVP for the milestones it feeds, the outside users who will use it, and one question the team wants answered. The description gives the steps and the components. A next version could add the other three, and the question is the subject of the section above.
 
-Similar slides:: A researcher uploads one slide and gets back the slides in the collection most like it. This would suit the "Upload data" step and the similarity search the description already names.
+What do "counts, metrics, and a similarity search" hold?:: Each could be read several ways. For question 3 the engineering analysis suggests counts for each label, a classifier's score on unseen slides, and the slides nearest a chosen slide.
 
-Search by description:: A researcher types a description, such as a tissue type or a finding, and gets back the regions of slides that match. MedSigLIP pairs images with text, so the same embeddings could serve ({medsiglip-card}[model card]).
+How are the pathologists' labels used?:: The description collects them in step 5 and does not say what becomes of them. The engineering analysis uses them to train and to score the classifier.
 
-A classifier from a few labels:: Pathologists label a small set of slides, a classifier is trained on the embeddings, and labels held back from training measure how well it predicts the rest. This would put the labels of step 5 to use and give a score to report.
+== Technical and architectural questions
 
-A summary of a cohort:: A researcher gets counts and a summary of a cohort, to judge whether it is large and varied enough for a study. This would be the lightest to build, since it needs no embeddings.
+What starts a run, and what carries it from step to step?:: The description has a connector that "pulls the approved slides and labels" and "a versioned ChRIS workflow", and does not say what sets either going. The engineering analysis suggests one request from the portal to ChRIS, and a registered ChRIS pipeline that runs every step after that.
 
-The detail document works the third through as its example, because it gives a number as its answer and runs as one batch. The others could follow on the same pipeline, and the choice is the prototype author's.
+Is the HARBOR connector a service of its own, or applications in ChRIS?:: The engineering analysis suggests the second, so that fetching and converting are versioned, scheduled and recorded like the other steps.
 
-== The run
+Which tool converts slides to DICOM-WSI?:: The description says slides "are converted to DICOM-WSI" and names no tool. The Cloud Healthcare API stores DICOM and does not convert scanner formats ({wsi-guide}[digital pathology guide]). Google's {wsi-converter}[`wsi-to-dicom-converter`] repository is archived and read-only; GitHub shows its last update on 2026-03-25.
 
-What starts a run, and what carries it from step to step?:: The detail document suggests one request from the portal to ChRIS, and a registered ChRIS pipeline that runs every step after that.
+Which de-identifier, and where does it run?:: The description says slides are "de-identified" and names no tool. The project's performance milestones name none either, and they treat de-identification as a HARBOR application: subtask 5.3 has Boston Children's Hospital lead de-identification of DICOM headers and the University of Utah lead the detection and redaction of identifying text in the pixels, and milestone 5.3.1 delivers a first version "as a HARBOR application with its marketplace listing record" (xref:{root}management/schedule/README.adoc[schedule]). The engineering analysis instead calls the Healthcare API operation {deid-ref}[`dicomStores.deidentify`] from a ChRIS application, because that is a Google service the prototype already has. A next version could say which of the two the prototype uses, or whether it starts with the one and moves to the other. If it is the Google operation, two details are worth checking early: the {wsi-guide}[digital pathology guide] does not say how the label and macro images of a whole-slide image are treated, and the operation can finish while leaving some instances out. For the prototype, this review and the engineering analysis assume that every slide sent to the perimeter is allowed to be there.
 
-Is the HARBOR connector a service of its own, or applications in ChRIS?:: The detail document suggests the second, so that fetching and converting are versioned, scheduled and recorded like the other steps.
-
-Which tool converts slides to DICOM-WSI?:: The Cloud Healthcare API stores DICOM and does not convert scanner formats ({wsi-guide}[digital pathology guide]). Google's {wsi-converter}[`wsi-to-dicom-converter`] repository is archived and read-only; GitHub shows its last update on 2026-03-25.
-
-Where does de-identification happen?:: For the prototype, this file and the detail document assume that every slide sent to the perimeter is allowed to be there. With the Healthcare API operation {deid-ref}[`dicomStores.deidentify`], two details are worth checking early: the {wsi-guide}[digital pathology guide] does not say how the label and macro images of a whole-slide image are treated, and the operation can finish while leaving some instances out.
-
-How do tile embeddings become a result for a slide?:: MedSigLIP takes an input of 448 by 448 pixels, so it gives one embedding for each tile ({medsiglip-card}[model card]). The detail document suggests the mean of a slide's tiles as a first choice.
+How do tile embeddings become a result for a slide?:: MedSigLIP takes an input of 448 by 448 pixels, so it gives one embedding for each tile ({medsiglip-card}[model card]). The engineering analysis suggests the mean of a slide's tiles as a first choice.
 
 == PathPresenter
 
-These are the questions with the most bearing on the schedule, and they are for the vendor.
+PathPresenter is something of an unknown in the prototype. The description has the researcher sign in to "a HARBOR-branded portal", and names "PathPresenter's annotation toolkit" and "the PathPresenter API". If the portal is PathPresenter under HARBOR's name, one question comes before the technical ones: does that arrangement permit the HARBOR team to ask for features the product does not offer today?
+
+An initial analysis of the public information on PathPresenter found no documentation of an API through which an outside client could work with the service, for example to have it send slides to a cloud API or to fetch them from it. That rests on two web searches on 2026-12-17. It is a search result, and not proof that no such API exists.
+
+Is PathPresenter where a researcher searches the collection and gathers a cohort?:: The description reads that way. Its steps 2 and 4, "Select data" and "Cohort", come before step 6, "Send cohort to a ChRIS trusted domain", and only "the approved slides and labels" cross into the perimeter. If that is the intent, it is a sound first offering: a product that already browses, searches and annotates slides is in front of the researcher on the first day, and nothing has to be built for it.
+
+Can a program search the collection, or must a person sign in?:: This is the critical point, and the reading above holds only if the answer is the first. If a tool can query the portal's collection and read a cohort from it through an API, then a ChRIS application, or any other HARBOR service, can work from what the portal holds. If searching and gathering can only be done by a person signed in to the portal, then nothing inside the Trusted Domain can ask what the collection contains, and every run waits on someone to hand a cohort across.
+
+A suggestion: search and cohort inside the Trusted Domain.:: The description already has the slides' metadata "extracted to DICOM tags" and "cataloged", landing "in Cloud Storage and BigQuery under one policy perimeter". A catalog that is inside the perimeter can be searched there, and a cohort can be gathered there, with the portal kept as the researcher's window onto both. That would make the prototype depend less on what the vendor's API offers. What it would take, and what it would not solve, is discussed in the xref:in-detail.adoc#search-in-td[engineering analysis].
+
+The engineering analysis, as it stands, depends on four things the portal would have to do, and only the vendor can say whether it does them.
 
 . Can the portal send a request to an outside API, with a credential, when the researcher starts a run?
 . Can it export a cohort as a list of slide identifiers, with a label for each?
 . Is there an API to download a slide's original file by its identifier, and can it be reached from inside the perimeter?
 . Can the portal read results from BigQuery and show them?
-
-The reviewer did not find public documentation of a PathPresenter API in two web searches on 2026-12-17. That is a search result, not proof that none exists.
