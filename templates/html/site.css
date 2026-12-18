@@ -9,7 +9,10 @@
    stops at 53em, about 95 characters a line, past which a line is hard to
    follow; on a phone it takes the whole width. */
 body { font-size: clamp(1.125rem, 0.5vw + 0.9rem, 1.375rem); line-height: 1.45; }
-body.toc2 { max-width: none; margin: 0; }
+/* A page with no sections has no table of contents, and so no toc2 class. Its
+   body must not keep the 6.5in block either, or the column is 85% of that. */
+body { max-width: none; }
+body.toc2 { margin: 0; }
 #header, #content, #footnotes, #footer { max-width: 53em; margin-left: auto; margin-right: auto; }
 @media screen and (min-width: 768px) {
   #header, #content, #footnotes, #footer { width: 85%; }
