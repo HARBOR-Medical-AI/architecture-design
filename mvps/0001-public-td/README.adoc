@@ -25,6 +25,10 @@ ifndef::root[:root: ../../]
 :ref-cube: <<cubePacsModels>>
 :ref-gather: <<miseGatherProcess>>
 :ref-argus: <<miseArgusGather>>
+:ref-openneuro: <<markiewicz2021openneuro>>
+:ref-fsdocs: <<fastsurferDocs>>
+:ref-plcovidnet: <<plCovidnet>>
+:ref-catalog: <<chrisPluginCatalog>>
 ifdef::backend-docbook5[]
 :ref-isaac: pass:[\cite{isaac2026anvil}]
 :ref-allofus: pass:[\cite{allOfUsWorkbench}]
@@ -46,6 +50,10 @@ ifdef::backend-docbook5[]
 :ref-cube: pass:[\cite{cubePacsModels}]
 :ref-gather: pass:[\cite{miseGatherProcess}]
 :ref-argus: pass:[\cite{miseArgusGather}]
+:ref-openneuro: pass:[\cite{markiewicz2021openneuro}]
+:ref-fsdocs: pass:[\cite{fastsurferDocs}]
+:ref-plcovidnet: pass:[\cite{plCovidnet}]
+:ref-catalog: pass:[\cite{chrisPluginCatalog}]
 endif::[]
 
 Status: *{status}*. Prototype: {prototype}. Feeds {feeds}.
@@ -63,7 +71,7 @@ That measurement is where thinking about a price can start, and it is one step s
 
 The research platforms funded by the NIH do not settle the matter. The All of Us Researcher Workbench does not let participant-level data leave {ref-allofus}, and the N3C Data Enclave releases only reviewed summaries {ref-n3c}, so use of them shows that the data is wanted and says nothing about preference. AnVIL allows download, and reports both analysis on its platform and wide use of institutions' own computers: in a voluntary poll of 50 of its community in 2024, 35 said they used their institution's cluster, among other answers they could give {ref-isaac}. Those observations do not establish what an imaging researcher would choose for the same task on public data, or what they would pay. This MVP is a first step toward finding out.
 
-Experience with those platforms suggests that computing in place wins where the data is too large to move, where a curated application saves real labor, or where the user is not charged for the compute. On All of Us, for one, compute and storage are charged to the researcher once an initial credit is spent {ref-allofus}, while an institution's own cluster costs its users nothing more. A small collection with a weak application has none of the three. The choice of collection and application is therefore the business question as much as the engineering one.
+What follows is our own reasoning and not a published finding. We expect computing in place to win where the data is too large to move, where a curated application saves real labor, or where the user is not charged for the compute. Cost is a live factor on the platforms above: on All of Us, compute and storage are charged to the researcher once an initial credit is spent {ref-allofus}. A small collection with a weak application has none of the three. The choice of collection and application is therefore the business question as much as the engineering one.
 
 The project's xref:{root}contrib/value-prop.adoc[statement of value] lists what the long-term offering gives each kind of participant. We repeat here the specific value propositions that this MVP is designed to show and indicate how.
 
@@ -147,7 +155,7 @@ The project's xref:{root}contrib/value-prop.adoc[statement of value] lists what 
 | N/A
 |===
 
-What the MVP leaves behind is something a prospective customer can use on the first day, while access to hospital data waits on agreements that take months.  It will provide a demonstration vehical to help onboard hospitals and other data providers as the platform evolves the security mechanisms.  Since capabilties are developed as apps, inside the TD, it will serve as a demonstration vehicle to enable app developers to start buiding capabilities to be integrated into the platform. 
+What the MVP leaves behind is something a prospective customer can use on the first day, before any hospital data is available on the platform.  It will provide a demonstration vehical to help onboard hospitals and other data providers as the platform evolves the security mechanisms.  Since capabilties are developed as apps, inside the TD, it will serve as a demonstration vehicle to enable app developers to start buiding capabilities to be integrated into the platform. 
 
 == What a user does
 
@@ -185,13 +193,13 @@ The table assumes one engineer on this MVP and no building time from the chief a
 
 == The open decision: collection and application
 
-No collection has been chosen, and the choice decides whether the MVP persuades. The candidates come from the Cancer Imaging Archive {ref-tcia}, the Imaging Data Commons {ref-idc} and OpenNeuro. A collection must be DICOM, large enough to make search worth doing, searchable from its DICOM headers, licensed so that we may hold a copy, and known to researchers. For training it must carry expert labels. An application must run today, take those images, and give a result a person can see and check. The two are chosen together. The survey is in xref:datasets-and-apps.adoc[datasets-and-apps.adoc].
+No collection has been chosen, and the choice decides whether the MVP persuades. The candidates come from the Cancer Imaging Archive {ref-tcia}, the Imaging Data Commons {ref-idc} and OpenNeuro {ref-openneuro}. A collection must be DICOM, large enough to make search worth doing, searchable from its DICOM headers, licensed so that we may hold a copy, and known to researchers. For training it must carry expert labels. An application must run today, take those images, and give a result a person can see and check. The two are chosen together. The survey is in xref:datasets-and-apps.adoc[datasets-and-apps.adoc].
 
 Three pairings are worth a test.
 
-* *Brain MR with FastSurfer or FreeSurfer.* The best application {ref-fastsurfer} {ref-freesurfer}: a published ChRIS pipeline goes from DICOM to a labeled overlay and a table of volumes. The data does not meet it on DICOM. The open DICOM brain collections are of tumors, the largest being of glioblastoma {ref-upenn}, which these applications handle poorly. The open collections of healthy brains, one of 928 subjects with published FreeSurfer results to compare against {ref-aomic}, are NIfTI. This pairing needs a ruling on whether the DICOM requirement holds.
-* *Chest CT from the National Lung Screening Trial with a new TotalSegmentator plugin.* The strongest DICOM collection, with 73,116 studies {ref-nlst} and published segmentations to compare against {ref-nlstseg}. TotalSegmentator is public, with its trained weights {ref-totalseg}. It needs an application ChRIS does not have, estimated at two weeks.
-* *Chest radiographs with COVID-Net.* The application {ref-covidnet} is published with its weights inside and not yet run by us. The collection {ref-ricord} is small, at 998 studies, the model dates from 2020, and the result is a score with nothing to look at. A fallback.
+* *Brain MR with FastSurfer or FreeSurfer.* The application nearest to working {ref-fastsurfer} {ref-freesurfer}: a published ChRIS pipeline goes from DICOM to a segmentation, a report and overlay images {ref-catalog}. The data does not meet it on DICOM. The open DICOM brain collections found are of tumors, the largest being of glioblastoma {ref-upenn}, and FastSurfer's authors direct images with large lesions to a separate inpainting step that needs a lesion mask {ref-fsdocs}. The open collections of healthy brains found, one of 928 participants published with preprocessed results that include FreeSurfer's {ref-aomic}, are NIfTI. This pairing needs a ruling on whether the DICOM requirement holds.
+* *Chest CT from the National Lung Screening Trial with a new TotalSegmentator plugin.* The largest DICOM collection surveyed, with 73,116 studies {ref-nlst} and published segmentations to compare against {ref-nlstseg}. TotalSegmentator is public, with its trained weights {ref-totalseg}. It needs an application ChRIS does not have, estimated at two weeks.
+* *Chest radiographs with COVID-Net.* The model {ref-covidnet} is wrapped as a ChRIS plugin whose build copies the weights into the image {ref-plcovidnet}. The published image has not been run by us. The collection {ref-ricord} holds 998 studies, the model dates from 2020, and the pipeline's output is a report with no overlay on the image {ref-catalog}. A fallback.
 
 For training, `pl-monai_spleenseg` is the one candidate on ChRIS {ref-spleenseg}. It trains on its own small collection, the spleen volumes of the Medical Segmentation Decathlon {ref-decathlon}, with little work, provided a GPU is present. Training it on a DICOM collection is two to three weeks more.
 
@@ -204,7 +212,7 @@ The platform cannot yet do several things this MVP needs. Each is scoped, with o
 * *Search.* ChRIS searches DICOM headers only {ref-cube}. It cannot search a publisher's labels, and does not know that a set of studies is one collection. Three options, from no work to seven weeks.
 * *Running over a cohort.* The existing step runs a pipeline once over the whole cohort {ref-gather}. One result for each study has to be shown, and may be new work.
 * *Viewing a cohort.* `argus` lists a gathered cohort and opens its series {ref-argus}. Reopening a saved cohort as a list of studies is missing.
-* *Applications.* Built between 2020 and 2024, not run since, and one cannot be rebuilt. Each is pinned before use.
+* *Applications.* None of the candidates has been run by us on the platform as it now stands, and the build of `pl-covidnet` fetches its weights from a host whose certificate has expired {ref-plcovidnet}. Each is pinned before use.
 * *Compute.* The brain application asks for a worker of 16 CPUs {ref-fsdesc}. Whether the tenancy has one, or a GPU for training, is not established.
 * *Loading.* The rate at which ChRIS takes in a large collection has not been measured.
 * *Measuring use.* The report that shows who ran what, and who came back, does not exist.
@@ -233,7 +241,10 @@ ifndef::backend-docbook5[]
 * [[[allOfUsWorkbench,All of Us]]] All of Us Research Program. _Researcher Workbench_. National Institutes of Health. https://www.researchallofus.org/data-tools/workbench/
 * [[[antonelli2022decathlon,Antonelli 2022]]] Antonelli M, Reinke A, Bakas S, and others. The Medical Segmentation Decathlon. _Nature Communications_ 13, 2022. https://doi.org/10.1038/s41467-022-30695-9
 * [[[bakas2022upenn,Bakas 2022]]] Bakas S, Sako C, Akbari H, and others. The University of Pennsylvania glioblastoma (UPenn-GBM) cohort: advanced MRI, clinical, genomics, and radiomics. _Scientific Data_ 9, 2022. https://doi.org/10.1038/s41597-022-01560-7
+* [[[chrisPluginCatalog,FNNDSC d]]] FNNDSC. The ChRIS plugin catalog: plugin descriptors and pipelines. FNNDSC/chris-plugins, commit 177e77e9. https://github.com/FNNDSC/chris-plugins/tree/177e77e945fccb789cc96d87c184da862cce85fc
+* [[[plCovidnet,FNNDSC e]]] FNNDSC. `pl-covidnet`: a ChRIS plugin for COVID-Net, and its Dockerfile. https://github.com/FNNDSC/pl-covidnet/blob/master/Dockerfile
 * [[[clark2013tcia,Clark 2013]]] Clark K, Vendt B, Smith K, and others. The Cancer Imaging Archive (TCIA): maintaining and operating a public information repository. _Journal of Digital Imaging_ 26(6):1045-1057, 2013. https://doi.org/10.1007/s10278-013-9622-7
+* [[[fastsurferDocs,FastSurfer]]] Deep-MI. FastSurfer documentation: requirements to input images, and example 7 on lesion inpainting. https://github.com/Deep-MI/FastSurfer/blob/dev/doc/overview/EXAMPLES.md
 * [[[fedorov2023idc,Fedorov 2023]]] Fedorov A, Longabaugh WJR, Pot D, and others. National Cancer Institute Imaging Data Commons: toward transparency, reproducibility, and scalability in imaging artificial intelligence. _RadioGraphics_ 43(12), 2023. https://doi.org/10.1148/rg.230180
 * [[[fischl2012freesurfer,Fischl 2012]]] Fischl B. FreeSurfer. _NeuroImage_ 62(2):774-781, 2012. https://doi.org/10.1016/j.neuroimage.2012.01.021
 * [[[chrisFastsurferDescriptor,FNNDSC a]]] FNNDSC. `pl-fastsurfer_inference`: ChRIS plugin descriptor. FNNDSC/chris-plugins, commit 177e77e9. https://github.com/FNNDSC/chris-plugins/blob/177e77e945fccb789cc96d87c184da862cce85fc/plugins/pl-fastsurfer_inference.json
@@ -241,6 +252,7 @@ ifndef::backend-docbook5[]
 * [[[cubePacsModels,FNNDSC c]]] FNNDSC. ChRIS backend: the PACS file models. `chris_backend/pacsfiles/models.py`, FNNDSC/ChRIS_ultron_backEnd, commit 8e14defa. https://github.com/FNNDSC/ChRIS_ultron_backEnd/blob/8e14defa61a1104e0f346bf72af313ce1986916f/chris_backend/pacsfiles/models.py
 * [[[henschel2020fastsurfer,Henschel 2020]]] Henschel L, Conjeti S, Estrada S, Diers K, Fischl B, Reuter M. FastSurfer: a fast and accurate deep learning based neuroimaging pipeline. _NeuroImage_ 219:117012, 2020. https://doi.org/10.1016/j.neuroimage.2020.117012
 * [[[isaac2026anvil,Isaac 2026]]] Isaac KJ, Cox KEL, Ho KY, and others. Insights into the datasets, tools, and training needs of the AnVIL community: 2024. _F1000Research_ 14:1424, 2026. https://doi.org/10.12688/f1000research.173844.2
+* [[[markiewicz2021openneuro,Markiewicz 2021]]] Markiewicz CJ, Gorgolewski KJ, Feingold F, and others. The OpenNeuro resource for sharing of neuroscience data. _eLife_ 10:e71774, 2021. https://doi.org/10.7554/eLife.71774
 * [[[miseGatherProcess,mise a]]] mise: processing a gathered cohort. `packages/brasa/src/builtins/res/gather.process.ts`, HARBOR-Medical-AI/mise, commit a15d4951. https://github.com/HARBOR-Medical-AI/mise/blob/a15d4951f285c7f4011327492a015ede9a4d2881/packages/brasa/src/builtins/res/gather.process.ts
 * [[[miseArgusGather,mise b]]] argus: the gather panel. `apps/argus/src/features/gather/panel.ts`, HARBOR-Medical-AI/mise, commit a15d4951. https://github.com/HARBOR-Medical-AI/mise/blob/a15d4951f285c7f4011327492a015ede9a4d2881/apps/argus/src/features/gather/panel.ts
 * [[[n3cFaq,N3C]]] National Center for Advancing Translational Sciences. _N3C Frequently Asked Questions_. National Institutes of Health. https://ncats.nih.gov/research/research-activities/n3c/faqs
