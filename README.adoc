@@ -54,4 +54,4 @@ Run `make list` to find a particular document. The xref:docs/building.adoc[build
 
 == Licence
 
-The project licence is pending. See https://github.com/HARBOR-Medical-AI/architecture-design/blob/main/LICENSE[LICENSE].
+The documents are licensed under link:LICENSES/CC-BY-4.0.txt[CC BY 4.0] and the code, that is the build system, scripts and templates, under link:LICENSE[MIT]. The repository follows the https://reuse.software/[REUSE specification]: `REUSE.toml` says which licence covers which path, and `LICENSES/` holds the full texts. A new file needs no licence header of its own; `make reuse` checks that every file is covered.
