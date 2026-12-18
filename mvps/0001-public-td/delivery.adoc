@@ -7,15 +7,15 @@ This file states what can realistically be delivered by mid January, by the end 
 
 These decide the table. If one is wrong the table changes, and the last section says how.
 
-The chief architect does not build this MVP.:: The chief architect leads the architecture and writes the infrastructure code for milestone 4.2.2, which is due in month 3. This plan counts on review and rulings from the chief architect and on no building time.
+The chief architect does not build this MVP.:: The chief architect leads the architecture and writes the infrastructure code for milestone 4.2.2, which is due in month 3, February 2027 (xref:{root}management/schedule/README.adoc[schedule]). This plan counts on review and rulings from the chief architect and on no building time.
 
-One engineer builds it, and is at work now.:: The plan assumes one engineer who knows ChRIS, working on this MVP alone from 2026-12-16. That engineer has not been named. The programme's staff start in month 2, which is January, so a delivery in mid January rests on someone already at work in December.
+One engineer builds it, and is at work now.:: The plan assumes one engineer who knows ChRIS, working on this MVP alone from 2026-12-16. That engineer has not been named. The chief architect has stated that the programme's staff start in January; no document in this tree records that date. A delivery in mid January rests on someone already at work in December.
 
 Mid January is between 15 and 21 working days away.:: From 2026-12-16 to 2027-01-15 there are 21 weekdays once Christmas Day and New Year's Day are taken out. Leave over the holidays brings that to about 15. An engineer who starts on January 4 has 10.
 
-The January version does not come from the infrastructure code.:: The Trusted Domain Hub that milestone 4.2.2 delivers is due in month 3. A version in mid January is stood up by hand on the tenancy, by a means that exists today, and is replaced when the infrastructure code is ready. It is a test deployment and is labeled as one. Moving from the one to the other is work, and is counted below.
+The January version does not come from the infrastructure code.:: The Trusted Domain Hub that milestone 4.2.2 delivers is due in month 3, February 2027. A version in mid January is stood up by hand on the tenancy, by a means that exists today, and is replaced when the infrastructure code is ready. It is a test deployment and is labeled as one. Moving from the one to the other is work, and is counted below.
 
-A tenancy with compute exists in December.:: Its worker nodes must be large enough for the application chosen. The published FastSurfer plugin asks for 16 CPUs and 16 GB of memory and does not accept a GPU, so it cannot be scheduled on a worker of eight CPUs whatever else the tenancy holds.
+A tenancy with compute exists in December.:: Its worker nodes must be large enough for the application chosen. The published FastSurfer plugin asks for 16 CPUs and 16 GB of memory and sets its GPU limit to zero (https://github.com/FNNDSC/chris-plugins/blob/177e77e945fccb789cc96d87c184da862cce85fc/plugins/pl-fastsurfer_inference.json[descriptor]), so it cannot be scheduled on a worker of eight CPUs whatever else the tenancy holds.
 
 == What ships when
 
@@ -125,7 +125,7 @@ No engineer until January 4.:: The engineer has 10 working days by mid January a
 
 A second engineer from January.:: February fits. March's committed work fits, and its stretch items may.
 
-No GPU.:: The brain pipeline does not use one. Training moves out until a GPU is present.
+No GPU.:: The brain pipeline's descriptor does not ask for one. Training moves out until a GPU is present.
 
 Workers of fewer than 16 CPUs.:: The published FastSurfer pipeline cannot be scheduled. Either larger workers are provided or the fallback pairing is used.
 
