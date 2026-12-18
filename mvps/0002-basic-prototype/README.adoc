@@ -1,0 +1,34 @@
+= MVP 0002: HARBOR basic prototype
+ifndef::root[:root: ../../]
+// Converted from HARBOR_very_basic_prototype.docx, "HARBOR basic prototype", Valerio Pascucci, Dec 17, 2026.
+// The text is the author's. The second and third figures are rendered from the drawings in that file.
+
+Valerio Pascucci, Dec 17, 2026
+
+.Figure 1 main components of the HARBOR architecture from the first presentation in Boston.
+image::{root}mvps/0002-basic-prototype/figures/harbor-components.png[Main components of the HARBOR architecture]
+
+== What the prototype shows
+
+The goal of the first prototype is to test several core components and create a basic environment for a researcher to:
+
+. *Enter a HARBOR portal.* Sign in a HARBOR-branded portal.
+. *Select data.* Browse a pre-existing collection of images based on information in the metadata. Basic collection of 1000+ slides (more over time).
+. *Upload data.* Have the ability to upload additional data via a graphical user interface or via a batch script.
+. *Cohort*. Based on multiple searches, create a cohort and plan for a labeling activity.
+. *Label it (optional).* Two invited pathologists annotate XX slides with PathPresenter’s annotation toolkit, using a fixed label set.
+. *Send cohort to a ChRIS trusted domain.* A HARBOR-owned connector pulls the approved slides and labels through the PathPresenter API into a Cloud Healthcare API DICOM store inside the GCP perimeter.
+. *Process it.* A versioned ChRIS workflow on Red Hat OpenShift tiles the slides, calls MedSigLIP on Vertex AI for embeddings, and writes results to BigQuery, with a provenance record for every step.
+. *Return results only.* Counts, metrics, and a similarity search over the embeddings go back to the portal. Images never leave the perimeter once entered.
+
+== Components of the architecture used in this example
+
+image::{root}mvps/0002-basic-prototype/figures/gcp-trusted-domain.png[prototype architecture · portal to GCP trusted domain]
+
+The portal sends approved slides and labels in through the API; ChRIS runs the workflow inside the perimeter and calls Vertex AI there, and only results in BigQuery go back to the portal.
+
+*Architecture components in the prototype*
+
+image::{root}mvps/0002-basic-prototype/figures/prototype-components.png["HARBOR pipeline (UoU slides, 24 Nov) · prototype components marked"]
+
+On the HARBOR prototype, slides arrive through the PathPresenter API and the HARBOR connector; users search and view them; optionally labels are created in a team activity; they are converted to DICOM-WSI, de-identified, have their metadata extracted to DICOM tags and are cataloged; they land in Cloud Storage and BigQuery under one policy perimeter; and MedSigLIP is deployed for embeddings; several ChRIS workflows can be executed in a standardized secure environment.

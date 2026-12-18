@@ -73,47 +73,89 @@ The research platforms funded by the NIH do not settle the matter. The All of Us
 
 What follows is our own reasoning and not a published finding. We expect computing in place to win where the data is too large to move, where a curated application saves real labor, or where the user is not charged for the compute. Cost is a live factor on the platforms above: on All of Us, compute and storage are charged to the researcher once an initial credit is spent {ref-allofus}. A small collection with a weak application has none of the three. The choice of collection and application is therefore the business question as much as the engineering one.
 
-The project's xref:{root}contrib/value-prop.adoc[statement of value] lists what the long-term offering gives each kind of participant. The table repeats it and says what this MVP shows of each entry.
+The project's xref:{root}contrib/value-prop.adoc[statement of value] lists what the long-term offering gives each kind of participant. We repeat here the specific value propositions that this MVP is designed to show and indicate how.
 
 .The value of the long-term offering, and what this MVP shows of it.
 [cols="1,5,5",options="header"]
+
 |===
 | ID | Value | What this MVP shows
 
-| 1
-| A multi-sided marketplace with participation by data aggregators, service providers, hospitals and app developers, competing and collaborating to bring diverse offerings to it.
-| Nothing. It has one operator and one kind of participant
+3+| *For data users (1):* The focus would be just smaller data users. 
 
-| 2a
-| For data users: access to large amounts of diverse data.
+| 1a
+| Access to large amounts of diverse data from a single platform, with strong privacy protections and legal agreements in place to reduce the burden of negotiating access to data.
 | Little at first, with one collection of a few hundred studies. More as collections are added
 
-| 2b
-| For data users: access to compute co-located with the data, reducing the cost of moving data, storing it and obtaining compute.
+| 1b
+| Access to compute co-located with the data, reducing the cost of moving data, storing it and obtaining compute. Reduces the legal and technical burden of deploying a compute environnment appropriate for working with sensitive data.
 | This is the heart of the MVP. It is the one value where a user has an alternative, so the one where preference can be measured
 
-| 2c
-| For data users: a reduced burden of cleaning and annotation.
+| 1c
+| Reduced burden of cleaning and annotation.
 | Only once a collection's labels can be searched, which the first version does not do
 
-| 2d
-| For data users: a reduced burden for computing on sensitive data.
-| Nothing. The data is public
-
-| 2e
-| For data users: rich tooling and services for developing models.
+| 1d
+| Rich ecosystem of vetted secure tooling, services and applications to help analyze and develop AI models on diverse data.
 | The curated applications, and the training run that is a stretch goal
 
-| 3
-| For data providers: not filled in.
-| A hospital can see what researchers will see on its data
+| 1e
+| Access to less expensive compute and storage by the ability of HARBOR to exploit economies of scale, regional initiatives like the AI Hub, and less expensive providers like neoclouds.
+| While the first MVP will give free access, we can and should charge for compute and storage incrementally in the MVP as we understand the value.
 
-| 4
-| For service providers: not filled in.
-| Nothing
+| 1f
+| Provides access to mutlimodel data and longitudinal data that is not available from existing data aggregators.
+| N/A
+
+3+| *For data providers (2):*  This MVP fundamentally provides a demonstration vehicle that we can show to both hospital systems and data aggregators to help us onboard them and explore how they want to appear in the platform.
+
+| 2a
+| Provides rich environment for their own developers to gain access to their data providing them the data user advantages 1a-1f above.
+| Demonstration for onboarding
+
+
+| 2b
+| Support collaboration with other data providers to solve shared problems, e.g., shared TD with data from multiple pediatric hospitals to develop models for rare pediatric diseases.
+| Demonstration for onboarding
+
+
+| 2d
+| Ability to monetize their data by providing access to it for a fee while keeping control over who has access to it and with strong privacy protections.
+| N/A
+
+
+| 2e
+| Access to an inexpensive secure compute environment, hosting their data, that can be used to run analsysis and inference that can be integrated into, e.g., hospital workflows. 
+| Demonstration for onboarding
+
+| 2f
+| Provides existing data aggreators a new  marketplace of small startups and researchers that they cannot address today. 
+| Demonstration for onboarding
+
+
+| 2g
+| Enable hospital systems, like the VA, that require all data to be retained on-premise, to participate. 
+| N/A
+
+
+3+| *For service providers (3):* This includes SIs, app developers, cloud/neocloud providers, annotators, etc... 
+
+| 3a
+| Ability to advertize and sell their services to a broad community of data providers and data users.
+| Demonstration for onboarding;  Since capabilties are developed as apps, inside the TD, it will serve as a demonstration vehicle to enable app developers to start buiding capabilities to be integrated into the platform. 
+
+3+| *For patients (4):*  
+
+| 4a
+| Ability to benefit from their data being part of the platform, e.g., by targetted treatments and clinical trials.  
+| N/A
+
+| 4b
+| Ability to connect their data from various sources into a unified view and make that available to healthcare providers.  
+| N/A
 |===
 
-What the MVP leaves behind is something a prospective customer can use on the first day, before any hospital data is available on the platform. A hospital sees what researchers will see on its data. A researcher gets a result with nothing installed.
+What the MVP leaves behind is something a prospective customer can use on the first day, before any hospital data is available on the platform.  It will provide a demonstration vehical to help onboard hospitals and other data providers as the platform evolves the security mechanisms.  Since capabilties are developed as apps, inside the TD, it will serve as a demonstration vehicle to enable app developers to start buiding capabilities to be integrated into the platform. 
 
 == What a user does
 
@@ -189,6 +231,7 @@ Every estimate here was made from reading code and publishers' pages. No applica
 * xref:gaps.adoc[Gaps]: what is missing, options and time for each.
 * xref:delivery.adoc[Delivery]: scope by date, effort and assumptions.
 * xref:mechanics.adoc[Mechanics]: milestones, exit criteria, open questions and risks. Written when one chest radiograph collection was the plan, and not yet revised.
+* xref:{root}contrib/value-prop.adoc[value propositions] lists of hypothesis on the value proposition the long-term offering gives each kind of participant.
 * xref:notes.adoc[Notes] of the discussion that shaped this MVP.
 
 ifndef::backend-docbook5[]

@@ -1,35 +1,86 @@
-= Value of the long-term offering
+= Value Propositons and principles
 // Written by Orran and sent to Rudolph Pienaar, who added it here on 2026-12-16.
 // Formatting cleaned on entry; the wording of each value is the author's.
+
+Harbor will create a multi-sided marketplace with participation by data providers, service providers, hospitals and app developers, competing and collaborating to bring diverse offerings to it. We hypothesize that this rich ecosystem could result in the platform having the bellow set of value propositions for the participants in the marketplace shown below.   Note, some of these are very near term, and some are longer term and even beyond the 3 year horizon of HARBOR but should be considred as part of the long term vision of the company's business model and the platform architecture.  
+
+These are the value propositions that we want to develop MVPs to evaluate.  Following the value propositions, we have a list of design principles that are implied, and which we should try to adhere to whenever possible; although of course an MVP may depart from these principles if it is necessary to do so to evaluate a value proposition in a timely fahion. 
 
 [cols="1,9",options="header"]
 |===
 | ID | Value
 
-| 1
-| A multi-sided marketplace with participation by data aggregators, service providers, hospitals and app developers, competing and collaborating to bring diverse offerings to it.
+2+| *For data users (1):* Provides value for both large (e.g., pharma, foundation model developer) that are the target of existing data aggregators while supporting researchers and startups that are not the target of existing data aggregators.
 
-| 2
-| *For data users*
+| 1a
+| Access to large amounts of diverse data from a single platform, with strong privacy protections and legal agreements in place to reduce the burden of negotiating access to data.
+
+| 1b
+| Access to compute co-located with the data, reducing the cost of moving data, storing it and obtaining compute. Reduces the legal and technical burden of deploying a compute environnment appropriate for working with sensitive data.
+
+| 1c
+| Reduced burden of cleaning and annotation.
+
+| 1d
+| Rich ecosystem of vetted secure tooling, services and applications to help analyze and develop AI models on diverse data.
+
+| 1e
+| Access to less expensive compute and storage by the ability of HARBOR to exploit economies of scale, regional initiatives like the AI Hub, and less expensive providers like neoclouds.
+
+| 1f
+| Provides access to mutlimodel data and longitudinal data that is not available from existing data aggregators.
+
+2+| *For data providers (2):* 
 
 | 2a
-| Access to large amounts of diverse data.
+| Provides rich environment for their own developers to gain access to their data providing them the data user advantages 1a-1f above.
+
 
 | 2b
-| Access to compute co-located with the data, reducing the cost of moving data, storing it and obtaining compute.
+| Support collaboration with other data providers to solve shared problems, e.g., shared TD with data from multiple pediatric hospitals to develop models for rare pediatric diseases.
 
-| 2c
-| A reduced burden of cleaning and annotation.
 
 | 2d
-| A reduced burden for computing on sensitive data.
+| Ability to monetize their data by providing access to it for a fee while keeping control over who has access to it and with strong privacy protections.
+
 
 | 2e
-| Rich tooling and services for developing models.
+| Access to an inexpensive secure compute environment, hosting their data, that can be used to run analsysis and inference that can be integrated into, e.g., hospital workflows. 
 
-| 3
-| *For data providers:* not filled in.
+| 2f
+| Provides existing data aggreators a new  marketplace of small startups and researchers that they cannot address today. 
 
-| 4
-| *For service providers:* not filled in.
+
+| 2g
+| Enable hospital systems, like the VA, that require all data to be retained on-premise, to participate. 
+
+
+2+| *For service providers (3):* This includes SIs, app developers, cloud/neocloud providers, annotators, etc... 
+
+| 3a
+| Ability to advertize and sell their services to a broad community of data providers and data users.
+
+2+| *For patients (4):*  
+
+| 4a
+| Ability to benefit from their data being part of the platform, e.g., by targetted treatments and clinical trials.  
+
+| 4b
+| Ability to connect their data from various sources into a unified view and make that available to healthcare providers.  
+|===
+
+These value propositions imply a set of design principles that we should try to adhere to whenever possible; although of course an MVP may depart from these principles if it is necessary to do so to evaluate a value proposition in a timely fahion.
+
+. All services, databases that we rely on should be open source and run in Trusted Domains (TDs), ths means we should avoid having dependancies on externally hosted models, databases like Big Table, or cloud services for de-identificatons.  This is important: 
+.. for value proposition 2g - to enable the same capabilities to be offered in Hospitals like the VA that require string isolations that we support on the public cloud.  
+.. to enable cheap compute (1e & 2e) by exploiting economies of scale and regional initiatives like the AI Hub, and less expensive providers like neoclouds.  This is important because we want to enable small startups and researchers to participate in the marketplace.
+
+. All capabilties should, wherever possible,  be provided by Apps controlled by the workflow engine of the platform, rather than services with their own APIs in order to:
+.. ensure that the mechanisms for security, monitoring, auditng, failure recovery, scaling and provedance collection are consistent across the system (1d).  
+.. enable a broad community of service providers to compete and participate in the marketplace (1d, 2a, 3a). 
+.. enable the platform to be extensible and evolve over time as new capabilities are needed (1d, 2a, 3a). 
+
+
+
+
 |===

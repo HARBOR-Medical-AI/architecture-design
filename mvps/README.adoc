@@ -16,6 +16,7 @@ An MVP may first run as a prototype: a working build used by the team and a few 
 | MVP | Question | Feeds | Prototype | Status
 
 | xref:{root}mvps/0001-public-td/README.adoc[0001] | Will researchers return to the Hub to compute on public data they could download? | 4.2.2, 5.1.1, 5.6.1, 4.4.1 | March 2027 (month 4) | designing
+| xref:{root}mvps/0002-basic-prototype/README.adoc[0002] | HARBOR basic prototype: a first pilot description, converted as received | Not stated | Not stated | proposed
 |===
 
 == Start an MVP

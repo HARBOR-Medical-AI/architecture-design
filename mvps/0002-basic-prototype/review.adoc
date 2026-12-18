@@ -1,0 +1,55 @@
+= MVP 0002: open questions
+ifndef::root[:root: ../../]
+:wsi-guide: https://docs.cloud.google.com/healthcare-api/docs/how-tos/dicom-digital-pathology
+:wsi-converter: https://github.com/GoogleCloudPlatform/wsi-to-dicom-converter
+:deid-ref: https://docs.cloud.google.com/healthcare-api/docs/reference/rest/v1/projects.locations.datasets.dicomStores/deidentify
+:medsiglip-card: https://developers.google.com/health-ai-developer-foundations/medsiglip/model-card
+
+This file lists the questions that came up while working the prototype description in xref:README.adoc[README.adoc] into more detail. The description is a first outline, and these are the points a next version would settle. xref:in-detail.adoc[in-detail.adoc] suggests an answer to several of them, and each question below says where.
+
+The questions are the reviewer's. Words in quotation marks are taken from the prototype description. A statement about a Google service links to the page it rests on. The archive status of the converter repository was checked against GitHub on 2026-12-17; the other statements about outside services are the reviewer's reading of the pages named.
+
+== The result
+
+What question should the prototype answer?:: The xref:{root}mvps/README.adoc[MVP index] asks each MVP for the milestones it feeds, the outside users who will use it, and one question the team wants answered. The prototype description gives the steps and the components, and a next version could add the question. The detail document offers one: whether a classifier trained inside the perimeter on a labeled cohort beats a score agreed in advance.
+
+What do "counts, metrics, and a similarity search" hold?:: Each could be read several ways. The detail document suggests counts for each label, a classifier's score on unseen slides, and the slides nearest a chosen slide.
+
+How are the pathologists' labels used?:: The description collects them in step 5. The detail document uses them to train and score the classifier.
+
+=== Purposes the prototype could serve
+
+The same steps and components could answer more than one question. These are suggestions for what a run could be for, each small enough for a first prototype.
+
+Similar slides:: A researcher uploads one slide and gets back the slides in the collection most like it. This would suit the "Upload data" step and the similarity search the description already names.
+
+Search by description:: A researcher types a description, such as a tissue type or a finding, and gets back the regions of slides that match. MedSigLIP pairs images with text, so the same embeddings could serve ({medsiglip-card}[model card]).
+
+A classifier from a few labels:: Pathologists label a small set of slides, a classifier is trained on the embeddings, and labels held back from training measure how well it predicts the rest. This would put the labels of step 5 to use and give a score to report.
+
+A summary of a cohort:: A researcher gets counts and a summary of a cohort, to judge whether it is large and varied enough for a study. This would be the lightest to build, since it needs no embeddings.
+
+The detail document works the third through as its example, because it gives a number as its answer and runs as one batch. The others could follow on the same pipeline, and the choice is the prototype author's.
+
+== The run
+
+What starts a run, and what carries it from step to step?:: The detail document suggests one request from the portal to ChRIS, and a registered ChRIS pipeline that runs every step after that.
+
+Is the HARBOR connector a service of its own, or applications in ChRIS?:: The detail document suggests the second, so that fetching and converting are versioned, scheduled and recorded like the other steps.
+
+Which tool converts slides to DICOM-WSI?:: The Cloud Healthcare API stores DICOM and does not convert scanner formats ({wsi-guide}[digital pathology guide]). Google's {wsi-converter}[`wsi-to-dicom-converter`] repository is archived and read-only; GitHub shows its last update on 2026-03-25.
+
+Where does de-identification happen?:: For the prototype, this file and the detail document assume that every slide sent to the perimeter is allowed to be there. With the Healthcare API operation {deid-ref}[`dicomStores.deidentify`], two details are worth checking early: the {wsi-guide}[digital pathology guide] does not say how the label and macro images of a whole-slide image are treated, and the operation can finish while leaving some instances out.
+
+How do tile embeddings become a result for a slide?:: MedSigLIP takes an input of 448 by 448 pixels, so it gives one embedding for each tile ({medsiglip-card}[model card]). The detail document suggests the mean of a slide's tiles as a first choice.
+
+== PathPresenter
+
+These are the questions with the most bearing on the schedule, and they are for the vendor.
+
+. Can the portal send a request to an outside API, with a credential, when the researcher starts a run?
+. Can it export a cohort as a list of slide identifiers, with a label for each?
+. Is there an API to download a slide's original file by its identifier, and can it be reached from inside the perimeter?
+. Can the portal read results from BigQuery and show them?
+
+The reviewer did not find public documentation of a PathPresenter API in two web searches on 2026-12-17. That is a search result, not proof that none exists.
