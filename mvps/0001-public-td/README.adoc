@@ -5,6 +5,11 @@ ifndef::root[:root: ../../]
 :feeds: 4.2.2, 5.1.1, 5.6.1, 4.4.1
 :prototype: mid January 2027 for a first version, March 2027 for the full one
 :owner: unassigned
+// Built contribution pages keep the original filename before the .html suffix.
+:value-prop-file: value-prop.adoc
+ifeval::["{backend}" == "html5"]
+ifndef::env-github[:value-prop-file: value-prop.adoc.html]
+endif::[]
 :ref-isaac: <<isaac2026anvil>>
 :ref-allofus: <<allOfUsWorkbench>>
 :ref-n3c: <<n3cFaq>>
@@ -76,7 +81,7 @@ The research platforms funded by the NIH do not settle the matter. The All of Us
 
 What follows is our own reasoning and not a published finding. We expect computing in place to win where the data is too large to move, where a curated application saves real labor, or where the user is not charged for the compute. Cost is a live factor on the platforms above: on All of Us, compute and storage are charged to the researcher once an initial credit is spent {ref-allofus}. A small collection with a weak application has none of the three. The choice of collection and application is therefore the business question as much as the engineering one.
 
-The project's xref:{root}contrib/value-prop.adoc[statement of value] lists what the long-term offering gives each kind of participant. We repeat here the specific value propositions that this MVP is designed to show and indicate how.
+The project's link:{root}contrib/{value-prop-file}[statement of value] lists what the long-term offering gives each kind of participant. We repeat here the specific value propositions that this MVP is designed to show and indicate how.
 
 .The value of the long-term offering, and what this MVP shows of it.
 [cols="1,5,5",options="header"]
@@ -237,7 +242,7 @@ Every estimate here was made from reading code and publishers' pages. No applica
 * xref:gaps.adoc[Gaps]: what is missing, options and time for each.
 * xref:delivery.adoc[Delivery]: scope by date, effort and assumptions.
 * xref:mechanics.adoc[Mechanics]: milestones, exit criteria, open questions and risks. Written when one chest radiograph collection was the plan, and not yet revised.
-* xref:{root}contrib/value-prop.adoc[value propositions] lists of hypothesis on the value proposition the long-term offering gives each kind of participant.
+* link:{root}contrib/{value-prop-file}[value propositions] lists of hypothesis on the value proposition the long-term offering gives each kind of participant.
 * xref:notes.adoc[Notes] of the discussion that shaped this MVP.
 
 ifndef::backend-docbook5[]
