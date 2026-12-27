@@ -24,6 +24,8 @@ ifndef::root[:root: ../../]
 :ref-k8s-resources: (https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/[Kubernetes: resource management])
 :ref-etcd: (https://etcd.io/docs/v3.5/faq/[etcd FAQ])
 :ref-tug: (https://github.com/HARBOR-Medical-AI/ChRIS-tug[ChRIS-tug])
+:ref-host-programs: ({mise}/packages/stratus/src/kube/chris.ts[ChRIS on a cluster in the `stratus` source])
+:ref-k8s-skew: (https://kubernetes.io/releases/version-skew-policy/[Kubernetes: version skew policy])
 :cite-stratus:
 ifdef::backend-docbook5[]
 :ref-floor: pass:[\cite{miseProfileFloor}]
@@ -31,6 +33,8 @@ ifdef::backend-docbook5[]
 :ref-k8s-resources: pass:[\cite{k8sResources}]
 :ref-etcd: pass:[\cite{etcdFaq}]
 :ref-tug: pass:[\cite{chrisTug}]
+:ref-host-programs: pass:[\cite{miseChrisOnCluster}]
+:ref-k8s-skew: pass:[\cite{k8sVersionSkew}]
 :ref-pahl: pass:[\cite{pahl2025iac}]
 :ref-rahman: pass:[\cite{rahman2019iacmapping}]
 :ref-playbook: pass:[\cite{ansiblePlaybooks}]
@@ -203,6 +207,31 @@ On a cluster the chart reserves what it asks for, and a cluster does not start w
 A cluster comes in three sizes, and in each the workers join after the control plane is installed. A control plane is one node or three. It is never two, because the store that holds a cluster's state acts only by a majority of its members, and two members stop when either fails {ref-etcd}. The file tree of a ChRIS on a cluster is on storage that many nodes mount at once, and it is kept when the cluster is torn down (xref:{root}decisions/0021-cluster-file-store.adoc[decision 0021]).
 
 The smallest cluster is much larger than the smallest host, by a factor of eight in processors and sixteen in memory, because a cluster carries OpenShift itself before it carries ChRIS. A site that needs one small ChRIS is served by a host. A cluster is justified by what else it has to run.
+
+=== Programs the `stratus` host must have
+
+*Before ChRIS can be installed on a cluster, the host where `stratus` runs must have three programs: `helm`, `kubectl` and `uv`.* `stratus` does not install them and does not carry them. It runs each by name, and the step stops with an error when one is missing or fails {ref-host-programs}.
+
+.The programs `stratus` runs on its own host when it installs ChRIS on a cluster {ref-host-programs}.
+[cols="1,4",options="header"]
+|===
+| Program | What `stratus` uses it for
+
+| `helm`
+| Adds the chart repository and installs or upgrades the ChRIS chart.
+
+| `kubectl`
+| Runs a program inside the pod of the ChRIS server to make users and set their passwords.
+
+| `uv`
+| Makes a Python environment beside the cluster's record and installs the smoke tests into it. The tests are installed from a `git` repository, so the host also needs `git` and a Python.
+|===
+
+The requirement belongs to one act. Building a cluster needs none of the three: the build ends at a checked cluster and does not install ChRIS. Installing ChRIS on that cluster is a separate command, `chris deploy <name> --on <cluster>`, and it needs all three. A ChRIS on a virtual machine needs none of them, because `stratus` reaches the machine over `ssh` and installs from there.
+
+The programs must be on the search path of the `stratus` process itself. Where a service starts `stratus`, that path can differ from the path in the operator's own shell, and a program the operator can run by hand may still be missing for `stratus`.
+
+The source names no versions and checks none. Kubernetes supports a `kubectl` within one minor version of the cluster it talks to {ref-k8s-skew}. No minimum version of `helm` or `uv` has been worked out.
 
 === The same steps from a playbook
 
