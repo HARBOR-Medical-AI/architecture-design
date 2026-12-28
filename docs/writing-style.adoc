@@ -55,9 +55,21 @@ A narrative is short. It is close to a list of bullets, and each bullet is one s
 
 A bullet that makes a claim names its source in a few words, so that the chapter can cite it. A bullet that plans a figure, a listing or a session says so.
 
-=== A narrative follows a template
+=== The frame
 
-A narrative has the same headings as the chapter it storyboards, in the same order. The headings come from a _template_, and the template is chosen for the kind of chapter. The narrative and the `README.adoc` written from it use one template.
+A narrative opens with a frame, a line or two for each part, and closes with its sources. The frame says who the chapter is for and how it will sound, before the arc says what it will say.
+
+* The spine: the claim the whole chapter argues.
+* The reader: who the chapter is written for and what they want to learn.
+* The words: the few terms the chapter depends on, each with one meaning.
+* The arc: the bullets of the storyboard, under the headings of the template, as described next.
+* Outside: what the chapter leaves out, and where that material belongs instead.
+* The voice and the target length.
+* The sources the chapter needs, marked as present in the bibliography or still to be added.
+
+=== The arc follows a template
+
+The arc has the same headings as the chapter it storyboards, in the same order. The headings come from a _template_, and the template is chosen for the kind of chapter. The narrative and the `README.adoc` written from it use one template.
 
 The _paper_ template is the template for an architecture chapter. Its headings are those of <<The parts of a chapter>>, and under each the narrative carries a few bullets.
 
