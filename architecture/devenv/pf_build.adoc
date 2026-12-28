@@ -74,9 +74,9 @@ This chapter describes the `pf_build` that exists. It is a _factory_: a tool tha
 
 == Methods
 
-This section describes `pf_build` as it exists at the cited revision. It follows one build from start to finish: the build of a plugin named `pl-pf-build-demo` on GitHub {ref-live}. Figure 1 shows the path.
+This section describes `pf_build` as it exists at the cited revision. It follows one build from start to finish: the build of a plugin named `pl-pf-build-demo` on GitHub {ref-live}. Figure 1 shows the path, and its numbers are the steps of the table below.
 
-.The path of a build. A developer fills a form on a page served by a service on the same machine. The service asks the template's bootstrap for a plan, and on the developer's word carries the plan out in seven numbered steps, which end at a repository on GitHub whose automation is already running. The developer's credential is used at the steps that touch GitHub. The successor, `keel`, is drawn as proposed.
+.From a filled-in form to a project that tests and builds itself. A developer has three ways in, and each runs the same `bootstrap.py`: by hand, with `pf_build`, and with `keel`, which is proposed. The numbers follow one build to GitHub with `pf_build` through its seven steps, across the developer's computer and GitHub. Step 1 appears in both places, because the check is a dry run on the computer and a question to GitHub. Registration with a ChRIS has not been done for any generated project.
 image::{root}architecture/devenv/figures/pf_build-path.png[The path of a pf_build build: form, plan, seven steps, and a repository on GitHub]
 
 === The service and the page
