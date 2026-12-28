@@ -38,36 +38,24 @@ Status: not approved. Template: paper.
 
 ### Introduction
 
-- A HARBOR site on a cluster needs two things built: an OpenShift cluster, and ChRIS on top of it.
-- This piece walks through building both, start to finish.
-- By hand: three places (cloud console, Red Hat's installer, the cluster), strict order, long waits; a missed step shows an hour later.
-- Small team, many sites: nobody can do each by hand.
-- Aim: one uniform build and deploy process for all target public clouds.
-- Oracle Cloud is the first cut.
-- Before: `harbor-oci`, our earlier harness, proved the build on Oracle Cloud once; `stratus` takes its order and waits from it. [source: mise stratus.adoc, "What exists: harbor-oci"]
-- Before: the vendor documents, followed by hand. [source: Red Hat Assisted Installer guide; Oracle OpenShift on OCI guide]
-- Before: the usual chain of `terraform`, an installer, `helm`, ordered by `ansible`. [source: deployment chapter, Introduction]
+- Task: a HARBOR site on a cluster needs an OpenShift cluster and ChRIS on it; this piece walks through both, start to finish.
+- Why: by hand it is three places, strict order, long waits, and a small team with many sites cannot do each one.
+- Aim: one uniform build and deploy process for all target public clouds; Oracle Cloud is the first cut. [source: mise stratus.adoc D1]
+- Before: our harness `harbor-oci`, which proved the build once; the vendor guides followed by hand; the usual chain of `terraform`, installer, `helm`, `ansible`. [source: mise stratus.adoc, "What exists: harbor-oci"; Red Hat Assisted Installer guide; Oracle OpenShift on OCI guide; deployment chapter]
 - Closest alternative: OpenShift as a hosted and managed cloud service, from Red Hat and the cloud providers. [source: Red Hat Cloud Services page]
-- New: one tool drives the cloud, the installer and the cluster. [source: mise steps.ts]
-- New: every step recorded; a failure resumes where it stopped. [source: mise steps.ts]
-- New: the whole deployment is one script, replayable. [source: needed, script awaited]
-- New: steps written once, a driver per cloud carries that cloud's detail. [source: mise stratus.adoc D1]
-- New: operator sees plan and cost, is asked before anything bills. [source: mise steps.ts]
+- New: one tool, steps written once with a driver per cloud, every step recorded, one replayable script, asks before it bills. [source: mise steps.ts; stratus.adoc D1; script awaited]
 
 ### Methods
 
-- Case followed: one cluster of the basic size (one control-plane machine, two workers) on Oracle Cloud, with one ChRIS. [source: decision 0020]
-- Two acts: build the cluster, then install ChRIS; each has its own record and its own question. [source: mise steps.ts; stratus.adoc D18 amendment]
-- Group 1, before anything bills: `compartment`, `preflight`, `cluster`, `iso`, `infra-plan`. [source: mise steps.ts]
-- Group 2, the question: run stops before `infra-apply` until the operator accepts the cost. [source: mise steps.ts]
-- Group 3, machines to installed cluster: `infra-apply`, `files`, `dns`, `manifests`, `hosts`, `run`, `postinstall`. [source: mise steps.ts; stratus.adoc D19]
-- Group 4, workers and checks: `workers` joins them after the install and asks again about cost; `verify` runs ten checks, eleven with a file store. [source: mise workers.ts, verify.ts]
-- Group 5, ChRIS: `chris deploy <name> --on <cluster>` in three phases, deploy, seed, smoke. [source: mise kube/chris.ts]
-- Host needs `helm`, `kubectl`, `uv` for group 5 only. [source: deployment chapter, "Programs the stratus host must have"]
-- Close: teardown removes what `stratus` built; the file system is kept. [source: mise teardown.ts; stratus.adoc D19]
-- Figure (central): the build in order, 14 steps in five groups, where the run stops to ask, from which step money is spent, then ChRIS's three phases.
-- Figure: what runs where, five places (operator, `stratus` host, cloud's stack service, Red Hat's installer, the cluster) with what crosses between.
-- Figure: what survives a teardown, the cluster's place removed, the file system beside it kept, the rebuild that mounts it again.
+- Case: one basic cluster (one control-plane machine, two workers) on Oracle Cloud with one ChRIS, in two acts, build then install. [source: decision 0020; mise steps.ts; stratus.adoc D18 amendment]
+- Before anything bills: `compartment`, `preflight`, `cluster`, `iso`, `infra-plan`; then the run stops and asks the operator to accept the cost. [source: mise steps.ts]
+- Machines to installed cluster: `infra-apply`, `files`, `dns`, `manifests`, `hosts`, `run`, `postinstall`. [source: mise steps.ts; stratus.adoc D19]
+- Workers and checks: `workers` joins them after the install and asks about cost again; `verify` runs ten checks, eleven with a file store. [source: mise workers.ts, verify.ts]
+- ChRIS: `chris deploy <name> --on <cluster>` in three phases, deploy, seed, smoke; the host needs `helm`, `kubectl`, `uv` for this act only. [source: mise kube/chris.ts; deployment chapter]
+- Teardown removes what `stratus` built and keeps the file system. [source: mise teardown.ts; stratus.adoc D19]
+- Figure (central): the build in order, 14 steps in groups, where it stops to ask, from which step money is spent, then ChRIS's three phases.
+- Figure: what runs where, five places (operator, `stratus` host, cloud's stack service, Red Hat's installer, the cluster) and what crosses between.
+- Figure: what survives a teardown, and the rebuild that mounts the kept file system again.
 - Figure: console screenshots of the build, an exception to the house form.
 
 ### Results
@@ -84,7 +72,7 @@ Status: not approved. Template: paper.
 - Did it achieve its aim: answered from the clean run. [source: needed]
 - What broke on the way to a clean run, and what each failure taught. [source: needed, run record awaited]
 - Not the decided design yet: the run gives the ChRIS server a public route; decision 0022 says none, through the entry service, which does not run on a cluster. [source: mise stratus.adoc D20; decision 0022]
-- Limits: one cloud, one account, one region, one operator, one cluster size; uniform across clouds is an aim, not a result.
+- Limits: one cloud, one account, one region, one operator, one cluster size; uniform across clouds is an aim, not a result, and no second driver is written until a second cloud is real. [source: mise stratus.adoc D1]
 - Secrets and trust: credentials stay on the `stratus` host; what crosses to Red Hat's hosted installer; what a site must accept. [source: mise steps.ts; stratus.adoc D8]
 
 ### Conclusion
