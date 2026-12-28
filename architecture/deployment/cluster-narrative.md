@@ -18,7 +18,7 @@ Cluster: an OpenShift cluster, the foundation this supplement builds. Control pl
 
 ### What is deployed
 
-1. The thing built. One OpenShift cluster on Oracle Cloud, of the compact size from decision 0020 (one control-plane machine and one worker), with a file store that many nodes can mount at once (decision 0021), and one ChRIS on it from the ChRIS chart. The supplement states the versions the run used: OpenShift, the chart, CUBE and pfcon. Sources: decisions 0020 and 0021; `mise` `docs/stratus.adoc` D19; the run record (awaited).
+1. The thing built. One OpenShift cluster on Oracle Cloud, of the basic size from decision 0020 (one control-plane machine and two workers), with a file store that many nodes can mount at once (decision 0021), and one ChRIS on it from the ChRIS chart. The supplement states the versions the run used: OpenShift, the chart, CUBE and pfcon. Sources: decisions 0020 and 0021; `mise` `docs/stratus.adoc` D19; the run record (awaited).
 
 2. Two acts, not one. Building the cluster ends at a checked cluster. Installing ChRIS is a second command with its own record, its own name and its own question. A failure in either resumes where it stopped and repeats nothing the cloud already holds. Sources: `mise` `packages/stratus/src/cluster/steps.ts` (`BUILD_STEPS`, the file header); `docs/stratus.adoc`, D18 amendment.
 
@@ -38,7 +38,7 @@ Cluster: an OpenShift cluster, the foundation this supplement builds. Control pl
 
 8. From machines to an installed cluster. `infra-apply` creates the network, the load balancers and the control-plane machines, which boot the discovery image. `files` makes the file store in two stacks with two lifetimes. `dns` writes the cluster's names. `manifests` sends the installer the cloud's own manifests. `hosts` waits, for up to 45 minutes, until every machine has registered with the installer and passed its checks. `run` starts the install once, follows it for up to 120 minutes, and saves the cluster's credentials on the host when it finishes. `postinstall` makes the storage class for the file store. Sources: `steps.ts`; `docs/stratus.adoc` D19.
 
-9. Why the workers come afterwards. The installer refuses workers beside a single control-plane machine at install time, so the workers of a compact cluster join an installed cluster. The same path adds workers to any cluster later. A joining machine asks the cluster for two certificates and nothing in the cluster approves them, so the step approves them itself, for its own machines by name and for no others. A reader who has added a node by hand will recognize the two approvals. Sources: `mise` `packages/stratus/src/cluster/workers.ts` (file header, with Red Hat's and Oracle's documents it cites).
+9. Why the workers come afterwards. The installer refuses workers beside a single control-plane machine at install time, so the workers of a cluster with one control-plane machine join an installed cluster. The same path adds workers to any cluster later. A joining machine asks the cluster for two certificates and nothing in the cluster approves them, so the step approves them itself, for its own machines by name and for no others. A reader who has added a node by hand will recognize the two approvals. Sources: `mise` `packages/stratus/src/cluster/workers.ts` (file header, with Red Hat's and Oracle's documents it cites).
 
 10. The checks. `verify` runs ten checks on a cluster and an eleventh where there is a file store. Nine only read. Two write a small claim and delete it again, to prove that storage works. A new cluster is given 30 minutes to settle, because its own services go on starting after the installer reports that it is done. The supplement lists the checks by name. Source: `mise` `packages/stratus/src/cluster/verify.ts`.
 
@@ -58,7 +58,7 @@ Cluster: an OpenShift cluster, the foundation this supplement builds. Control pl
 
 15. Left open until the run ends. A table of each step with its measured time and outcome, the total from the first step to a ChRIS that passes its smoke tests, what was charged, and what failed on the way and how it was put right. Known on 2026-12-27, from the session working on `mise`, and not yet in a record that can be cited: the steps from `compartment` to `postinstall` have run on a real cloud; OpenShift 4.22.25 installed with one control-plane machine, and the install itself took about 27 minutes; the first run of `workers` failed at its plan and a fix is built and not yet run; `verify` and all of ChRIS on the cluster have not run. None of this goes into the supplement until it is in a committed record with a revision.
 
-16. What the run does not show. One account, one region, one operator, one size of cluster. No second cloud. No cluster of the basic or standard size. No `complete` profile. No entry service on the cluster.
+16. What the run does not show. One account, one region, one operator, one size of cluster. No second cloud. No cluster of the compact or standard size. No `complete` profile. No entry service on the cluster.
 
 ### The script
 
