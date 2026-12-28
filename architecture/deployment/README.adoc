@@ -26,6 +26,7 @@ ifndef::root[:root: ../../]
 :ref-tug: (https://github.com/HARBOR-Medical-AI/ChRIS-tug[ChRIS-tug])
 :ref-host-programs: ({mise}/packages/stratus/src/kube/chris.ts[ChRIS on a cluster in the `stratus` source])
 :ref-k8s-skew: (https://kubernetes.io/releases/version-skew-policy/[Kubernetes: version skew policy])
+:ref-host-list: (https://github.com/HARBOR-Medical-AI/mise/blob/98821bd4f5eb370b34c5e59165f00fdf81faf111/docs/stratus.adoc#host-programs[stratus design, "Programs the stratus host must have"])
 :cite-stratus:
 ifdef::backend-docbook5[]
 :ref-floor: pass:[\cite{miseProfileFloor}]
@@ -35,6 +36,7 @@ ifdef::backend-docbook5[]
 :ref-tug: pass:[\cite{chrisTug}]
 :ref-host-programs: pass:[\cite{miseChrisOnCluster}]
 :ref-k8s-skew: pass:[\cite{k8sVersionSkew}]
+:ref-host-list: pass:[\cite{miseHostPrograms}]
 :ref-pahl: pass:[\cite{pahl2025iac}]
 :ref-rahman: pass:[\cite{rahman2019iacmapping}]
 :ref-playbook: pass:[\cite{ansiblePlaybooks}]
@@ -210,7 +212,7 @@ The smallest cluster is much larger than the smallest host, by a factor of eight
 
 === Programs the `stratus` host must have
 
-*Before ChRIS can be installed on a cluster, the host where `stratus` runs must have three programs: `helm`, `kubectl` and `uv`.* `stratus` does not install them and does not carry them. It runs each by name, and the step stops with an error when one is missing or fails {ref-host-programs}.
+*Before ChRIS can be installed on a cluster, the host where `stratus` runs must have three programs: `helm`, `kubectl` and `uv`.* `stratus` does not install them and does not carry them. It runs each by name, and the step stops with an error when one is missing or fails {ref-host-programs}. The `stratus` design document carries the same list for operators {ref-host-list}.
 
 .The programs `stratus` runs on its own host when it installs ChRIS on a cluster {ref-host-programs}.
 [cols="1,4",options="header"]
@@ -231,7 +233,7 @@ The requirement belongs to one act. Building a cluster needs none of the three: 
 
 The programs must be on the search path of the `stratus` process itself. Where a service starts `stratus`, that path can differ from the path in the operator's own shell, and a program the operator can run by hand may still be missing for `stratus`.
 
-The source names no versions and checks none. Kubernetes supports a `kubectl` within one minor version of the cluster it talks to {ref-k8s-skew}. No minimum version of `helm` or `uv` has been worked out.
+The source names no versions and checks none. Kubernetes supports a `kubectl` within one minor version of the cluster it talks to {ref-k8s-skew}. `helm` is version 3, and version 4 has not been tried {ref-host-list}. No minimum version of `helm` or `uv` has been worked out.
 
 === The same steps from a playbook
 
