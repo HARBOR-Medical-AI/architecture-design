@@ -50,7 +50,7 @@ Lead institution:: {institution}
 Technical lead:: {lead}
 Related schedule sections:: {rows}
 Narrative:: link:https://github.com/HARBOR-Medical-AI/architecture-design/blob/main/architecture/deployment/narrative.md[narrative.md]
-Supplements:: xref:{root}architecture/deployment/sizing.adoc[sizing], xref:{root}architecture/deployment/contract.adoc[target contract], xref:{root}architecture/deployment/status.adoc[what is built]
+Supplements:: xref:{root}architecture/deployment/sizing.adoc[sizing], xref:{root}architecture/deployment/contract.adoc[target contract], xref:{root}architecture/deployment/status.adoc[what is built], xref:{root}architecture/deployment/cluster.adoc[a cluster with ChRIS on it]
 
 [abstract]
 == Abstract
