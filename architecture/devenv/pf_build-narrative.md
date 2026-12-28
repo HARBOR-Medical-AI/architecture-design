@@ -1,6 +1,6 @@
 # pf_build, a plugin factory: narrative
 
-Status: not approved. Template: paper.
+Status: approved by Rudolph Pienaar, 2026-12-28. Template: paper.
 
 ## Spine
 
