@@ -48,11 +48,11 @@ Status: approved by Rudolph Pienaar, 2026-12-28. Template: paper.
 - Case followed: one build of one plugin, `pl-pf-build-demo`, on GitHub, start to finish. [source: pf_build docs/live-run.adoc at c421206]
 - Start: the service runs on your machine, with your GitHub token in its environment; the page is served from there and from nowhere else. [source: pf_build README, docs/architecture.adoc]
 - The form: name, title, description, owner, target, visibility; it counts title and description against the template's limits and offers no build while either is over. [source: docs/live-run.adoc; python-chrisapp-template 2939fac]
-- The plan: a dry run of `bootstrap.py` lists every file it would remove, rewrite or move, and checks the name is free, before anything is made. [source: needed, plan output is only in the pf_build session]
+- The plan: a dry run of `bootstrap.py` lists every file it would remove, rewrite or move, and checks the name is free, before anything is made. [source: pf_build docs/runs/f3841522fe57.json at cba970c, the check step's dry run]
 - The build, seven steps: check, create, clone, bootstrap, lint, commit, push; a step is done only if every command in it exits 0. [source: docs/live-run.adoc; pf_build build/steps.py at c421206]
 - On failure it stops, says where, and leaves standing what it made. [source: docs/live-run.adoc]
 - The other target, this machine only: five steps, no GitHub. [source: docs/live-run.adoc]
-- At the end: a repository under your name with CI running, a clone with its tools installed, and the next three commands to type. [source: needed, final message is only in the pf_build session]
+- At the end: a repository under your name with CI running, a clone with its tools installed, and the next three commands to type. [source: pf_build docs/runs/f3841522fe57.json at cba970c]
 - Figure (central): the path, form to plan to seven steps to repository, with where the credential is used; fix "ARGUS" and show step 1 touching machine and GitHub.
 - Figure: real screenshot of the finished public build; whether the account name and path may be published is not decided.
 - Figure: four simulated screenshots, form, running, done, failed, captioned as simulated.
@@ -61,10 +61,10 @@ Status: approved by Rudolph Pienaar, 2026-12-28. Template: paper.
 ### Results
 
 - 2026-12-27: `pf_build` at `8a56868` built `pl-pf-build-demo`, public, in 25.9 seconds; all seven steps done. [source: docs/live-run.adoc at c421206]
-- That run was driven through the service's own API, the call the form makes, and not by a person in the form. [source: needed, only in the pf_build session]
+- That run was driven through the service's own API, the call the form makes, and not by a person in the form. [source: pf_build docs/live-run.adoc at cba970c]
 - Table: seconds per step, public run and the local run of 19.8 seconds; lint is most of both. [source: docs/live-run.adoc]
 - What a reader can open: the repository at `4abaa59`, the Actions run (green on its second attempt), two images with one digest. [source: github.com/FNNDSC/pl-pf-build-demo; Actions run 52140856697]
-- Session: the lines the page showed per step, and the commands behind them. [source: needed, build record not committed]
+- Session: the lines the page showed per step, and the commands behind them. [source: pf_build docs/runs/f3841522fe57.json at cba970c]
 - Not run: a build driven through the form by a person; Rudolph Pienaar's own run is to be added beside this one.
 - Not run: no image pulled back and run, no plugin registered with or run in a ChRIS, Linux only. [source: docs/live-run.adoc]
 
@@ -103,5 +103,5 @@ Status: approved by Rudolph Pienaar, 2026-12-28. Template: paper.
 - cookiecutter: https://cookiecutter.readthedocs.io/en/stable/. To add.
 - copier: https://copier.readthedocs.io/en/stable/. To add.
 - GitHub, creating a repository from a template: https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template. To add.
-- Needed, only in the pf_build session: the spec of the public run, the plan output, the page's lines per step, the final message, that the run was driven through the API. Citable once the build record is committed to pf_build.
+- The build record: FNNDSC/pf_build, `docs/runs/f3841522fe57.json`, and `docs/live-run.adoc`, at `cba970c`. In bibliography.
 - Needed: the claim that ARGUS would take on a separate service as a dependency rests on the chief architect's statement; no document says it yet.

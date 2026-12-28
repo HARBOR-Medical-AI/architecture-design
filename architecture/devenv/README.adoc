@@ -13,6 +13,7 @@ Chapter status:: {status}
 Lead institution:: {institution}
 Technical lead:: {lead}
 Related schedule sections:: {rows}
+Supplements:: xref:{root}architecture/devenv/pf_build.adoc[pf_build, a plugin factory]
 
 == From an interactive session to a distributed run
 

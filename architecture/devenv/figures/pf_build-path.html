@@ -29,7 +29,7 @@
  <div class="row">
   <div class="card"><b>By hand</b><span>copy the template, clone it, run <code>bootstrap.py</code> and the lint yourself</span></div>
   <div class="card"><b><code>pf_build</code></b><span>a form in the browser and a small service on the developer's own computer</span></div>
-  <div class="card p"><b><code>keel</code></b><span>the same act as a <code>mise</code> command: at a terminal, in a berth, on screen in ARGUS</span></div>
+  <div class="card p"><b><code>keel</code></b><span>the same act as a <code>mise</code> command: at a terminal, in a berth, on screen in ARGUS, the web console of <code>mise</code></span></div>
  </div>
 </div>
 <div class="arrow">&#9660;</div>
@@ -38,7 +38,11 @@
  <div class="band here c1">
   <div class="t">The developer's computer</div>
   <div class="d">Runs under the developer's own GitHub login.</div>
-  <div class="card"><b><code>pf_build</code> service</b><span>runs the seven steps in order; each keeps its own log; a step that fails stops the build and deletes nothing</span></div>
+  <div class="card"><b><code>pf_build</code> service</b><span>runs the seven steps in order; each keeps its own log; a step that fails stops the build and deletes nothing</span>
+   <div class="steps">
+    <div><span class="n">1</span><span><b>check</b>: a dry run of <code>bootstrap.py</code> on the template shows the names are usable</span></div>
+   </div>
+  </div>
   <div class="card grow"><b>The clone</b>
    <div class="steps">
     <div><span class="n">3</span><span><b>clone</b> the new repository</span></div>
@@ -54,7 +58,7 @@
   <div class="d">Where the template lives and the new project lands.</div>
   <div class="card"><b>The template</b><span><code>python-chrisapp-template</code>: a working example plugin, its tests, its automation, and <code>bootstrap.py</code></span>
    <div class="steps">
-    <div><span class="n">1</span><span><b>check</b> that the names are usable and free</span></div>
+    <div><span class="n">1</span><span><b>check</b> that no repository has the name yet</span></div>
     <div><span class="n">2</span><span><b>create</b> a repository from the template</span></div>
    </div>
   </div>
