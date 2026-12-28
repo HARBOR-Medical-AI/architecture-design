@@ -47,19 +47,46 @@ A paper's reader cannot open a private repository. Before submission, a citation
 
 A chapter tells one story in one voice. A chapter assembled from separate decisions, each given its own section as it arrived, reads as an inventory and loses the reader. The narrative file prevents that.
 
-Every chapter has a file `architecture/<chapter>/narrative.md` beside its `README.adoc`. The narrative is the argument of the chapter. Its spine fits on a page, and its arc is a working outline that may run to several; `README.adoc` adds the detail, the figures and the references. The narrative can be read alone, by a person or by an agent, and after reading it the reader knows what the chapter claims and in what order.
+Every chapter has a file `architecture/<chapter>/narrative.md` beside its `README.adoc`. The narrative is the storyboard of the chapter. It is written first, and the longer `README.adoc` follows from it. It can be read alone, by a person or by an agent, and after reading it the reader knows what the chapter claims and in what order.
 
-A narrative has these parts.
+=== A storyboard, not a draft
 
-* The spine: the claim the whole chapter argues, in a few sentences.
-* The reader: who the chapter is written for and what they want to learn.
-* The words: the few terms the chapter depends on, each with one meaning.
-* The arc: a numbered list of points under the fixed parts of a chapter. Each point states one claim and names the evidence or source that supports it.
-* What lies outside the chapter, and where that material belongs instead.
-* The voice and the target length.
-* The sources the chapter needs, marked as present in the bibliography or still to be added.
+A narrative is short. It is close to a list of bullets, and each bullet is one sentence that says what a part of the chapter will say. It is not prose and it is not polished. Clipped sentences are welcome: "Six steps. Each asks before it writes." The rules of voice that govern a chapter do not govern its narrative. Detail, figures, listings and the wording of an argument belong to `README.adoc`.
 
-The chief architect approves the narrative before the prose is written. The chapter is then drafted in one pass against it. A paragraph in `README.adoc` that serves no point in the narrative is cut. When the argument changes, the narrative is changed first and the affected sections are written again; a new decision is not patched into the chapter as an added paragraph. Decisions are recorded in `decisions/`, and a chapter narrates only those its story needs.
+A bullet that makes a claim names its source in a few words, so that the chapter can cite it. A bullet that plans a figure, a listing or a session says so.
+
+=== A narrative follows a template
+
+A narrative has the same headings as the chapter it storyboards, in the same order. The headings come from a _template_, and the template is chosen for the kind of chapter. The narrative and the `README.adoc` written from it use one template.
+
+The _paper_ template is the template for an architecture chapter. Its headings are those of <<The parts of a chapter>>, and under each the narrative carries a few bullets.
+
+[cols="1,4",options="header"]
+|===
+| Heading | What its bullets say
+
+| Abstract
+| The whole chapter in summary.
+
+| Introduction
+| What the subject does, what came before, and what is closest to it, each with its citation. Above all, why this chapter exists.
+
+| Methods
+| How: the design or the procedure, step by step.
+
+| Results
+| What happened, and what will show it: the figures, the code samples and the command-line sessions.
+
+| Discussion
+| Whether the work achieved what it set out to do, and what was discovered, determined or observed.
+
+| Conclusion
+| The sum of it.
+|===
+
+=== Approval
+
+The chief architect approves the narrative before the prose is written. The chapter is then drafted in one pass against it. A paragraph in `README.adoc` that serves no bullet in the narrative is cut. When the argument changes, the narrative is changed first and the affected sections are written again; a new decision is not patched into the chapter as an added paragraph. Decisions are recorded in `decisions/`, and a chapter narrates only those its story needs.
 
 == The parts of a chapter
 
@@ -162,7 +189,7 @@ The name of a software tool is set in code type, in the lowercase form a person 
 
 An abbreviation is expanded at its first use in each chapter. A quantity is given with its unit and its source. Chapters use American spelling.
 
-Each paragraph occupies one source line, and a blank line separates paragraphs. The rule holds for the narrative file as well. Chapters do not use em dashes or stock transitions.
+Each paragraph occupies one source line, and a blank line separates paragraphs. In the narrative file each bullet occupies one line. Chapters do not use em dashes or stock transitions.
 
 == Length
 
