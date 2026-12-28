@@ -1,0 +1,220 @@
+[[devenv-pf_build]]
+= `pf_build`: a plugin factory that works today
+ifndef::root[:root: ../../]
+:status: First draft, written against an approved narrative
+:institution: Boston Children's Hospital (BCH)
+:lead: unassigned
+:rows: 6.4
+:pfb: https://github.com/FNNDSC/pf_build/blob/c4212062683ac05e3d3af34369a498daf158adc1
+:tpl: https://github.com/FNNDSC/python-chrisapp-template/blob/2939faca18b89b54b2f8d869e22e1d091830e215
+:demo: https://github.com/FNNDSC/pl-pf-build-demo
+:ref-readme: ({pfb}/README.adoc[`pf_build` README])
+:ref-arch: ({pfb}/docs/architecture.adoc[`pf_build` architecture])
+:ref-history: ({pfb}/docs/history.adoc[`pf_build` history])
+:ref-live: ({pfb}/docs/live-run.adoc[`pf_build` live runs])
+:ref-steps: ({pfb}/pf_build/build/steps.py[`pf_build` build steps])
+:ref-tpl-readme: ({tpl}/README.md[template README])
+:ref-tpl-bootstrap: ({tpl}/bootstrap.py[template `bootstrap.py`])
+:ref-tpl-renovation: (https://github.com/FNNDSC/python-chrisapp-template/commit/e51ad00039de5b3723d060a4cff536b84800ab32[template renovation, commit `e51ad00`])
+:ref-tpl-sh: (https://github.com/FNNDSC/python-chrisapp-template/blob/95b48a7e531252bc104abba10d6ed1ade4a8cf31/bootstrap.sh[template `bootstrap.sh` before the renovation])
+:ref-demo: ({demo}/tree/4abaa59c289e41da75d4d67773e4add13c45efac[`pl-pf-build-demo` at `4abaa59`])
+:ref-demo-run: ({demo}/actions/runs/52140856697[workflow run 52140856697])
+:ref-keel: (https://github.com/HARBOR-Medical-AI/ChRIS-mise/issues/1699[ChRIS-mise issue 1699])
+:ref-cookiecutter: (https://cookiecutter.readthedocs.io/en/stable/[cookiecutter documentation])
+:ref-copier: (https://copier.readthedocs.io/en/stable/[copier documentation])
+:ref-gh-template: (https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template[GitHub: creating a repository from a template])
+ifdef::backend-docbook5[]
+:ref-readme: pass:[\cite{pfBuildReadme}]
+:ref-arch: pass:[\cite{pfBuildArchitecture}]
+:ref-history: pass:[\cite{pfBuildHistory}]
+:ref-live: pass:[\cite{pfBuildLiveRun}]
+:ref-steps: pass:[\cite{pfBuildSteps}]
+:ref-tpl-readme: pass:[\cite{chrisappTemplateReadme}]
+:ref-tpl-bootstrap: pass:[\cite{chrisappTemplateBootstrap}]
+:ref-tpl-renovation: pass:[\cite{chrisappTemplateRenovation}]
+:ref-tpl-sh: pass:[\cite{chrisappTemplateBootstrapSh}]
+:ref-demo: pass:[\cite{pfBuildDemo}]
+:ref-demo-run: pass:[\cite{pfBuildDemoRun}]
+:ref-keel: pass:[\cite{miseKeelIssue}]
+:ref-cookiecutter: pass:[\cite{cookiecutterDocs}]
+:ref-copier: pass:[\cite{copierDocs}]
+:ref-gh-template: pass:[\cite{githubTemplateRepo}]
+endif::[]
+
+[horizontal]
+Status:: {status}
+Lead institution:: {institution}
+Technical lead:: {lead}
+Related schedule sections:: {rows}
+Narrative:: link:https://github.com/HARBOR-Medical-AI/architecture-design/blob/main/architecture/devenv/pf_build-narrative.md[pf_build-narrative.md]
+Part of:: xref:{root}architecture/devenv/README.adoc#devenv-chapter[Developer environment]
+
+[abstract]
+== Abstract
+
+`pf_build` is a minimum viable product of a plugin factory: it stands alone, outside the `mise` toolkit, and it works today. Before any analysis is written, a new ChRIS plugin needs a repository, a package name, a container build and continuous integration. `pf_build` makes these from a short form. It shows a plan, then builds in seven steps under the developer's own credential, either on GitHub or on the developer's machine alone. One public build ran in 26 seconds, and the automation of the repository it made passed.
+
+== Introduction
+
+A researcher has an analysis and wants it to run in ChRIS. ChRIS runs each analysis as a _plugin_: a program in a container that reads an input directory and writes an output directory {ref-readme}. Before a line of the analysis is written, the plugin needs a repository, a package name, a container build and continuous integration (CI). `pf_build` makes all of that from a short form.
+
+Every Python plugin starts from one _template_, the repository `python-chrisapp-template`. Used by hand, the template asks for three acts: press "Use this template" on GitHub to make a copy, clone the copy, and run the template's _bootstrap_, a script that replaces the template's placeholder names with the plugin's own {ref-tpl-readme}. Installing the tools, tidying the code so that its checks pass, committing and pushing follow.
+
+The template was renovated in December 2026 {ref-tpl-renovation}. Its earlier bootstrap was a shell script, `bootstrap.sh`, that stopped with an error on any system that was not GNU/Linux and rewrote files with the GNU form of `sed` {ref-tpl-sh}. A developer on macOS could not run it. Its replacement, `bootstrap.py`, needs nothing but Python 3.11 or later, takes its inputs as flags, validates them, and makes no commit {ref-tpl-bootstrap}.
+
+`pf_build` itself has a predecessor of the same name. The first `pf_build`, of December 2024, was a web service and a page that edited the variables at the head of `bootstrap.sh` and ran it. It held one GitHub token and created every repository under that one identity. When the template dropped `bootstrap.sh`, the service had nothing left to edit, and it was rebuilt {ref-history}.
+
+Making a project from a template is a general problem with general tools. `cookiecutter` creates projects from project templates {ref-cookiecutter}. `copier` is a library and command-line program for rendering project templates {ref-copier}. GitHub can generate a new repository with the same directory structure and files as an existing one {ref-gh-template}. Each of these produces files. None of them carries a new project the rest of the way, to a first commit that passes its own checks on a remote where its automation is already running.
+
+A successor is planned. `keel` is to be a factory inside `mise`, the toolkit HARBOR uses to work with ChRIS, and it is not built {ref-keel}.
+
+This chapter describes the `pf_build` that exists. It is a _factory_: a tool that turns a few answers into a ready project. It differs from the template used by hand, and from the general tools, in four ways. It carries the whole path in one act, so that CI is already running when it ends. It shows a plan first, so that a bad name is caught before anything exists. It acts under the developer's own credential on the developer's own machine. And it offers a _target_ that involves no GitHub at all {ref-arch}.
+
+== Methods
+
+This section describes `pf_build` as it exists at the cited revision. It follows one build from start to finish: the build of a plugin named `pl-pf-build-demo` on GitHub {ref-live}. Figure 1 shows the path.
+
+.The path of a build. A developer fills a form on a page served by a service on the same machine. The service asks the template's bootstrap for a plan, and on the developer's word carries the plan out in seven numbered steps, which end at a repository on GitHub whose automation is already running. The developer's credential is used at the steps that touch GitHub. The successor, `keel`, is drawn as proposed.
+image::{root}architecture/devenv/figures/pf_build-path.png[The path of a pf_build build: form, plan, seven steps, and a repository on GitHub]
+
+=== The service and the page
+
+`pf_build` is two programs on one machine: a small web service that can run `git`, `python` and `uv`, and a page in the browser that cannot. The service exists because of that difference. Everything that knows how to make a plugin stays in the template's `bootstrap.py`; the service orders the commands around it and reports what happened {ref-arch}.
+
+The developer starts the service on their own machine and opens the page it serves. The service has no identity of its own. It looks for a GitHub token in its environment and, failing that, asks the GitHub command-line tool for the token the developer already holds. It hands the token to `git` in the environment of one command, so the token appears in no address, argument, log line or response. Because the service has no login, it answers only on the machine's loopback address and refuses any request that does not come from its own page {ref-arch}.
+
+=== The form
+
+The developer gives five things: a name for the plugin, a short title, one sentence that says what the plugin does, the GitHub account the repository will belong to, and an email address. Together with the target these are the _spec_ of the build {ref-readme}. The template refuses a title over 80 characters or a description over 350, and the form counts both as they are typed and offers no build while either is over {ref-live}. Figure 2 shows the form.
+
+.The form, with the plan beside it. This image and the three that follow were taken from the page running against a simulated service, which makes nothing; the names in them are invented.
+image::{root}architecture/devenv/figures/pf_build-spec.png[The pf_build form on the left and the plan on the right]
+
+=== The plan
+
+A _plan_ is what the build would do, shown before it does it. To make one, the service refreshes its copy of the template, runs `bootstrap.py` with the names given and the flag `--dry-run`, and checks that the destination is free. The dry run prints the resolved names and then one line for each file it would remove, rewrite, move or write. A spec the template refuses is an answer and not an error: the plan says what is wrong with it. Nothing has been created at this point {ref-arch}.
+
+=== The build
+
+A build is the plan carried out. On the GitHub target it has seven steps, and each is declared as data: a key, a title and an action {ref-steps}.
+
+.The steps of a build {ref-arch}.
+[cols="1,1,4",options="header"]
+|===
+| Step | Target | What it does
+
+| `check`
+| both
+| Makes the plan again, at the moment of acting.
+
+| `create`
+| GitHub
+| Generates the repository from the template, under the chosen owner.
+
+| `clone`
+| both
+| Clones the new repository. On the local target it copies the template and starts a fresh history.
+
+| `bootstrap`
+| both
+| Runs `bootstrap.py`, which renames the template into the plugin.
+
+| `lint`
+| both
+| Installs the project's tools with `uv` and applies its lint fixes with `ruff`.
+
+| `commit`
+| both
+| Makes one commit, authored by the machine's `git` identity.
+
+| `push`
+| GitHub
+| Pushes the commit to `main`.
+|===
+
+Figure 3 shows a build in progress, and Figure 4 a build that has finished.
+
+.A build in progress: the steps done, the step running and its output. Simulated.
+image::{root}architecture/devenv/figures/pf_build-running.png[A pf_build build in progress]
+
+.A finished build: where the project is and what to type next. Simulated.
+image::{root}architecture/devenv/figures/pf_build-done.png[A finished pf_build build]
+
+A step that fails ends the build. Nothing is rolled back and nothing the build made is deleted. The build says in sentences what now exists, and the developer removes it before trying the same name again {ref-arch}. Figure 5 shows a failed build.
+
+.A failed build: the step that failed, its output, and what the build left standing. Simulated.
+image::{root}architecture/devenv/figures/pf_build-failed.png[A failed pf_build build]
+
+=== The other target
+
+The second target is the developer's machine alone. It leaves out `create` and `push`, so it has five steps and makes nothing on GitHub. The developer receives the same plugin in a directory and can publish it later {ref-readme}.
+
+=== What the developer holds at the end
+
+The build leaves a repository under the developer's name, a clone of it with its tools installed, and a plugin that already runs: the template's example, which counts words in text files, under the new name, with tests that check it {ref-readme}. Listing 1 shows what the bootstrap did to the template's files in the build this section follows.
+
+.Listing 1. The template's files and what became of each in `pl-pf-build-demo`, read from the two repositories {ref-tpl-readme} {ref-demo}. Files not listed are unchanged in name.
+[source]
+----
+removed    bootstrap.py
+removed    .github/workflows/template.yml
+removed    docs/concepts.adoc  docs/how-to.adoc
+removed    docs/troubleshooting.adoc  docs/tutorial.adoc
+removed    README.md                    (the template's own)
+moved      README.plugin.md          -> README.md
+moved      plname/                   -> pf_build_demo/
+moved      plname/plname.py          -> pf_build_demo/pf_build_demo.py
+moved      tests/test_plname.py      -> tests/test_pf_build_demo.py
+kept       Dockerfile  pyproject.toml  uv.lock  ruff.toml
+kept       .github/workflows/ci.yml  .github/dependabot.yml
+----
+
+`pf_build` builds no container image on the developer's machine. The new repository carries a workflow that GitHub runs on every push: it runs the tests, builds the image, and runs the tests again inside the image {ref-tpl-readme}.
+
+== Results
+
+On 2026-12-27 `pf_build` at commit `8a56868` built `pl-pf-build-demo` as a public repository under the organization FNNDSC, from the template at commit `2939fac`, on a Linux machine with 32 cores. All seven steps ended done, in 25.9 seconds. The same day, with the same code and the same template, a build on the machine alone ended in 19.8 seconds {ref-live}.
+
+.Seconds for each step of two builds on 2026-12-27 {ref-live}.
+[cols="2,>1,>1",options="header"]
+|===
+| Step | GitHub | This machine
+
+| `check` | 0.7 | 1.1
+| `create` | 5.5 |
+| `clone` | 1.4 | 0.7
+| `bootstrap` | 0.5 | 0.5
+| `lint` | 15.2 | 16.5
+| `commit` | 0.9 | 1.0
+| `push` | 1.7 |
+| Total | 25.9 | 19.8
+|===
+
+The `lint` step, which installs the project's tools, is most of both.
+
+A reader can open what the build made. The repository holds the commit `pf_build` pushed, `4abaa59` {ref-demo}. That push started a workflow run in which lint and tests passed on Python 3.11 to 3.14, and the image was built, tested from inside and published to two registries {ref-demo-run}. The run succeeded on its second attempt. On the first, the push of the image to GitHub's registry was refused, because the organization already held a package of that name which the new repository was not allowed to write to. An owner of the organization granted the access, and the job was run again unchanged {ref-live}.
+
+The following have not been run, and the record says so {ref-live}.
+
+* No build started by a person from the form is on record. Rudolph Pienaar is to make one, and it will be reported beside the build above.
+* No published image has been pulled back and run.
+* No plugin made this way has been registered with a ChRIS or run in one.
+* `pf_build` has been run on Linux only. Three builds on one machine do not measure how long a build takes in general.
+
+The lines the page showed at each step of the public build, and the commands behind them, are not yet in a record a reader can open. They are to be added here once they are.
+
+== Discussion
+
+`pf_build` set out to be a factory that stands alone and works today, and by the result above it is one. Half a minute after pressing build, a developer holds a pushed project whose CI is running.
+
+The developer's own work begins there. They replace the example with their analysis, and when it is ready they push a version tag, on which the repository's workflow publishes the image. Registering the plugin with a ChRIS is a further act that the template's documentation describes {ref-tpl-readme}. `pf_build` does none of this.
+
+`pf_build` is not part of ARGUS, the web console of `mise`. It could be placed there. It would arrive as a separate service that ARGUS then depended on, which is the form it was given in 2024, when nothing else stood behind the browser to run `git` and `python`. `mise` now has a session daemon that does that for every command, and so the reason for a service of its own has gone {ref-history}.
+
+The planned way in is `keel`: one engine in `mise` with three thin consumers, a command line, a builtin in the developer's own environment, and a screen in ARGUS {ref-history} {ref-keel}. `pf_build` is kept until `keel` exists, and it has shown three things that `keel` should keep: the order of the steps, the plan before the act, and the developer's own credential in place of a shared one {ref-history}.
+
+One question is open. The record of the public build does not state how the build was started, and a result reported from the form is owed.
+
+== Conclusion
+
+`pf_build` is a working factory that a developer can run now: a short form, a plan, and half a minute later a ChRIS plugin project of their own with its CI running. It stands alone until a factory inside `mise` replaces it.
