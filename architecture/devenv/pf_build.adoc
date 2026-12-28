@@ -5,7 +5,7 @@ ifndef::root[:root: ../../]
 :institution: Boston Children's Hospital (BCH)
 :lead: unassigned
 :rows: 6.4
-:pfb: https://github.com/FNNDSC/pf_build/blob/c4212062683ac05e3d3af34369a498daf158adc1
+:pfb: https://github.com/FNNDSC/pf_build/blob/cba970c2d106706e980825c6af70863b48b898fe
 :tpl: https://github.com/FNNDSC/python-chrisapp-template/blob/2939faca18b89b54b2f8d869e22e1d091830e215
 :demo: https://github.com/FNNDSC/pl-pf-build-demo
 :ref-readme: ({pfb}/README.adoc[`pf_build` README])
@@ -13,6 +13,7 @@ ifndef::root[:root: ../../]
 :ref-history: ({pfb}/docs/history.adoc[`pf_build` history])
 :ref-live: ({pfb}/docs/live-run.adoc[`pf_build` live runs])
 :ref-steps: ({pfb}/pf_build/build/steps.py[`pf_build` build steps])
+:ref-record: ({pfb}/docs/runs/f3841522fe57.json[record of build `f3841522fe57`])
 :ref-tpl-readme: ({tpl}/README.md[template README])
 :ref-tpl-bootstrap: ({tpl}/bootstrap.py[template `bootstrap.py`])
 :ref-tpl-renovation: (https://github.com/FNNDSC/python-chrisapp-template/commit/e51ad00039de5b3723d060a4cff536b84800ab32[template renovation, commit `e51ad00`])
@@ -29,6 +30,7 @@ ifdef::backend-docbook5[]
 :ref-history: pass:[\cite{pfBuildHistory}]
 :ref-live: pass:[\cite{pfBuildLiveRun}]
 :ref-steps: pass:[\cite{pfBuildSteps}]
+:ref-record: pass:[\cite{pfBuildRecord}]
 :ref-tpl-readme: pass:[\cite{chrisappTemplateReadme}]
 :ref-tpl-bootstrap: pass:[\cite{chrisappTemplateBootstrap}]
 :ref-tpl-renovation: pass:[\cite{chrisappTemplateRenovation}]
@@ -92,7 +94,7 @@ image::{root}architecture/devenv/figures/pf_build-spec.png[The pf_build form on 
 
 === The plan
 
-A _plan_ is what the build would do, shown before it does it. To make one, the service refreshes its copy of the template, runs `bootstrap.py` with the names given and the flag `--dry-run`, and checks that the destination is free. The dry run prints the resolved names and then one line for each file it would remove, rewrite, move or write. A spec the template refuses is an answer and not an error: the plan says what is wrong with it. Nothing has been created at this point {ref-arch}.
+A _plan_ is what the build would do, shown before it does it. To make one, the service refreshes its copy of the template, runs `bootstrap.py` with the names given and the flag `--dry-run`, and checks that the destination is free. The dry run prints the resolved names and then one line for each file it would remove, rewrite, move or write, as Listing 1 shows for one build {ref-record}. A spec the template refuses is an answer and not an error: the plan says what is wrong with it. Nothing has been created at this point {ref-arch}.
 
 === The build
 
@@ -151,29 +153,41 @@ The second target is the developer's machine alone. It leaves out `create` and `
 
 === What the developer holds at the end
 
-The build leaves a repository under the developer's name, a clone of it with its tools installed, and a plugin that already runs: the template's example, which counts words in text files, under the new name, with tests that check it {ref-readme}. Listing 1 shows what the bootstrap did to the template's files in the build this section follows.
+The build leaves a repository under the developer's name, a clone of it with its tools installed, and a plugin that already runs: the template's example, which counts words in text files, under the new name, with tests that check it {ref-readme}. The page ends with where the project is and three commands to try it: change to the clone, `uv sync --extra dev`, and `uv run pytest` {ref-record}.
 
-.Listing 1. The template's files and what became of each in `pl-pf-build-demo`, read from the two repositories {ref-tpl-readme} {ref-demo}. Files not listed are unchanged in name.
+Listing 1 is what the bootstrap said it would do to the template's files in the build this section follows, and then did. It removes four things that belong to the template alone, moves eleven files to the plugin's names, rewrites seven, and writes one.
+
+.Listing 1. The output of the bootstrap's dry run in the `check` step of the build of `pl-pf-build-demo`, from the build's record {ref-record}. The eight moves of files under `plname/` are drawn together here as one line.
 [source]
 ----
-removed    bootstrap.py
-removed    .github/workflows/template.yml
-removed    docs/concepts.adoc  docs/how-to.adoc
-removed    docs/troubleshooting.adoc  docs/tutorial.adoc
-removed    README.md                    (the template's own)
-moved      README.plugin.md          -> README.md
-moved      plname/                   -> pf_build_demo/
-moved      plname/plname.py          -> pf_build_demo/pf_build_demo.py
-moved      tests/test_plname.py      -> tests/test_pf_build_demo.py
-kept       Dockerfile  pyproject.toml  uv.lock  ruff.toml
-kept       .github/workflows/ci.yml  .github/dependabot.yml
+plugin   FNNDSC/pl-pf-build-demo
+command  pf_build_demo
+title    pf_build demonstration
+
+remove   README.md
+remove   docs
+remove   .github/workflows/template.yml
+remove   bootstrap.py
+rewrite  .github/workflows/ci.yml
+rewrite  Dockerfile
+move     README.plugin.md -> README.md
+move     plname/... -> pf_build_demo/...          (8 files)
+move     plname/plname.py -> pf_build_demo/pf_build_demo.py
+rewrite  pyproject.toml
+rewrite  ruff.toml
+rewrite  setup.cfg
+move     tests/test_plname.py -> tests/test_pf_build_demo.py
+rewrite  uv.lock
+write    pf_build_demo/data/banner.txt
+
+Dry run: nothing was changed.
 ----
 
 `pf_build` builds no container image on the developer's machine. The new repository carries a workflow that GitHub runs on every push: it runs the tests, builds the image, and runs the tests again inside the image {ref-tpl-readme}.
 
 == Results
 
-On 2026-12-27 `pf_build` at commit `8a56868` built `pl-pf-build-demo` as a public repository under the organization FNNDSC, from the template at commit `2939fac`, on a Linux machine with 32 cores. All seven steps ended done, in 25.9 seconds. The same day, with the same code and the same template, a build on the machine alone ended in 19.8 seconds {ref-live}.
+On 2026-12-27 `pf_build` at commit `8a56868` built `pl-pf-build-demo` as a public repository under the organization FNNDSC, from the template at commit `2939fac`, on a Linux machine with 32 cores. All seven steps ended done, in 25.9 seconds. The build was not started from the form: its spec was sent to the service's own address, which is the call the form makes when its build button is pressed, and from that call to the pushed repository nothing was done by hand. The same day, with the same code and the same template, a build on the machine alone ended in 19.8 seconds {ref-live}.
 
 .Seconds for each step of two builds on 2026-12-27 {ref-live}.
 [cols="2,>1,>1",options="header"]
@@ -192,16 +206,42 @@ On 2026-12-27 `pf_build` at commit `8a56868` built `pl-pf-build-demo` as a publi
 
 The `lint` step, which installs the project's tools, is most of both.
 
-A reader can open what the build made. The repository holds the commit `pf_build` pushed, `4abaa59` {ref-demo}. That push started a workflow run in which lint and tests passed on Python 3.11 to 3.14, and the image was built, tested from inside and published to two registries {ref-demo-run}. The run succeeded on its second attempt. On the first, the push of the image to GitHub's registry was refused, because the organization already held a package of that name which the new repository was not allowed to write to. An owner of the organization granted the access, and the job was run again unchanged {ref-live}.
+A reader can open what the build made. The repository holds the commit `pf_build` pushed, `4abaa59` {ref-demo}. That push started a workflow run in which lint and tests passed on Python 3.11 to 3.14, and the image was built, tested from inside and published to two registries, as `docker.io/fnndsc/pl-pf-build-demo:latest` and `ghcr.io/fnndsc/pl-pf-build-demo:latest` with one digest {ref-demo-run} {ref-live}. The run succeeded on its second attempt. On the first, the push of the image to GitHub's registry was refused, because the organization already held a package of that name which the new repository was not allowed to write to. An owner of the organization granted the access, and the job was run again unchanged {ref-live}.
 
 The following have not been run, and the record says so {ref-live}.
 
-* No build started by a person from the form is on record. Rudolph Pienaar is to make one, and it will be reported beside the build above.
+* No build made for real has been started from the form by a person. Rudolph Pienaar is to make one, and it will be reported beside the build above.
 * No published image has been pulled back and run.
 * No plugin made this way has been registered with a ChRIS or run in one.
 * `pf_build` has been run on Linux only. Three builds on one machine do not measure how long a build takes in general.
 
-The lines the page showed at each step of the public build, and the commands behind them, are not yet in a record a reader can open. They are to be added here once they are.
+Listing 2 gives the sentence the page showed as each step of that build ended, and the commands the step ran.
+
+.Listing 2. The public build as the page reported it, from the build's record {ref-record}. Arguments are shortened, and the record shows the token only as a placeholder.
+[source]
+----
+check      python3 bootstrap.py --name=pl-pf-build-demo ... --dry-run
+           uv tree --frozen --offline
+           "https://github.com/FNNDSC/pl-pf-build-demo is free;
+            the template is at 2939fac."
+create     POST /repos/FNNDSC/python-chrisapp-template/generate
+           "Created https://github.com/FNNDSC/pl-pf-build-demo."
+clone      git clone https://github.com/FNNDSC/pl-pf-build-demo.git
+           "Cloned to <work dir>/pl-pf-build-demo."
+bootstrap  python3 bootstrap.py --name=pl-pf-build-demo ...
+           "The template is now pl-pf-build-demo, package pf_build_demo."
+lint       uv sync --locked --extra dev
+           ruff check --fix .
+           ruff format .
+           "Tools installed in .venv; ruff is clean."
+commit     git add -A
+           git commit -m 'Bootstrap from python-chrisapp-template'
+           "Committed 4abaa59."
+push       git push origin HEAD:refs/heads/main
+           "Pushed to main."
+
+Built pl-pf-build-demo at https://github.com/FNNDSC/pl-pf-build-demo.
+----
 
 == Discussion
 
@@ -213,7 +253,7 @@ The developer's own work begins there. They replace the example with their analy
 
 The planned way in is `keel`: one engine in `mise` with three thin consumers, a command line, a builtin in the developer's own environment, and a screen in ARGUS {ref-history} {ref-keel}. `pf_build` is kept until `keel` exists, and it has shown three things that `keel` should keep: the order of the steps, the plan before the act, and the developer's own credential in place of a shared one {ref-history}.
 
-One question is open. The record of the public build does not state how the build was started, and a result reported from the form is owed.
+One result is owed: a build started from the form by a person. Until then the form is shown by its tests and by simulated scenes, and the build behind it by the run above.
 
 == Conclusion
 
