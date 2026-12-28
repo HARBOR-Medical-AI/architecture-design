@@ -1,0 +1,82 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="_style.css">
+<style>
+.way{background:#eef1f5}
+.here{background:#e4ecf8}
+.hub{background:#fff6d8}
+.cube{background:#e3f1e6}
+.cols{display:flex;gap:12px;align-items:stretch}
+.cols>.band{display:flex;flex-direction:column;gap:10px}
+.cols>.band>.d{margin-bottom:0}
+.cols .card{flex:none}
+.c1{flex:1.15}.c2{flex:1.25}.c3{flex:.8}
+.steps{font-size:16px;line-height:1.3;color:#333d4b}
+.steps div{display:flex;align-items:flex-start;margin-top:8px}
+.steps .n{flex:none}
+.card .steps span{display:inline}
+.card .steps b{display:inline;font-size:16px;margin:0;color:#1c2430}
+.card .steps .n{display:inline-block;flex:none;color:#fff;margin-right:8px}
+.card .steps div{gap:0}
+.grow{flex:1 !important}
+.legend{flex-wrap:wrap;row-gap:8px}
+.tint{display:inline-block;width:34px;height:18px;border-radius:5px;vertical-align:-3px;margin-right:7px}
+</style></head><body>
+<h1>From a filled-in form to a project that tests and builds itself</h1>
+<div class="sub">Three ways in, one template. The numbers follow one case: a developer who builds to GitHub with <code>pf_build</code>.</div>
+
+<div class="band way">
+ <div class="t">The developer chooses a way in</div>
+ <div class="d">Each way runs the same <code>bootstrap.py</code>, so each ends at the same project.</div>
+ <div class="row">
+  <div class="card"><b>By hand</b><span>copy the template, clone it, run <code>bootstrap.py</code> and the lint yourself</span></div>
+  <div class="card"><b><code>pf_build</code></b><span>a form in the browser and a small service on the developer's own computer</span></div>
+  <div class="card p"><b><code>keel</code></b><span>the same act as a <code>mise</code> command: at a terminal, in a berth, on screen in ARGUS</span></div>
+ </div>
+</div>
+<div class="arrow">&#9660;</div>
+
+<div class="cols">
+ <div class="band here c1">
+  <div class="t">The developer's computer</div>
+  <div class="d">Runs under the developer's own GitHub login.</div>
+  <div class="card"><b><code>pf_build</code> service</b><span>runs the seven steps in order; each keeps its own log; a step that fails stops the build and deletes nothing</span></div>
+  <div class="card grow"><b>The clone</b>
+   <div class="steps">
+    <div><span class="n">3</span><span><b>clone</b> the new repository</span></div>
+    <div><span class="n">4</span><span><b>bootstrap</b>: <code>bootstrap.py</code> renames the example to the new names</span></div>
+    <div><span class="n">5</span><span><b>lint</b>: <code>uv sync</code>, then <code>ruff</code> fix and format</span></div>
+    <div><span class="n">6</span><span><b>commit</b></span></div>
+   </div>
+  </div>
+ </div>
+
+ <div class="band hub c2">
+  <div class="t">GitHub</div>
+  <div class="d">Where the template lives and the new project lands.</div>
+  <div class="card"><b>The template</b><span><code>python-chrisapp-template</code>: a working example plugin, its tests, its automation, and <code>bootstrap.py</code></span>
+   <div class="steps">
+    <div><span class="n">1</span><span><b>check</b> that the names are usable and free</span></div>
+    <div><span class="n">2</span><span><b>create</b> a repository from the template</span></div>
+   </div>
+  </div>
+  <div class="card grow"><b>The generated repository</b>
+   <div class="steps">
+    <div><span class="n">7</span><span><b>push</b> the renamed project</span></div>
+   </div>
+   <span style="margin-top:9px">Its own automation then runs on every push: tests on Python 3.11 to 3.14, builds the image, tests inside it, and stores it in the GitHub container registry.</span>
+  </div>
+ </div>
+
+ <div class="band cube c3">
+  <div class="t">A ChRIS</div>
+  <div class="d">Where a plugin is run.</div>
+  <div class="card p grow"><b>Registration</b><span>on a release tag, the generated repository's automation registers the plugin with a ChRIS</span><span style="margin-top:9px">Not yet done for any generated project.</span></div>
+ </div>
+</div>
+
+<div class="legend">
+ <span><span class="sw"></span>built and run</span>
+ <span><span class="sw p"></span>proposed, or not yet run</span>
+ <span><span class="n">1</span>a step of a build to GitHub</span>
+ <span><span class="tint" style="background:#e4ecf8"></span><span class="tint" style="background:#fff6d8"></span><span class="tint" style="background:#e3f1e6"></span>where a thing runs</span>
+</div>
+</body></html>
