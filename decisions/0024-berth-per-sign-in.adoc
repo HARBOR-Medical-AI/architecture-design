@@ -65,7 +65,7 @@ This section reports the `mise` session's design. Rudolph has not ruled on any p
 
 The `mise` session reports the following. None of it was examined for this record.
 
-The work was merged into the `mise` repository on 2026-12-30 ({mise}/pull/1716[pull request 1716]) and published the same day. No berth has yet run on an OpenShift cluster. {mise}/issues/1098[Issue 1098] tracks it.
+The work was merged into the `mise` repository on 2026-12-30 ({mise}/pull/1716[pull request 1716]) and published the same day. {mise}/issues/1098[Issue 1098] tracks it.
 
 *Shown on a local Kubernetes cluster made for the test.* A sign-in through porter reached a session in the person's own pod in 14 to 19 seconds, with a working terminal, under the restricted pod security standard. From inside the berth CUBE answered. The launcher, porter and the cluster's API did not. With the policy that followed the ruling on the internet, public hosts answered and private ones did not.
 
@@ -73,7 +73,9 @@ The work was merged into the `mise` repository on 2026-12-30 ({mise}/pull/1716[p
 
 *Accepted by OpenShift in a dry run.* A cluster at OpenShift 4.22 accepted the namespace with its fixed range of user IDs, the volume, and the job that makes the folders, in a dry run on the server. A dry run shows that the cluster accepts the objects. It does not show that a pod runs there.
 
-*Not shown.* A berth running on OpenShift. Folders on a real shared file store.
+*Shown on OpenShift.* Berths were added to a running ChRIS on a cluster at OpenShift 4.22 on 2026-12-30. The launcher and the image came up on every machine. The deployment's own test user signed in at the public address and reached a session in a berth of its own in 7 seconds, with its folder on the real shared file store. The berth stopped at logout and its folder was kept.
+
+*Not shown on OpenShift.* A person's use of the terminal, two people at once, and the limits on the network checked from inside a berth. These were shown on the local cluster only.
 
 *How it is turned on.* Berths are on by default where the cluster has a shared file store. An operator can deploy a ChRIS without them, which keeps any folders already there, and can add them later to a ChRIS that is running.
 
