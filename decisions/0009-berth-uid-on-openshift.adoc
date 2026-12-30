@@ -29,3 +29,5 @@ A berth on a cluster runs under the cluster's default restricted constraint, as 
 The reason is that a berth touches only its own volumes. It downloads the data a person works on and uploads results through CUBE's API with that person's token, so no storage outside the berth checks the number the berth runs under. The {mise}/docs/berths.adoc#settled[berth design] records this among its settled points.
 
 A narrow constraint becomes necessary only if berths ever mount shared storage that checks CUBE's numeric IDs, such as a laboratory's NFS share. That would be a separate decision.
+
+xref:{root}decisions/0024-berth-per-sign-in.adoc[Decision 0024] of 2026-12-30 puts a person's files on shared storage, which is the case the paragraph above sets aside. The decision here has not been revisited and stands as written.
