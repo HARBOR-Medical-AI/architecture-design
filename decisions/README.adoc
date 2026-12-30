@@ -32,6 +32,8 @@ A decision record follows one design question from the proposal to the outcome. 
 | xref:{root}decisions/0021-cluster-file-store.adoc[0021] | Where does a ChRIS on a cluster keep its files, and do they outlive the cluster?
 | xref:{root}decisions/0022-public-address.adoc[0022] | At what name is a ChRIS on a cluster reached?
 | xref:{root}decisions/0023-two-logins.adoc[0023] | Does an operator sign in to a ChRIS in order to manage infrastructure?
+| xref:{root}decisions/0024-berth-per-sign-in.adoc[0024] | When does a person on a cluster get a berth, and where do the person's files live?
+| xref:{root}decisions/0025-berth-software-and-tiers.adoc[0025] | How does a person get software their berth lacks, and how strong is the wall around a berth?
 |===
 
 == Raise a question or supply evidence

@@ -27,3 +27,5 @@ Rudolph Pienaar chose the second option on 2026-12-10: "Berths are crucial to TD
 The design that follows is a proposal, and none of it is built. A launcher pod runs under a service account that can create berth pods in its own namespace and can do nothing else. Each person has two persistent volume claims, one for a home directory and one for work. A network policy lets a berth reach CUBE and porter only. Processor and memory requests and limits come from site policy. The porter service also has to run on the cluster. At the revision cited it runs only under Docker Compose on a virtual machine, and https://github.com/HARBOR-Medical-AI/mise/issues/1098[mise issue 1098] tracks the work.
 
 xref:{root}decisions/0009-berth-uid-on-openshift.adoc[Decision 0009] settles the user ID a berth pod runs under.
+
+xref:{root}decisions/0024-berth-per-sign-in.adoc[Decision 0024] of 2026-12-30 resumes this work, gives a berth to every person who signs in, and replaces the two volume claims with a private folder on the shared file store.
