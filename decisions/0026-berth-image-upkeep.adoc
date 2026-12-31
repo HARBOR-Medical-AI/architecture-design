@@ -1,0 +1,92 @@
+= 0026: How is the image behind a berth kept current, reviewed, and listed?
+ifndef::root[:root: ../]
+:status: open
+:opened: 2026-12-31
+
+Status: *{status}* since {opened}
+
+== Question
+
+Every berth on a cluster starts from one shared image (xref:{root}decisions/0024-berth-per-sign-in.adoc[decision 0024]). That image holds several thousand packages from five ecosystems. Who keeps it current, who reviews what is in it, and how does anyone learn what it contains?
+
+The `mise` session that builds berths measured the present state on 2026-12-31 and relayed it for this record at Rudolph Pienaar's request. The session reports one statement of his as a requirement: the berth needs a software bill of materials (SBOM), a list of every package in the image and its version. Everything under "A proposal" is the session's own and is not decided.
+
+== How the image is updated today
+
+* There is one image, shared by everyone.
+* The build runs when the image's folder changes, on a release, or when a person starts it. No schedule runs it.
+* Each build takes the newest version of everything and records the exact versions it received.
+* A deployment looks up the newest image and downloads it to every machine. A site therefore gets a new image only when someone deploys, and an open berth keeps its old image until it restarts.
+* Nobody is assigned to review what goes into the image or what in it is known to be vulnerable.
+
+*The image has already fallen behind.* The published image dates from 2026-12-28. One tool in it stood one release behind its public registry three days later.
+
+== What exists in place of an SBOM
+
+No SBOM is published. The image carries build provenance, which records the inputs and arguments of the build and is not a list of packages. The image is not signed.
+
+The session generated an SBOM from the published image with Syft, in about a minute.
+
+[cols="2,1",options="header"]
+|===
+| Kind of package | Count
+
+| Debian packages | 296
+| Python packages | 120
+| npm packages | 576
+| Rust crates | 1064
+| Go modules | 160
+| Binaries | 27
+|===
+
+The file is 26 MB of SPDX JSON.
+
+*The generated list has holes.* A program unpacked from an upstream archive, and not installed by a package manager, is absent from it; the editor in the image is one. Each such program has to be added to the SBOM by the build, which already knows its version and its SHA-256.
+
+*An SBOM covers the image and nothing else.* What a person installs into their home folder is in no SBOM. A recipe for each person (xref:{root}decisions/0025-berth-software-and-tiers.adoc[record 0025]) would close much of that gap, because each person's image would get a list of its own.
+
+== What a scan of the list says
+
+The session ran Grype on that SBOM.
+
+[cols="2,1,1",options="header"]
+|===
+| Severity | Matches | Of which a fix exists
+
+| Critical | 63 | 10
+| High | 506 | 161
+| All severities | about 2,300 | not counted
+|===
+
+These matches are untriaged. A scanner can count one flaw several times, and a match does not show that anything can be exploited in a berth.
+
+*A list alone changes nothing.* The numbers are too large to read without a rule for what blocks a release and a person who owns the rest.
+
+== A proposal
+
+This is the `mise` session's proposal. No part of it is built or decided.
+
+. Build the image on a schedule, for example weekly, as well as on a change.
+. On every build, generate the SBOM, add the programs installed from archives, scan it, attach the SBOM and the scan to the image, and sign the image. The build tool in use has an option that generates and attaches an SBOM, so the first step is a small change.
+. Publish what changed since the last image, so that a review reads a short list.
+. Test a new image before it becomes the one that sites receive. Today a new image goes straight to them.
+. Set limits: a critical flaw that has a fix blocks the build, and the rest go to a periodic review by a named owner.
+. Keep the previous image, so that a bad one can be rolled back.
+
+== Not settled
+
+*Who owns the review.* No person or role is named.
+
+*What blocks a release.* The limit in the proposal is one candidate.
+
+*Whether a previous image is kept.* Keeping one pulls against the present rule that everything takes the newest. Only Rudolph can rule on that.
+
+*How long an open berth may run on an old image.* Today the answer is until it restarts, however long that is.
+
+*The format and home of the SBOM.* The trial used SPDX JSON. Where a reader finds the list for the image they are running is not chosen.
+
+*Signing.* What signs the image, and who checks the signature, are not chosen.
+
+*How large the shared image should be.* A fuller image is being built at Rudolph's request, with more languages and tools. Each addition lengthens the SBOM and the review. The session argues that this favours a small shared image with recipes on top; record 0025 holds that question.
+
+*How this sits with the boundary of a Trusted Domain.* A scheduled build fetches packages from outside. Beside patient data the network is closed, and how a new image reaches such a place is not described.
