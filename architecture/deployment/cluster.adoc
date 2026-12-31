@@ -1,0 +1,188 @@
+= Deployment supplement: building a cluster and putting ChRIS on it
+ifndef::root[:root: ../../]
+:status: First pass, written from a narrative that is not yet approved. No clean run is reported and no figure is drawn.
+:read: 2026-12-28
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/9e351a88c587a31b07b165582714cf4661c254be
+:stratus-doc: {mise}/docs/stratus.adoc
+:cite-stratus:
+:ref-steps: ({mise}/packages/stratus/src/cluster/steps.ts[cluster build steps in the `mise` source])
+:ref-workers: ({mise}/packages/stratus/src/cluster/workers.ts[day-2 workers in the `mise` source])
+:ref-verify: ({mise}/packages/stratus/src/cluster/verify.ts[cluster checks in the `mise` source])
+:ref-teardown: ({mise}/packages/stratus/src/cluster/teardown.ts[cluster teardown in the `mise` source])
+:ref-files: ({mise}/packages/stratus/src/cluster/files.ts[cluster file store in the `mise` source])
+:ref-keep: ({mise}/packages/stratus/src/cluster/keep.ts[what the account keeps of a cluster, in the `mise` source])
+:ref-chris: ({mise}/packages/stratus/src/kube/chris.ts[ChRIS on a cluster in the `mise` source])
+:ref-script: ({mise}/packages/stratus/manifests/tenant.mise[the `tenant.mise` script])
+:ref-assisted: (https://github.com/openshift/assisted-service[assisted-service])
+:ref-assisted-expand: (https://docs.redhat.com/en/documentation/openshift_container_platform_installation/4.13/html/installing_openshift_container_platform_with_the_assisted_installer/expanding-the-cluster[Red Hat: expanding the cluster])
+:ref-oci-add: (https://docs.oracle.com/en-us/iaas/Content/openshift-on-oci/adding-nodes.htm[Oracle: adding nodes])
+:ref-orm: (https://docs.oracle.com/en-us/iaas/Content/ResourceManager/Concepts/resourcemanager.htm[Oracle Resource Manager])
+:ref-rh-cloud: (https://www.redhat.com/en/technologies/cloud-computing/openshift/cloud-services[Red Hat OpenShift cloud services])
+:ref-terraform: (https://developer.hashicorp.com/terraform/intro[Terraform introduction])
+:ref-helm: (https://helm.sh/docs/intro/introduction[Helm introduction])
+ifdef::backend-docbook5[]
+:cite-stratus: pass:[ \cite{miseStratusCluster}]
+:ref-steps: pass:[\cite{miseClusterSteps}]
+:ref-workers: pass:[\cite{miseClusterWorkers}]
+:ref-verify: pass:[\cite{miseClusterVerify}]
+:ref-teardown: pass:[\cite{miseClusterTeardown}]
+:ref-files: pass:[\cite{miseClusterFiles}]
+:ref-keep: pass:[\cite{miseClusterKeep}]
+:ref-chris: pass:[\cite{miseClusterChris}]
+:ref-script: pass:[\cite{miseTenantScript}]
+:ref-assisted: pass:[\cite{assistedService}]
+:ref-assisted-expand: pass:[\cite{redhatAssistedExpand}]
+:ref-oci-add: pass:[\cite{ociAddNodes}]
+:ref-orm: pass:[\cite{ociResourceManager}]
+:ref-rh-cloud: pass:[\cite{redhatCloudServices}]
+:ref-terraform: pass:[\cite{terraformIntro}]
+:ref-helm: pass:[\cite{helmIntro}]
+endif::[]
+
+[horizontal]
+Status:: {status}
+Supplement to:: xref:{root}architecture/deployment/README.adoc[Deployment]
+Narrative:: link:https://github.com/HARBOR-Medical-AI/architecture-design/blob/main/architecture/deployment/cluster-narrative.md[cluster-narrative.md]
+Sources read:: {read}
+
+[abstract]
+== Abstract
+
+A HARBOR site that runs on a cluster needs an OpenShift cluster and a ChRIS installed on it. Done by hand, that work happens in three places, in a strict order, with long waits between the parts. `stratus`, a part of the `mise` toolkit, builds both from one script. The cluster is built in fourteen recorded steps and ChRIS is installed in three recorded phases, and the tool stops to ask before it spends money. The process is shown on Oracle Cloud, which is the first cut of one uniform process meant for every public cloud a site may use. This first pass describes the method from the source of the tool. It reports no run, because no clean run from start to finish exists yet, and no other cloud has been tried.
+
+== Introduction
+
+A Trusted Domain is a ChRIS together with what it stands on. What it stands on is called a _foundation_, and this supplement is about one kind of foundation, an OpenShift cluster on a public cloud. It walks through the whole task from an empty cloud account to a ChRIS that passes its tests, in the order the work is done. The xref:{root}architecture/deployment/README.adoc[deployment chapter] says why `stratus` exists and how it sits beside the usual tools. This supplement says what `stratus` does, step by step, when the foundation is a cluster.
+
+Two readers are in mind. The first is an operator about to stand up a Trusted Domain on a cluster, who wants to know what will happen, what will be asked of them, where money starts to be spent, and what to expect at each step. The second is an engineer who has installed OpenShift by hand or with another harness and wants to compare the order of work.
+
+The task is hard to do by hand for three reasons. The work is spread over three places: the cloud account, the service that installs OpenShift, and the new cluster itself. The order is strict, since each part needs something the part before it produced, such as an address, an image or an identifier. And the waits are long: the machines are allowed 45 minutes to report in and the install 120 minutes {ref-steps}. A small team that must stand up many sites cannot carry each one through that by hand and expect the same result every time.
+
+The aim is one build and deploy process that is the same on every public cloud HARBOR targets. The design of `stratus` chooses one tool with a driver for each cloud over one tool per cloud. What differs between clouds is held in the driver: how accounts nest, where a region sits, the credential, the limits and prices, and the plan for the cloud's resources. The installer and the ChRIS chart are the same on every cloud link:{stratus-doc}#one-backend-many-clouds[(stratus design, D1)]{cite-stratus}. Oracle Cloud is the only driver written, so what follows is the first cut of that process and not yet evidence that it is uniform.
+
+Three things came before. The first is our own harness, `harbor-oci`, a command-line program that ran the build once on a real cloud in eleven steps. `stratus` takes its order and its waits from that harness, and treats it as a specification and not as a program to run link:{stratus-doc}#findings[(stratus design, "What exists: harbor-oci")]{cite-stratus}. The second is the vendors' own guides, followed by hand: Red Hat's for the Assisted Installer {ref-assisted-expand} and Oracle's for OpenShift on its cloud {ref-oci-add}. The third is the usual chain of tools, each of which does one part: `terraform` for the cloud's resources {ref-terraform}, the Assisted Installer for the cluster {ref-assisted}, and `helm` for the application {ref-helm}. `stratus` uses all three. It does not replace them, and the deployment chapter makes that argument in full.
+
+The closest alternative is not to build the cluster at all. Red Hat and the cloud providers offer OpenShift as a hosted and managed service, in which the provider installs and runs the cluster {ref-rh-cloud}. This supplement does not compare the two. It records the path HARBOR has taken, in which the site builds a cluster it controls in its own cloud account.
+
+What is new here is the joining. One tool carries the whole task. The steps are written once, above the cloud driver. Every step records what it did and what later steps need, so a run that stops can start again from the first step not done and repeat nothing {ref-steps}. The whole procedure is one script that can be played again {ref-script}. And the tool stops to ask before the first step that bills.
+
+== Methods
+
+The case followed is one cluster of the _basic_ size with one ChRIS on it. A basic cluster has one control-plane machine and two workers (xref:{root}decisions/0020-cluster-sizes.adoc[decision 0020]). The _control plane_ is the set of machines that run the cluster itself, and a _worker_ is a machine that runs what is deployed on the cluster. The work has two acts. The first builds the cluster and ends when the cluster passes its checks. The second installs ChRIS on it. They are separate commands, and the design keeps them separate on purpose: a foundation and the ChRIS on it are two things, each with its own name and its own record link:{stratus-doc}#d18-split[(stratus design, D18 as amended)]{cite-stratus}.
+
+=== Where the work happens
+
+Five places take part, and it helps to name them before the steps.
+
+. The _operator_, at a command line or at the web console of `mise`.
+. The `stratus` _host_, the one machine that holds the cloud credential, the Red Hat account, and later the cluster's administrator files. `stratus` runs here as a long-lived service, and a build is a job of that service, so it keeps running after the command that started it has returned {ref-steps}.
+. The cloud's _stack service_. A _stack_ is a set of cloud resources that are planned, applied and destroyed together. On Oracle Cloud the stack service is Resource Manager, which runs `terraform` inside the cloud {ref-orm}. `stratus` never runs `terraform` on its own host link:{stratus-doc}#commands[(stratus design, D7)]{cite-stratus}.
+. The _installer_, Red Hat's Assisted Installer, a service that Red Hat hosts {ref-assisted}. It holds the definition of the cluster, hands out the image the machines start from, and directs the install.
+. The _cluster_, once it exists. The later steps and all of the second act speak to it directly, through its own interface.
+
+=== The script
+
+The procedure is a script of the `mise` command language. Listing 1 gives its command lines as they stand in the source at the revision cited. The script takes the name of the cluster as a parameter. The size of the cluster is not in the script. It is written beforehand by one command, `cluster new`, which for the basic size reads `cluster new <name> --plane 1x8/24 --workers 2x4/40`: one control-plane machine with 8 processors and 24 GB of memory, and two workers with 4 processors and 40 GB each link:{stratus-doc}#plane-count[(stratus design, "The control plane: one node or three")]{cite-stratus}.
+
+.Listing 1. The command lines of the script `tenant.mise` {ref-script}. Comment lines and the declarations of the script's parameters are left out. The line that installs ChRIS is wrapped here to fit the page. This is the script as written, not the record of a run.
+[source,sh]
+----
+expect cluster ${NAME} class eq built
+cluster build ${NAME}
+expect cluster ${NAME} step verify eq done
+expect cluster ${NAME} verify eq 10
+chris deploy ${NAME} --on ${NAME} --profile minimal \
+    ${CUBE_HOST:+--cube-host ${CUBE_HOST}} \
+    ${ACME_EMAIL:+--acme-email ${ACME_EMAIL}} \
+    ${ISSUER:+--issuer ${ISSUER}}
+TENANT=$(cluster ${NAME})
+----
+
+The script has two lines that do work, `cluster build` and `chris deploy`. The lines that begin `expect` are claims. Each states what must be true before the script goes on, and the script stops at the first claim that does not hold. If the operator answers no to the question about cost, the build stays where it is and the script stops at the claim that the build is done. Playing the script again continues from the first step not done {ref-script}.
+
+=== Act one: the cluster, in fourteen steps
+
+`cluster build` runs fourteen steps in a fixed order {ref-steps}. The table gives each step by what it does. The steps fall into four groups, described after the table.
+
+.The fourteen steps of a cluster build, in order {ref-steps}. The column "Where" names the place, from the list above, that does the work the step asks for.
+[cols="1,2,6,3",options="header"]
+|===
+| | Step | What it does | Where
+| 1 | `compartment` | Makes, or finds, the cluster's own division of the cloud account. | Cloud
+| 2 | `preflight` | Checks that the account can hold the cluster. Any failed check stops the build and is named. | Cloud
+| 3 | `cluster` | Registers the cluster with the installer, with its name, its domain, the OpenShift version and the number of control-plane machines. | Installer
+| 4 | `iso` | Takes the installer's start-up image for this cluster and stores it in the cloud account behind a link that expires. | Installer, cloud
+| 5 | `infra-plan` | Plans the cloud resources for the control plane. Nothing is applied. A plan that would change resources that already exist is refused. | Stack service
+| | | _The build stops here and asks the operator to accept the cost._ |
+| 6 | `infra-apply` | Applies the plan. Machines start and billing begins. | Stack service
+| 7 | `files` | Makes the file store that ChRIS's parts share, as two stacks: a file system, and its mount inside the cluster's network. | Stack service
+| 8 | `dns` | Writes the cluster's names in the cloud's name service. | Cloud
+| 9 | `manifests` | Sends the installer the settings the cloud's stack produced for this cluster. | Installer
+| 10 | `hosts` | Waits for the machines to report to the installer, and gives each its role. Up to 45 minutes. | Installer
+| 11 | `run` | Starts the install and waits for it. Up to 120 minutes. Saves the cluster's administrator files on the host. | Installer, host
+| 12 | `postinstall` | Makes the storage class through which the cluster's workloads ask for shared files. | Cluster
+| 13 | `workers` | Adds the two workers to the installed cluster. | All but the operator
+| 14 | `verify` | Checks that the cluster is healthy and can do what ChRIS needs. Repeats for up to 30 minutes. | Cluster
+|===
+
+*Before anything bills.* Steps 1 to 5 cost nothing. They make sure of a place in the account, check it, register the cluster with the installer, fetch the start-up image, and plan the cloud resources. The link to the stored image lets anyone who holds it download the image, so `stratus` treats the link as a secret and keeps it on the host {ref-steps}. The plan covers the control plane alone. Every worker is left to step 13, for a reason given below. After the plan the build stops. The log says that the next step starts billing and needs the operator's yes, and only a `cluster build` run by the operator in the foreground asks for it {ref-steps}.
+
+*From machines to an installed cluster.* Step 6 applies the plan and records the three addresses the cluster is reached at. Step 7 builds the file store. It is two stacks because the two parts have different lifetimes: the mount belongs to the cluster and is removed with it, and the file system lives outside the cluster's division of the account so that it can outlive the cluster link:{stratus-doc}#d19[(stratus design, D19)]{cite-stratus}. Step 8 writes three names, for the cluster's interface, for the same interface as seen from inside, and for everything the cluster serves under `+*.apps+`. Step 9 passes to the installer the settings that let OpenShift drive this cloud's networking and storage. Step 10 waits while the machines start from the image and report in, and gives each the role the specification names. Step 11 starts the install once the installer says the cluster is ready, and starts it only once. If the installer refuses the install after it has started, the step fails with the installer's own reason, read from its log of events, and the next `cluster build` starts the install again {ref-steps}. When the install ends, the step saves the cluster's administrator files, a `kubeconfig` and a password, on the host. Step 12 makes the storage class `oci-fss` for shared files, and leaves the existing class for single-machine disks as the default {ref-files}.
+
+*Workers.* A cluster with one control-plane machine cannot take its workers during the install: the installer refuses them. So in `stratus` every control plane installs alone, and every worker joins afterward, whatever the size of the cluster link:{stratus-doc}#plane-count[(stratus design, "The control plane: one node or three")]{cite-stratus}. A worker added to a cluster that is already installed is called a _day-2 worker_. Step 13 adds them in four parts {ref-workers}. It registers the installed cluster with the installer again, as a cluster that accepts new machines, and obtains a second start-up image {ref-assisted-expand}. It stores that image in the cloud account behind a link, as step 4 did. It plans and applies a stack of the cloud's own for the new machines, here the one Oracle documents for adding nodes {ref-oci-add}, and applies it once. Then it waits for each machine to report in, gives it the worker role, and installs it. A new machine asks the cluster to sign two certificates before it may join, and nothing approves those requests for a machine added this way. The step approves them, only for the machines of its own batch and only by name. The step is done when every new machine is a ready member of the cluster.
+
+The cost of the workers is asked about at the same moment as the rest. The question before step 6 states the cost of the whole specification, day-2 workers included, and a yes there accepts them. The build stops before step 13 and asks again only when the specification asks for more workers than were accepted, as it does when a cluster is later grown with `cluster grow` link:{stratus-doc}#day2-workers[(stratus design, "Workers after the install")]{cite-stratus}.
+
+*Checks.* Step 14 runs ten checks, and an eleventh on a cluster that has a file store {ref-verify}. Nine only read: that the cluster's interface answers, the version of the cluster, its machines, the cloud's controller on them, the cluster's own operators, the storage class, the names in the name service, the web console, and spare processor capacity. The tenth writes. It asks the cluster for a 50 GiB disk, starts a small workload that mounts it, and deletes both. The eleventh asks for a shared file volume, sees it bound, and deletes it. Each check stands alone, so one failure does not hide the others. A new cluster goes on settling after the installer reports that it is done, so the step runs the checks again each minute for up to 30 minutes before it fails {ref-steps}.
+
+=== Act two: ChRIS, in three phases
+
+`chris deploy <name> --on <cluster>` installs a ChRIS of that name on a cluster whose checks have passed. It is one job with three phases, each recorded, so a failure resumes at the phase that failed link:{stratus-doc}#d18-split[(stratus design, D18 as amended)]{cite-stratus}.
+
+. _Deploy._ `helm` renders and installs the ChRIS chart. Before the chart, the phase binds the claim ChRIS makes for its shared files to the file system built in step 7. Because that storage can be mounted from any machine, no part of ChRIS is tied to one machine {ref-chris}.
+. _Seed._ The seeding tool `chrisomatic` gives the new ChRIS its starting contents.
+. _Smoke._ `uv` makes a Python environment on the host, installs the smoke tests in it, and runs them against the ChRIS at its address.
+
+A cluster carries one ChRIS. The first deploy shows a plan and asks. Playing the same line again with nothing changed asks nothing and resumes, and when every phase is done it says so and does nothing link:{stratus-doc}#d18-split[(stratus design, D18 as amended)]{cite-stratus}.
+
+This act, and only this act, needs three programs on the `stratus` host: `helm`, `kubectl` and `uv`. The first act needs none of them, because it reaches the cloud, the installer and the cluster over their interfaces link:{stratus-doc}#host-programs[(stratus design, "Programs the stratus host must have")]{cite-stratus}. `kubectl` runs a program inside the ChRIS server to make users and set their passwords. `helm` and `uv` read the cluster's administrator file or its passwords on the host, and nothing secret leaves the host for them {ref-chris}.
+
+=== Taking it down, and what is kept
+
+`cluster teardown <name>` removes what `stratus` built and nothing else {ref-teardown}. The order is the reverse of the dependencies. The mount of the file store goes first, because the cluster's network cannot be removed while the mount stands in it. The stacks of the day-2 workers go next, then the cluster's own stack, then its names, the stored images and their links, the disks the cluster made for its workloads, and the installer's records of the cluster.
+
+The file system is _kept_: left standing on purpose. ChRIS's files are on it. The teardown says that it kept it, gives its identifier, and gives the command that would delete it. A later `cluster new` and `cluster build` under the same name finds the kept file system by its tag and mounts it again, and never makes a second. Only `cluster teardown <name> --all` removes it link:{stratus-doc}#d19[(stratus design, D19)]{cite-stratus}.
+
+So that a rebuild can start from any host, the cloud account itself keeps a short record of each cluster: its specification, what its teardown kept, and one line of history for each build and teardown. Secrets are never put there. The administrator files stay on the host {ref-keep}.
+
+=== Figures to come
+
+Four figures are planned and none is drawn. The central one shows the build in order: the fourteen steps in their four groups, the point where the build stops to ask, the step from which money is spent, and then the three phases of ChRIS. The second shows the five places and what crosses between them. The third shows what survives a teardown and the rebuild that mounts the kept file system again. The fourth is a set of screenshots of the web console during a build.
+
+== Results
+
+_Not run._ This section will report one clean run only: the script of Listing 1 played from start to finish with no intervention, on a real cloud. No such run exists yet. Until one does, this section says what it will show and nothing else.
+
+It will show three things. The first is the complete script as it ran, with its revision, read line by line. The second is a table of the time each step and each phase took, and the total time from an empty account to a ChRIS that passes its smoke tests. The third is excerpts of the session at four moments: the plan and the question about cost, the install finishing, the checks of step 14, and the smoke tests passing.
+
+The cost of the run will not be reported.
+
+== Discussion
+
+*Whether it met its aim* cannot be said before the clean run. The aim has two parts, that the process is complete and that it repeats. Completeness can be read from the source today, and the Methods section is that reading. Repeating is a result, and it is owed.
+
+*What broke on the way.* The path to a clean run has had failures, and each should be recorded here with what it taught. That account is owed with the run record. It is not reconstructed here from memory or from messages.
+
+*This is not yet the decided design.* As built, `chris deploy` gives the ChRIS server a public name on the cluster. HARBOR has decided otherwise: the ChRIS server is never reached directly from outside, and people come in through one entry service (xref:{root}decisions/0022-public-address.adoc[decision 0022]). The `stratus` design records the same ruling and says that the entry service does not yet run on a cluster link:{stratus-doc}#d20[(stratus design, D20)]{cite-stratus}. A clean run of the script as it stands will therefore show a working ChRIS that is exposed in a way the architecture has ruled out.
+
+*Limits.* Everything described is for one cloud. The claim that the process is uniform across clouds is an aim. The design guards the claim in three ways: a driver interface that the rest of the code may not reach around, a fake cloud that runs the same tests as the real driver, and a rule that no second driver is written before a second cloud is real link:{stratus-doc}#one-backend-many-clouds[(stratus design, D1)]{cite-stratus}. None of these is a second cloud. The eventual result will also come from one account, one region, one operator and one size of cluster.
+
+*Secrets, and what a site must accept.* The cloud credential, the Red Hat account and the cluster's administrator files stay on the `stratus` host, and the web console cannot read them link:{stratus-doc}#identity[(stratus design, D8)]{cite-stratus}. Because that host can spend money, a browser that reaches its console can spend money too, and the design gates that power at start-up link:{stratus-doc}#security[(stratus design, "Security")]{cite-stratus}. Some things do cross to Red Hat's hosted installer. It is told the cluster's name, its domain, its version and its size. The machines register themselves with it. And the cluster's administrator files are made there: step 11 fetches the `kubeconfig` and the administrator password from the installer and saves them on the host {ref-steps}. A site that builds a cluster this way accepts that Red Hat's service holds those two files at least until the cluster is fetched. This first pass has not established how long the installer keeps them.
+
+== Conclusion
+
+A cluster, and a ChRIS on it, are built by one tool from one script, in recorded steps, and the tool asks before it spends money. The method is complete in the source and is set out above. It is shown for one cloud. Two things are owed: the record of one clean run, and after that the same script on a second cloud.
+
+== Outside this supplement
+
+Cluster sizes and their cost are in the xref:{root}architecture/deployment/sizing.adoc[sizing supplement]. What ChRIS reads of a foundation is in the xref:{root}architecture/deployment/contract.adoc[target contract]. The state of each feature is in xref:{root}architecture/deployment/status.adoc[what is built]. ChRIS on a virtual machine, and the reasons `stratus` exists beside `terraform`, `helm` and `ansible`, are in the xref:{root}architecture/deployment/README.adoc[deployment chapter]. Upgrading a cluster, backing it up, recovering it, and registering the site with the Hub are not covered anywhere yet.

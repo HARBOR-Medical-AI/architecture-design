@@ -1,0 +1,92 @@
+= 0024: When does a person on a cluster get a berth, and where do the person's files live?
+ifndef::root[:root: ../]
+:status: decided
+:opened: 2026-12-30
+:decided: 2026-12-30
+:mise: https://github.com/HARBOR-Medical-AI/mise
+
+Status: *{status}* on {decided}
+
+== Question
+
+xref:{root}decisions/0008-berths-on-cluster.adoc[Decision 0008] puts berths on a cluster as pods and leaves the design as a proposal with nothing built. Work on that design then stopped for a time. Three things were left unsaid: whether the work resumes now, whether every person who signs in gets a berth or only where an operator turns berths on, and what storage holds a person's home and work.
+
+== Why the choice matters
+
+*The Hub is on a cluster.* A developer works in one place and sends code to run at the Spokes. The berth is that place. A Hub without berths has no place for the developer to work.
+
+*An optional berth is an uneven promise.* If berths are off unless an operator turns them on, a person cannot know whether a given cluster offers a place to work.
+
+*Storage decides what survives.* A cluster is rebuilt more easily than its contents (xref:{root}decisions/0021-cluster-file-store.adoc[decision 0021]). Where a person's home lives decides whether it outlives the cluster, and what separates one person's files from another's.
+
+== Options
+
+For the timing: keep the work parked, or build berths on the Hub's cluster now.
+
+For who gets one: a berth as an optional extra that is off by default, or a berth for every person who signs in.
+
+For the files:
+
+. *Two volume claims for each person.* This is the proposal in decision 0008. Each person's storage is a separate object of the cluster, and its life is tied to that cluster.
+. *A private folder for each person on the shared file store.* The store is the one ChRIS already uses on a cluster (decision 0021). It is made outside what a teardown removes, so a home outlives the cluster. Every berth then mounts part of one store, and the separation between people has to be made by the mounts.
+
+== Decision
+
+The `mise` session that builds berths relayed the following rulings by Rudolph Pienaar, all of 2026-12-30, in its digest of that date. The quotations are as the digest gives them.
+
+*Berths are built on the Hub's cluster now.* "this is a critical part of the HARBOR HUB". The work is no longer parked.
+
+*Signing in gives the person a berth.* "def need dev berths when a login happens". A berth on a cluster is no longer an optional extra that is off by default.
+
+*A person's files are a private folder on the shared file store.* The digest reports the choice as "Private folder per person" on the store that ChRIS already uses, with speed not a concern for now. This replaces the two volume claims for each person in the proposal of decision 0008.
+
+*A berth may reach the internet, for now.* The `mise` session put the question later the same day and relayed the answer: "let's allow them access to the internet \-- for now. Or I anticipate there being tiers of berths too." The ruling is provisional. Tiers of berths are anticipated and not designed. That a tier would decide whether a berth reaches the internet is the `mise` session's reading and not Rudolph's words.
+
+== What follows for earlier records
+
+*Decision 0008 stands.* Its choice, berths as pods on the cluster, is unchanged. One sentence of its proposal, the two volume claims, is replaced by this record.
+
+*Decision 0009 has to be looked at again.* It chose the user ID that OpenShift assigns, and it gave as the reason that "a berth touches only its own volumes". It also said that a narrow constraint "becomes necessary only if berths ever mount shared storage", and that this "would be a separate decision". Berths now mount shared storage. The design described below uses one fixed user ID for all berths, outside the range OpenShift allocates from, which is not what decision 0009 decided. Rudolph has not ruled on this, and decision 0009 stays as written until he does.
+
+*Decision 0021 gains a use.* The shared file store that every cluster must offer now holds people's homes as well as the tree of analyses. A cluster without such a store gets no berths.
+
+== The design being built
+
+This section reports the `mise` session's design. Rudolph has not ruled on any point in it, and each is open.
+
+* Berths and the launcher that starts them are in a namespace of their own, beside the one ChRIS is in. The launcher's role covers the pods of that namespace only: it can create and delete them, read their logs and usage, and run a command in one.
+* The namespace has a fixed range of user IDs outside the range OpenShift allocates from. The purpose is that a home on a store that outlives one cluster still belongs to the berths' user on the next.
+* The namespace mounts only the `berths` folder of the store, and each pod mounts only the folders of its own person. All berths run under one user ID. What separates two people is therefore the mounts and the network policy, and not the ownership of the files.
+* Only porter reaches a berth. A berth reaches CUBE, the name service and public addresses. Every other private address is closed to it: other pods, the file store, the cluster's machines and the cloud's metadata service.
+* The person's CUBE token is passed to a command on its standard input and is held in memory. It is not written to any object the cluster stores.
+* The image of a berth is resolved to a digest at each deployment and is held on every worker.
+
+== What stands today
+
+The `mise` session reports the following. None of it was examined for this record.
+
+The work was merged into the `mise` repository on 2026-12-30 ({mise}/pull/1716[pull request 1716]) and published the same day. {mise}/issues/1098[Issue 1098] tracks it.
+
+*Shown on a local Kubernetes cluster made for the test.* A sign-in through porter reached a session in the person's own pod in 14 to 19 seconds, with a working terminal, under the restricted pod security standard. From inside the berth CUBE answered. The launcher, porter and the cluster's API did not. With the policy that followed the ruling on the internet, public hosts answered and private ones did not.
+
+*Shown later the same day, on the same local cluster.* Two people's berths are separate: neither sees the other's folder, and a connection from one to the other is refused. A person's files are still there after the pod is deleted and after the launcher restarts.
+
+*Accepted by OpenShift in a dry run.* A cluster at OpenShift 4.22 accepted the namespace with its fixed range of user IDs, the volume, and the job that makes the folders, in a dry run on the server. A dry run shows that the cluster accepts the objects. It does not show that a pod runs there.
+
+*Shown on OpenShift.* Berths were added to a running ChRIS on a cluster at OpenShift 4.22 on 2026-12-30. The launcher and the image came up on every machine. The deployment's own test user signed in at the public address and reached a session in a berth of its own in 7 seconds, with its folder on the real shared file store. The berth stopped at logout and its folder was kept.
+
+*Not shown on OpenShift.* A person's use of the terminal, two people at once, and the limits on the network checked from inside a berth. These were shown on the local cluster only.
+
+*How it is turned on.* Berths are on by default where the cluster has a shared file store. An operator can deploy a ChRIS without them, which keeps any folders already there, and can add them later to a ChRIS that is running.
+
+*Capacity.* Each berth reserves its memory, 2 GiB by default, and the cluster's scheduler decides whether there is room. A sign-in that finds no room tells the person so.
+
+== Not settled
+
+*The user ID.* Whether OpenShift accepts a namespace with a fixed range outside its own is untested, and it conflicts with decision 0009 as described above.
+
+*Separation that rests on mounts.* With one user ID for all berths, a mistake in a mount shows one person's files to another. Whether that is acceptable for patient-derived work has not been put to Rudolph.
+
+*What a berth with the internet means for data.* Nothing technical now stops a person from sending out of the cluster, through a berth, whatever that person can read in ChRIS. This is the open posture. It does not fit the sealed berth of the `mise` design for a developer's bastion, and on a Spoke it would not fit the first tenet, under which the provider controls what leaves. The ruling is "for now", and the question returns when tiers of berths are designed or a berth is placed beside patient data.
+
+*Berths on a Spoke's cluster.* The rulings name the Hub. Whether a sign-in at a Spoke gives a berth in the same way has not been said.

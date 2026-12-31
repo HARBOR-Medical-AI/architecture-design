@@ -13,6 +13,7 @@ Chapter status:: {status}
 Lead institution:: {institution}
 Technical lead:: {lead}
 Related schedule sections:: {rows}
+Supplements:: xref:{root}architecture/devenv/pf_build.adoc[pf_build, a plugin factory]; xref:{root}architecture/devenv/red-hat-survey.adoc[what Red Hat offers a developer today, a survey]
 
 == From an interactive session to a distributed run
 
@@ -28,4 +29,5 @@ Milestone M16 (6.4.1) calls for diagrams of the Hub and Spoke development enviro
 
 * Which service runs a submitted job, and which checks determine whether its results can leave the Spoke?
 * How should the xref:{root}architecture/execution/README.adoc[run record] capture commands or code from an interactive session?
-* Which vendor tools support editing in one cluster and running at remote sites? An initial survey identified a gap here. The comparison for M16 needs to identify the products tested and the remaining work for the team.
+* Which vendor tools support editing in one cluster and running at remote sites? An initial survey identified a gap here. The comparison for M16 needs to identify the products tested and the remaining work for the team. xref:{root}architecture/devenv/red-hat-survey.adoc[The survey of Red Hat's offerings] is a first draft from public pages; no product in it has been tested.
+* How does a developer get a program that the shared image of a berth lacks, and how strong is the wall around a berth? xref:{root}decisions/0025-berth-software-and-tiers.adoc[Record 0025] sets out tiers of berths and a recipe for each person, and is open.

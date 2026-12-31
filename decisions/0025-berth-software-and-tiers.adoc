@@ -1,0 +1,86 @@
+= 0025: How does a person get software their berth lacks, and how strong is the wall around a berth?
+ifndef::root[:root: ../]
+:status: open
+:opened: 2026-12-30
+
+Status: *{status}* since {opened}
+
+== Question
+
+A berth on a cluster is made from one image that everyone shares (xref:{root}decisions/0024-berth-per-sign-in.adoc[decision 0024]). A person in it is not root and cannot install a system package. What should a person do when the image lacks a program they need? The answers on offer differ in how much a person can change, and in how strong the wall is between one berth and everything else on its machine. This record sets them side by side. Nothing in it is decided, and nothing in it is built beyond what the first section describes.
+
+The question came from use. On 2026-12-30 Rudolph Pienaar signed in to a berth on an OpenShift cluster, had a working terminal, and found `ping`, `sudo` and `apt` missing. The `mise` session that builds berths discussed the choices with him and relayed the discussion for this record, with his request that it be kept as part of the work on the developer environment. The session reports that he called the idea of recipes, described below, interesting. It reports no ruling.
+
+== What a berth allows today
+
+* One image, the same for everyone. What belongs to a person is the running berth and a private home folder that persists.
+* The person is not root, and the system's disk is read-only. A system package cannot be installed.
+* What installs into the home works and persists: a Python package installed for the user, a virtual environment, a cloned repository.
+* A berth reaches the internet, "for now". Private addresses are closed to it (decision 0024).
+
+== Why the choice matters
+
+*A person cannot work without their tools.* A berth is where a developer tries code beside the data. If a needed program is missing and cannot be added, the work goes elsewhere, and elsewhere is where the data is not.
+
+*Root inside a berth is not confined to that berth.* Rudolph asked whether `sudo` could harm only the berth of the person who used it, since each person has their own. The answer relayed is that this holds only while the wall of the container holds. A berth shares the kernel of its machine with the other berths there, and possibly with parts of ChRIS. Root inside a container makes a fault in the kernel easier to use, and whoever gets out holds the machine: other people's berths, their folders, their sessions, and the secrets kept there.
+
+*The person need not be the one who misuses it.* A harmful package, or a stolen password, gets the same root.
+
+*Root is not the largest risk to data.* Root does not change what a person can read in ChRIS, nor that a berth with the internet can send it out. For patient data the second of these is the larger risk, with root or without. The limits on the network are enforced outside the berth, so root inside it does not lift them.
+
+== Options
+
+The first three are tiers: the same berth behind a stronger or a weaker wall. The fourth is a different answer to the same need.
+
+[cols="2,3,3",options="header"]
+|===
+| Option | What the person gains | What it costs or risks
+
+| *Standard.* No root, a locked container. This is what is built.
+| Everything that installs into the home.
+| No system packages. A person who needs one is stuck.
+
+| *Root inside.* The person is root in the berth, and that root is an unprivileged user on the machine.
+| System packages install as on any machine.
+| The wall is the kernel's mapping of users. The `mise` session expects, from general knowledge and without a test, that this mapping does not work with a network file store such as the one that holds people's homes. What is installed is gone at the next start, because only the home is kept.
+
+| *A virtual machine for the berth.* The berth has a kernel of its own.
+| Root, behind the strongest wall of the three.
+| It costs more and starts more slowly. What is installed is likewise gone at the next start.
+
+| *A recipe.* The person keeps a list of the packages they want. The cluster builds an image for that person, the shared image with the list added, and their next berth starts from it.
+| System packages that are there at every start, with no root in the berth.
+| A wait, a restart, and a service that builds images. The questions below are mostly about this option.
+|===
+
+=== The recipe in more detail
+
+The idea began as Rudolph's: a command in the shell by which a person "merges" a berth they have set up, so that the next one starts the same way. The discussion turned it from saving the berth to saving the recipe.
+
+*Why a recipe and not a snapshot.* A snapshot of a running berth freezes it on an old base image, can capture a token or a patient's file that happened to be in it, and cannot be read by anyone who wants to know what it holds. A list of packages can be read, reviewed, and built again on a newer base.
+
+*Where root is used.* Only in the build. A package runs its own scripts when it installs, so the build has to be isolated in its own right.
+
+*A person's list and the shared list are different acts.* Adding to one's own list changes one's own berth. Offering a list for the shared image changes everyone's berth, and would have a reviewer.
+
+*The link to a HARBOR app.* A HARBOR app is an image and a program. A recipe is most of that image. A person whose code works in a berth built from a recipe is a short and repeatable step from an app that runs the same way.
+
+*The effect on the tiers.* If recipes meet most requests for a package, few people need root inside a berth, and the weaker walls are needed rarely or not at all.
+
+No command for this exists. Any command named in the discussion was an illustration.
+
+== Not settled
+
+*The wait.* Building an image and starting a new berth takes far longer than installing a package in place, and a restart ends whatever was running.
+
+*Upkeep.* A new shared image means building every person's image again. A build that fails still has to leave the person a berth to sign in to, perhaps the last one that built.
+
+*What builds the images, and where they are kept.* Neither is chosen.
+
+*Whether it is too early.* Real use should show what is missing. A fuller shared image may cover nearly all of it, and then none of the options beyond the first is needed yet.
+
+*Who gets which tier.* And whether a tier also decides if a berth reaches the internet. Rudolph expects tiers of berths (decision 0024); what a tier governs has not been said.
+
+*The claim about root inside and network file stores.* It is untested. If it holds, the second option needs homes kept some other way, or is not available on a cluster as built.
+
+*How this sits with the boundary of a Trusted Domain.* Each option was discussed for a berth that reaches the internet. Beside patient data the network is closed, and a build that fetches packages from outside needs a path that a berth does not have.
