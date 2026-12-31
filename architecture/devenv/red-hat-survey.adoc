@@ -1,0 +1,326 @@
+[[devenv-red-hat-survey]]
+= What Red Hat offers a developer today: a survey
+ifndef::root[:root: ../../]
+:status: First draft. A reading of public pages; nothing installed, nothing reviewed by Red Hat
+:institution: Boston Children's Hospital (BCH)
+:lead: unassigned
+:rows: 6.4
+:mise: https://github.com/HARBOR-Medical-AI/mise/blob/0e2880cb11717123d89dfea4b3b3941175fe6d7f
+
+The month-three developer architecture owes a survey of the developer environments that Red Hat offers, and a decision on which to use. This page is the survey. It makes no decision. Whether a developer's container in a Trusted Domain is a berth, a Red Hat workspace, or both, has not been chosen.
+
+[horizontal]
+Status:: {status}
+Lead institution:: {institution}
+Technical lead:: {lead}
+Related schedule sections:: {rows}
+Parent chapter:: xref:{root}architecture/devenv/README.adoc[Developer environment]
+
+== How far to trust this page
+
+The survey was read on 2026-12-30 from public pages. Four limits apply to all of it.
+
+* *No product was installed or tried.* Every statement is what a page says, not what a cluster did.
+* *Red Hat's documentation site refused every request.* Each fetch of `docs.redhat.com` returned an error. What that site says is known here only from the summaries a search engine shows. Where an upstream project documents the same thing, the upstream page was read instead: Eclipse Che for Dev Spaces, Open Cluster Management for Advanced Cluster Management, and the public source of Red Hat's own documentation where it is on GitHub.
+* *Quotations passed through a tool that summarises pages.* They are given as the tool returned them and were not compared with the page character by character. Check a quotation against its page before relying on its wording.
+* *Red Hat has not reviewed any of it.* The products change, and the survey has a date.
+
+Each source in the list at the end carries one of two marks. *Read* means the page was fetched and read. *Summary* means only a search engine's summary of it was seen. A statement that rests on a summary says so.
+
+== The need the products are measured against
+
+A developer works at the Hub. They have found a cohort that is spread across several Spokes, and they are writing code for it. The code has to run at each Spoke that holds part of the cohort, against the data that Spoke holds, and only what each Spoke permits may come back (xref:{root}TENETS.adoc[tenets 1 and 9]). Working inside each Spoke in turn is not the design and does not scale.
+
+So each product is asked five things. What does it give a developer? What has to be installed on a cluster to run it? Does it work across clusters, or within one? What does it do about data leaving the cluster? What can come back to the place the developer is?
+
+== The suite, part by part
+
+=== What is in Red Hat Advanced Developer Suite
+
+Red Hat's own pages do not agree on the contents.
+
+[cols="3,2,2,2,2",options="header"]
+|===
+| Source | Developer Hub | Trusted Artifact Signer | Trusted Profile Analyzer | Anything more
+
+| Product page <<rhads-product>>
+| yes | yes | yes
+| no
+
+| Components page <<rhads-components>>
+| yes | yes | yes
+| assistants for developers; a "trusted software factory (reference architecture)"; "Lightwell integration"
+
+| Datasheet of June 2026 <<rhads-datasheet>>
+| yes | yes | yes
+| a "trusted software factory (exclusive suite feature)", based on Konflux
+
+| Overview article of May 2025 <<rhads-overview>>
+| yes | yes | yes
+| no
+
+| Press release <<rhads-press>>
+| yes | yes | yes
+| no
+|===
+
+All five agree on three products. The two newer pages add a "trusted software factory" and describe it differently, one as a reference architecture and one as a feature built on Konflux. What "Lightwell integration" is was not found.
+
+*OpenShift Dev Spaces is not in the suite.* The product page lists Dev Spaces and the extensions for desktop editors under other Red Hat offerings: "These complementary offerings further extend the value of Red Hat Advanced Developer Suite." <<rhads-product>> The overview article likewise describes Dev Spaces as complementary. An earlier summary in this project placed Dev Spaces inside the suite; the pages read here do not.
+
+*The supply-chain part has a second name.* The documentation calls it "Red Hat Advanced Developer Suite - software supply chain", says it was "previously known as Red Hat Trusted Application Pipeline", and says it joined the suite at version 1.6 <<rhads-ssc>>. This rests on a summary. Whether it is the same thing as the "trusted software factory" of the product pages was not found.
+
+=== Each part against the need
+
+[cols="2,3,3,2,2",options="header"]
+|===
+| Part | What it gives a developer | What it needs installed | Across clusters | Data leaving the cluster
+
+| *Developer Hub.* A portal built on Backstage.
+| Templates that "handle linear workflows for project creation, infrastructure provisioning, and deployment"; a catalogue of software and documentation; plugins <<rhdh>>.
+| An operator or a Helm chart, with a PostgreSQL database (summary) <<rhdh-airgap>>. Which identity provider it needs was not found.
+| "The portal gets deployed in a single environment, while applications run anywhere." <<rhdh>> The upstream Kubernetes plugin reads a list of clusters with read-only rights <<backstage-k8s>>. Whether it runs anything on another cluster was not found.
+| It installs on a cluster with no outside connection, from mirrored images (summary) <<rhdh-airgap>>. No control over what leaves was found.
+
+| *Trusted Artifact Signer.* Built on Sigstore.
+| Signing and verifying of what is built, tied to the signer's identity <<tas>>.
+| An operator that deploys several services, and an identity provider that is not installed for you: "You will need an OIDC provider" <<tas-operator>>.
+| Not found.
+| Verifying a signature with no outside connection is documented (summary) <<tas-offline>>. An install with no outside connection was not found.
+
+| *Trusted Profile Analyzer.*
+| A store of what each image contains, checked against known vulnerabilities; also offered as a hosted service <<tpa>>.
+| An operator or a Helm chart; a PostgreSQL database; object storage; an identity provider; an ingress with trusted certificates (summary) <<tpa-deploy>>.
+| Not found.
+| Not found. Whether it must reach outside for its vulnerability feeds was not found.
+
+| *Software supply chain.* The installer of the suite's pipeline.
+| A pipeline that builds, signs and checks an image.
+| An installer run with full rights on the cluster. It deploys OpenShift GitOps, OpenShift Pipelines, Advanced Cluster Security and the two products above (summary) <<rhads-ssc-install>>.
+| Not found.
+| Not found.
+|===
+
+*What the suite is for.* Read against the need, the suite is about trust in what has been built: who built an image, from which source, whether it is signed, and what is inside it. That suits a finished HARBOR app that a Spoke is asked to accept. Nothing found in the suite runs a developer's code on another cluster.
+
+== Which product supplies the editor
+
+Dev Spaces does, and it is outside the suite.
+
+*What it is.* Dev Spaces is Red Hat's build of Eclipse Che. "User workspaces are web IDEs running in containers." <<che-workspaces>> A file in the repository describes the tools and the runtime, and the source is kept on a persistent volume.
+
+*What is installed.* Two operators. Each workspace is an object on the cluster from which the operator makes a pod, its secrets and its routes <<che-dwo>>. By default one volume holds all of a person's workspaces <<che-storage>>.
+
+*The editors.* The default is the open-source build of Visual Studio Code, in the browser. A JetBrains editor is available through that vendor's gateway <<che-ides>>. A desktop Visual Studio Code connects upstream "over Remote Tunnels", which asks for a Microsoft or GitHub sign-in <<che-vscode>>. Dev Spaces also documents a desktop editor over SSH and a JetBrains plugin that uses a local sign-in to the cluster and a forwarded port (summary) <<ds-toolbox>>.
+
+*Who the developer is.* "Only authenticated OpenShift users can access" it, and by default every user of the cluster can. "Each developer gets a dedicated" namespace, and the roles "grant developers permissions only within their own namespace." <<che-security>> The developer's token for the cluster is placed in the workspace's containers <<che-token>>.
+
+*Across clusters.* "By design, Eclipse Che is not multi-cluster aware." "You can only have one instance per cluster." <<che-scale>> Red Hat's page for Dev Spaces 3.32 is reported to say the same (summary) <<ds-multi>>. A redirector exists. It "automatically redirects users to the correct Eclipse Che instance on the appropriate cluster based on their OpenShift Container Platform group membership" <<che-scale>>. Its own description is of a redirect in the browser from a table of groups and addresses <<ds-redirector>>. Nothing found says that it moves a workspace, code or data, or that it joins identities. Each cluster still runs an instance of its own.
+
+*The network.* "By default, every pod can communicate with every other pod and service on the cluster." <<che-security>> Network policies for workspaces exist and "both features are disabled by default"; the default for a workspace "allows all egress traffic". An operator can set an empty list, after which "all egress traffic from the workspace Pods is denied." <<che-netpol>> The cluster's proxy is passed to workspaces <<che-proxy>>. An install with no outside connection is documented, from mirrored images <<che-airgap>>. The places a workspace may be started from can be limited to a list of addresses <<che-allowed>>.
+
+*What a developer can do inside.* Workspace pods "run as non-root with dropped capabilities". Building a container inside a workspace uses a wider security rule that adds two capabilities and allows a process to raise its privilege, and an operator can turn that off <<che-security>>. Running a container inside a workspace uses user namespaces and is "available on OpenShift 4.20 and later" <<che-run>>.
+
+Whether Red Hat names Dev Spaces as the suite's editor has not been confirmed by Red Hat. Its own pages place Dev Spaces beside the suite.
+
+== The other places to work on OpenShift
+
+[cols="2,3,3,2,2",options="header"]
+|===
+| Option | What it gives a developer | What it needs installed | Across clusters | Data leaving the cluster
+
+| *Web terminal.*
+| A terminal in the cluster's web console, signed in as the user, holding the tools for operating a cluster <<webterm>>. It stops after fifteen minutes of no use by default <<webterm-article>>.
+| One operator, installed by an administrator, which brings in the same workspace operator that Dev Spaces uses <<webterm-install>>.
+| It belongs to the cluster whose console the user is in. No statement about other clusters was found.
+| Not found.
+
+| *OpenShift AI workbench.*
+| A notebook or an editor in the browser, running in a container on the cluster (summary) <<rhoai-workbench>>.
+| The OpenShift AI operator <<rhoai>>.
+| Not found, either way.
+| A workbench is given connections to named stores of data (summary) <<rhoai-conn>>. An install with no outside connection is documented, and its object storage must be inside the same closed network (summary) <<rhoai-airgap>>.
+
+| *Extensions for desktop editors.*
+| From an editor on the developer's own machine: create, deploy and debug an application on a cluster <<vscode-ext>>.
+| Nothing on the cluster.
+| It works against whichever cluster the user signs in to. Nothing more was found.
+| The source is on the developer's machine. This is from general knowledge and was not confirmed.
+|===
+
+A web terminal is a tool for operating a cluster. It is not a place to develop against data. A workbench is the nearest of the three to a berth: one person's container beside data, on one cluster.
+
+== What Red Hat offers for running work on many clusters
+
+The ticket asks, for each option, whether it works across clusters. None of the places to write code does. This section therefore covers the products whose purpose is many clusters, because they are where an answer would have to come from.
+
+=== Advanced Cluster Management
+
+*What it does.* A hub writes a description of work into a space reserved for each managed cluster, and an agent on that cluster fetches it. "The hub cluster won't directly request against the real clusters." <<ocm-arch>> A managed cluster joins only when both sides agree, and either can withdraw.
+
+*What comes back.* Status, and nothing else. A rule names fields of a resource's status to return, and "currently supported types are Integer, String, Boolean and JsonRaw" <<ocm-work>>. The output of a job, its log and its files have no path to the hub. A request to see the status of a job run this way was met in 2022 by this feature <<acm-1055>>.
+
+*What authority the hub gets.* This is the point that matters most for sites that are separate institutions, and the sources do not fully agree.
+
+* Red Hat's tracker says that the agent which carries out the hub's work holds full administrative rights on each managed cluster. A request of 2023, now closed as done, reads: "Currently the work agent has the cluster-admin access to the managed cluster." <<acm-1292>>
+* That request added a way to run a piece of work as a named identity with fewer rights. Upstream documents it: a piece of work may name an executor, and the agent checks that the executor is allowed. "If the executor is absent, the work agent will keep using the mounted service account." <<ocm-work>>
+* A request opened in January 2026 and still open in December asks that the agent itself be given a limited role, chosen by the site <<acm-28982>>. So the limit exists for each piece of work, and the agent's own rights remain as they were.
+* Upstream documentation describes the agent's default role as `admin` and not `cluster-admin` <<ocm-work>>. The tracker says `cluster-admin`. Which holds for the product as shipped was not settled here.
+
+*Sending the same work to many clusters.* An object that does this from a placement rule exists upstream and "is an alpha feature" <<ocm-mwrs>>. Its standing in the product was not found.
+
+=== Federated learning on Advanced Cluster Management
+
+Two Red Hat articles of 2026 describe a controller that places a training client on chosen clusters and collects the results on the hub <<fl-blog>> <<fl-flower>>. Clients "only share model updates (not the raw data) back to a central server".
+
+The code is in a community repository whose own description is: "This repository hosts a collection of Open Cluster Management (OCM) addons for staging and testing purposes." <<addon-contrib>> Neither article states a level of support. On what was read, this is community code and not a feature of the product.
+
+It is the closest thing found to the need, for one kind of work: a finished training client, packaged as a container, returning model weights.
+
+=== OpenShift GitOps
+
+One instance can deploy to many clusters from a git repository, either by pushing from the hub or by having each cluster pull <<acm-gitops>>. What returns is whether each cluster is healthy and in step. The unit of change is a commit, not an edit.
+
+=== OpenShift Pipelines
+
+Pipelines build on one cluster. A mode for several clusters is documented as a technology preview: a run made on a hub is handed to one other cluster by the queueing system below (summary) <<pipelines-multi>>.
+
+=== Kueue, and its mode for several clusters
+
+Kueue queues jobs within a cluster. Its mode for several clusters is the opposite of the need. Upstream, by default, "the Workload is copied to all available worker clusters", and when one of them accepts it, "the manager deletes the Workloads from the other clusters." <<multikueue>> The job runs at one cluster, chosen for capacity. The need is a run at every cluster that holds data. The manager holds a credential for each worker cluster, with rights over jobs and pods <<multikueue-setup>>. No statement of Red Hat's support for this mode was found.
+
+An earlier survey in this project recorded this mode as unchecked. It is now checked upstream, and remains unchecked for Red Hat's build.
+
+=== OpenShift AI, distributed workloads
+
+Training "across multiple nodes in an OpenShift cluster" (summary) <<rhoai-distributed>>. Within one cluster.
+
+== Each option at a glance
+
+[cols="3,2,3,3",options="header"]
+|===
+| Option | Across clusters | What comes back to the developer | About data leaving
+
+| Developer Hub | reads many, deployed in one | a view of what runs where | nothing found
+| Trusted Artifact Signer | not found | a signature and its check | nothing found
+| Trusted Profile Analyzer | not found | a report on an image | nothing found
+| Dev Spaces | no, by design | everything, on its own cluster | open by default; can be closed by an operator
+| Web terminal | no | a terminal on its own cluster | nothing found
+| OpenShift AI workbench | not found | everything, on its own cluster | named connections to data
+| Advanced Cluster Management | yes | typed fields of status | no logs or files return
+| Federated learning controller | yes | model weights | raw data stays; community code
+| OpenShift GitOps | yes | health and whether in step | not applicable
+| OpenShift Pipelines | one other cluster, in preview | the run's status | nothing found
+| Kueue, several clusters | one cluster of several | the job's status | nothing found
+|===
+
+== Licences
+
+* *Dev Spaces comes with OpenShift.* "OpenShift Dev Spaces is included with a Red Hat OpenShift subscription." <<ds-product>> Red Hat's guide to subscriptions lists it as entitled with OpenShift Container Platform and with Platform Plus, and not with the two smaller editions <<sub-guide>>.
+* *The suite does not.* The same guide lists Developer Hub and Advanced Developer Suite among software that "need to be entitled separately" <<sub-guide>>.
+* *Platform Plus does not include the suite.* It includes Advanced Cluster Management, Advanced Cluster Security, Data Foundation and Quay <<platform-plus>>.
+* *The supply-chain installer needs more than the suite.* Its documentation is reported to say that the suite's subscription covers Developer Hub, the signer, the analyzer and one policy tool, and that the other products it deploys need Platform Plus (summary) <<rhads-ssc>>.
+
+Which of these the project's own licences cover was not looked at. That is a question about what was bought, and it is answered by the purchase and not by a page.
+
+== What only Red Hat can answer
+
+The ticket asks for Red Hat's confirmation in three places. These are the questions to put.
+
+. Which products make up Advanced Developer Suite today? What is the "trusted software factory", and is it the supply-chain installer?
+. Which product does Red Hat propose as the editor for a developer: Dev Spaces, or another?
+. Do the licences in hand cover the suite, Developer Hub and Dev Spaces?
+. Does the agent of Advanced Cluster Management hold full administrative rights on a managed cluster in the current release? Can a site give it a limited role?
+. Is the federated learning controller supported, in preview, or community code?
+. Is the mode of Kueue for several clusters supported in Red Hat's build, and can it be made to run a job at every cluster and not at one?
+. Is the object that sends one piece of work to many clusters supported in the product?
+. Is this survey accurate for the version of OpenShift the project runs?
+
+== What the survey finds
+
+*No product found here closes the developer's loop across clusters.* Red Hat offers a place to write code on one cluster, trust in what is built, and a hub that places declared work on many clusters and reads back status. An edit at the Hub that runs at every Spoke holding part of a cohort, with its output returned under each Spoke's rules, was not found in any of them.
+
+*Four things were not found together.*
+
+. The loop itself: edit, run at every Spoke, see the result, edit again. The federated learning route expects a finished container.
+. The cohort: knowing which Spokes hold it. The hub chooses clusters by properties of a cluster.
+. A check on what returns. The hub returns status fields; nothing decides whether a log line or an error may leave a site.
+. Each site's consent. The management hub assumes one administrator over all clusters, and its agent's rights on each are, at the least, wide.
+
+*This is a finding about Red Hat's products only.* Frameworks for federated learning used on their own, and platforms that send an analysis to sites and return aggregates, cover parts of the need. NVIDIA FLARE, Flower outside Red Hat's articles, and DataSHIELD were not examined. Until they are, the survey does not show that nothing does this.
+
+== Earlier surveys
+
+Two earlier readings exist in this project, and this page corrects each in places.
+
+* A survey of 2026-10-21 in the `mise` repository ({mise}/docs/redhat-fl.adoc[redhat-fl.adoc]). It reached the same finding. It does not cover the suite's parts.
+* A summary of 2026-12-30 by the `mise` session, written from the summaries of a search engine. It placed Dev Spaces inside the suite, which the pages read here do not. It recorded the request to limit the agent's authority as unconfirmed; one of the two requests is closed as done and the other is open. It recorded the mode of Kueue for several clusters as unchecked.
+
+== Not covered
+
+* What the image of a Red Hat workspace contains, and what a workspace reaches by default: which git hosts and which registries.
+* Whether a desktop editor that connects through a vendor's tunnel sends traffic through that vendor's service. This bears on data leaving a cluster and was not verified.
+* The default network policy of an OpenShift AI workbench, and how a person signs in to one.
+* A trial of any product.
+
+[bibliography]
+== Sources
+
+Read on 2026-12-30. *Read* means the page was fetched; *Summary* means only a search engine's summary was seen.
+
+* [[[rhads-product]]] Read. Red Hat, https://www.redhat.com/en/products/advanced-developer-suite[Advanced Developer Suite, product page]
+* [[[rhads-components]]] Read. Red Hat, https://www.redhat.com/en/products/advanced-developer-suite/components[Advanced Developer Suite, components]
+* [[[rhads-datasheet]]] Read. Red Hat, https://www.redhat.com/en/resources/advanced-developer-suite-datasheet[Advanced Developer Suite datasheet], June 2026
+* [[[rhads-overview]]] Read. Red Hat Developer, 2025-05-20, https://developers.redhat.com/articles/2025/05/20/what-red-hat-advanced-developer-suite-overview[What is Red Hat Advanced Developer Suite: an overview]
+* [[[rhads-press]]] Read. Red Hat, https://www.redhat.com/en/about/press-releases/red-hat-delivers-red-hat-advanced-developer-suite-accelerate-application-development[press release on Advanced Developer Suite]
+* [[[rhads-ssc]]] Summary. Red Hat, https://docs.redhat.com/en/documentation/red_hat_advanced_developer_suite_-_software_supply_chain/1.6/html/installing_red_hat_advanced_developer_suite_-_software_supply_chain/pr01[software supply chain 1.6, preface]
+* [[[rhads-ssc-install]]] Summary. Red Hat, https://docs.redhat.com/en/documentation/red_hat_advanced_developer_suite_-_software_supply_chain/1.8/html-single/installing_red_hat_advanced_developer_suite_-_software_supply_chain/index[software supply chain 1.8, installing]
+* [[[rhdh]]] Read. Red Hat Developer, https://developers.redhat.com/rhdh/overview[Developer Hub overview]
+* [[[rhdh-airgap]]] Summary. Red Hat, https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.8/html-single/installing_red_hat_developer_hub_in_an_air-gapped_environment/index[Developer Hub 1.8, installing in an air-gapped environment]
+* [[[backstage-k8s]]] Read. Backstage, https://backstage.io/docs/features/kubernetes/configuration[Kubernetes plugin configuration]. Upstream, not checked against Developer Hub.
+* [[[tas]]] Read. Red Hat Developer, https://developers.redhat.com/products/trusted-artifact-signer/overview[Trusted Artifact Signer overview]
+* [[[tas-operator]]] Read. https://github.com/securesign/secure-sign-operator/blob/main/README.md[secure-sign-operator README]
+* [[[tas-offline]]] Summary. Red Hat, https://docs.redhat.com/en/documentation/red_hat_trusted_artifact_signer/1/html/administration_guide/verifying-signed-artifacts-in-an-offline-environment_admin[Trusted Artifact Signer, verifying in an offline environment]
+* [[[tpa]]] Read. Red Hat Developer, https://developers.redhat.com/products/trusted-profile-analyzer/overview[Trusted Profile Analyzer overview]
+* [[[tpa-deploy]]] Summary. Red Hat, https://docs.redhat.com/en/documentation/red_hat_trusted_profile_analyzer/2/html-single/deployment_guide/index[Trusted Profile Analyzer 2, deployment guide]
+* [[[che-workspaces]]] Read. Eclipse Che, https://eclipse.dev/che/docs/stable/discover/user-workspaces/[user workspaces]
+* [[[che-dwo]]] Read. Eclipse Che, https://eclipse.dev/che/docs/stable/discover/devworkspace-operator/[DevWorkspace operator]
+* [[[che-storage]]] Read. Eclipse Che, https://eclipse.dev/che/docs/stable/administration-guide/configuring-the-storage-strategy/[configuring the storage strategy]
+* [[[che-ides]]] Read. Eclipse Che, https://eclipse.dev/che/docs/stable/develop/ides-in-workspaces/[IDEs in workspaces]
+* [[[che-vscode]]] Read. Eclipse Che, https://eclipse.dev/che/docs/stable/develop/connect-visual-studio-code-to-che-workspace/[connecting Visual Studio Code to a workspace]
+* [[[ds-toolbox]]] Summary. Red Hat, https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.31/develop-proc_connecting_jetbrains_toolbox_to_devspaces[Dev Spaces 3.31, connecting JetBrains Toolbox]
+* [[[che-security]]] Read. Eclipse Che, https://eclipse.dev/che/docs/stable/secure/security-best-practices/[security best practices]
+* [[[che-token]]] Read. Eclipse Che, https://eclipse.dev/che/docs/stable/integrate/automatic-token-injection/[automatic token injection]
+* [[[che-scale]]] Read. Eclipse Che, https://eclipse.dev/che/docs/stable/install/running-at-scale/[running at scale]
+* [[[ds-multi]]] Summary. Red Hat, https://docs.redhat.com/en/documentation/red_hat_openshift_dev_spaces/3.32/plan-con_multi_cluster_deployments[Dev Spaces 3.32, multi-cluster deployments]
+* [[[ds-redirector]]] Read. https://github.com/redhat-developer/devspaces-multicluster-redirector[devspaces-multicluster-redirector], and Red Hat Developer, 2026-01-23, https://developers.redhat.com/articles/2026/01/23/enterprise-multi-cluster-scalability-openshift-dev-spaces[Enterprise multi-cluster scalability for OpenShift Dev Spaces]
+* [[[che-netpol]]] Read. Eclipse Che, https://eclipse.dev/che/docs/stable/administration-guide/configuring-network-policies/[configuring network policies]
+* [[[che-proxy]]] Read. Eclipse Che, https://eclipse.dev/che/docs/stable/administration-guide/configuring-proxy/[configuring a proxy]
+* [[[che-airgap]]] Read. Eclipse Che, https://eclipse.dev/che/docs/stable/install/proc_installing-che-in-a-restricted-environment/[installing in a restricted environment]
+* [[[che-allowed]]] Read. Eclipse Che, https://eclipse.dev/che/docs/stable/administration-guide/configuring-allowed-urls-for-cloud-development-environments/[configuring allowed addresses]
+* [[[che-run]]] Read. Eclipse Che, https://eclipse.dev/che/docs/stable/administration-guide/enabling-container-run-capabilities/[enabling container run capabilities]
+* [[[ds-product]]] Read. Red Hat Developer, https://developers.redhat.com/products/openshift-dev-spaces/overview[OpenShift Dev Spaces overview]
+* [[[webterm]]] Read. https://github.com/redhat-developer/web-terminal-operator[web-terminal-operator]
+* [[[webterm-install]]] Read. OpenShift documentation source, https://github.com/openshift/openshift-docs/blob/main/web_console/web_terminal/installing-web-terminal.adoc[installing the web terminal]
+* [[[webterm-article]]] Read. Red Hat Developer, 2024-09-02, https://developers.redhat.com/articles/2024/09/02/explore-full-capabilities-web-terminal-operator[Explore the full capabilities of the Web Terminal Operator]
+* [[[rhoai]]] Read. Red Hat Developer, https://developers.redhat.com/products/red-hat-openshift-ai/overview[OpenShift AI overview]
+* [[[rhoai-workbench]]] Summary. Red Hat, https://docs.redhat.com/en/documentation/red_hat_openshift_ai/3.6/develop-create_a_workbench[OpenShift AI 3.6, creating a workbench]
+* [[[rhoai-conn]]] Summary. Red Hat, https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.4/html/managing_resources/managing-connection-types[OpenShift AI 3.4, managing connection types]
+* [[[rhoai-airgap]]] Summary. Red Hat, https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/installing_and_uninstalling_openshift_ai_self-managed_in_a_disconnected_environment/deploying-openshift-ai-in-a-disconnected-environment_install[OpenShift AI 3.5, deploying in a disconnected environment]
+* [[[rhoai-distributed]]] Summary. Red Hat, https://docs.redhat.com/en/documentation/red_hat_openshift_ai_self-managed/3.5/html/working_with_distributed_workloads/overview-of-distributed-workloads_distributed-workloads[OpenShift AI 3.5, distributed workloads]
+* [[[vscode-ext]]] Read. https://github.com/redhat-developer/vscode-openshift-tools[OpenShift Toolkit for Visual Studio Code]
+* [[[ocm-arch]]] Read. Open Cluster Management, https://open-cluster-management.io/docs/concepts/architecture/[architecture]
+* [[[ocm-work]]] Read. Open Cluster Management, https://open-cluster-management.io/docs/concepts/work-distribution/manifestwork/[ManifestWork]
+* [[[ocm-mwrs]]] Read. Open Cluster Management, https://open-cluster-management.io/docs/concepts/work-distribution/manifestworkreplicaset/[ManifestWorkReplicaSet]
+* [[[acm-1055]]] Read. Red Hat tracker, https://issues.redhat.com/browse/ACM-1055[ACM-1055]: closed as done, Advanced Cluster Management 2.5, 2022
+* [[[acm-1292]]] Read. Red Hat tracker, https://issues.redhat.com/browse/ACM-1292[ACM-1292]: closed as done, 2023
+* [[[acm-28982]]] Read. Red Hat tracker, https://issues.redhat.com/browse/ACM-28982[ACM-28982]: opened 2026-01-23, open and unresolved when read
+* [[[fl-blog]]] Read. Red Hat, https://www.redhat.com/en/blog/empowering-federated-learning-multicluster-management[Empowering federated learning with multicluster management]
+* [[[fl-flower]]] Read. Red Hat, https://www.redhat.com/en/blog/scaling-enterprise-federated-ai-with-flower-and-open-cluster-management[Scaling enterprise federated AI with Flower and Open Cluster Management]
+* [[[addon-contrib]]] Read. https://github.com/open-cluster-management-io/addon-contrib[open-cluster-management-io/addon-contrib]
+* [[[acm-gitops]]] Read. Red Hat documentation source, https://github.com/stolostron/rhacm-docs/blob/2.16_stage/gitops/gitops_push_pull.adoc[Advanced Cluster Management 2.16, GitOps push and pull]
+* [[[pipelines-multi]]] Summary. Red Hat, https://docs.redhat.com/en/documentation/red_hat_openshift_pipelines/1.25/develop-con_configuring_multicluster_support[OpenShift Pipelines 1.25, configuring multicluster support]
+* [[[multikueue]]] Read. Kueue, https://kueue.sigs.k8s.io/docs/concepts/multikueue/[MultiKueue]
+* [[[multikueue-setup]]] Read. Kueue, https://kueue.sigs.k8s.io/docs/tasks/manage/setup_multikueue/[setting up MultiKueue]
+* [[[sub-guide]]] Read. Red Hat, https://www.redhat.com/en/resources/self-managed-openshift-subscription-guide[self-managed OpenShift subscription guide]
+* [[[platform-plus]]] Read. Red Hat, https://www.redhat.com/en/technologies/cloud-computing/openshift/platform-plus[OpenShift Platform Plus]
