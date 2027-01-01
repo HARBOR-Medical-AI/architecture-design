@@ -90,3 +90,7 @@ Rudolph set the following aside. They are recorded as open and are not decided. 
 *The option that carries the name.* A ChRIS on a virtual machine takes its public name through `--host` and one on a cluster through `--cube-host`. The `mise` session had planned one name for both and dropped that plan: under the ruling above the option will name porter's address and not the server's.
 
 *Removal.* A teardown removes a DNS record that `stratus` wrote (pull request 1661 in the `mise` repository, merged). A record at an outside registrar is named for the operator to remove.
+
+== Run since
+
+The section "What is not verified" says that no public name has been set on a real cluster. One now has. A dated record in the `stratus` design link:https://github.com/HARBOR-Medical-AI/ChRIS-mise/blob/38af98dc034d364304e29406843e500a28c80fba/docs/stratus.adoc#cluster-runs[("What has run on a cluster on a real cloud")] says that on 2027-01-01 the sign-in page of a ChRIS on a cluster was moved to a chosen public name with a certificate from Let's Encrypt, and that a test of 10 steps then passed. The `mise` session reported the same day that this is porter's name, as this decision rules, and that the ChRIS server still has a public route of its own, which this decision rules out. The ruling is therefore carried out in half. The record does not show `stratus` writing a DNS record at an outside registrar for a cluster. The decision is unchanged.
