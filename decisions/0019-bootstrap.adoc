@@ -77,3 +77,7 @@ The `mise` session reported the state of the code at commit `61c6e9eb` of 2026-1
 *Where the record of a local ChRIS is kept.* On a cloud the tenancy holds the record of what was built, so any session can read it and recovery has something to read. The local machine and a host on the metal have no tenancy. A record kept on the host's own disk is lost with the disk.
 
 *Two places to act from.* Once a first ChRIS stands, an operator can act from the `chell` that made it and from that ChRIS. Decision 0023 says which sign-in each uses. It does not say which of them an operator is expected to use from then on.
+
+== Raised since
+
+On 2027-01-01 Rudolph Pienaar told the session that builds the `mise` stack, which relayed his words for this record: "miniChRIS is back in business ... this does not remove the chris deploy local and ChRIS-tug plans, just more ways." This record calls the repository it describes the successor to miniChRIS-docker. Read that word as naming where the idea came from. It does not mean that miniChRIS-docker is retired: by his statement it remains one way to run a ChRIS on a single machine, beside the ways this record and xref:{root}decisions/0013-local-machine-first.adoc[decision 0013] describe. How the ways relate, and whether miniChRIS-docker still becomes a wrapper over the local path as decision 0013 says, he has not said.

@@ -36,3 +36,13 @@ The consequences are these.
 * A person who has lost a password is helped by an administrator, who runs `chris passwd <user>`. There is no self-service recovery.
 * The Orthanc web interface, with its Explorer 2 and OHIF viewers, is reached only through a new route in porter. The route passes requests to Orthanc for a signed-in person who belongs to a named CUBE group. This route does not exist yet.
 * A site that needs an identity provider of its own takes a variant profile, as xref:{root}decisions/0006-chris-profiles.adoc[decision 0006] provides.
+
+== Raised since, and not ruled on
+
+On 2027-01-01 Rudolph Pienaar spoke of accounts to the session that builds the `mise` stack, which relayed his words for this record. He said: "I feel adding 2FA to porter is on track for HARBOR work, too -- we could have self-created accounts on the public ChRIS and see how things develop in the wild." The decision above is unchanged. Three questions follow from what he said, and each waits for his ruling.
+
+*A second factor at sign-in.* He named it a direction for HARBOR. Nothing in this decision speaks against it, because porter stays the one door and CUBE stays the owner of accounts. No design exists for it.
+
+*Accounts that a person creates for themselves.* He spoke of these for the public ChRIS, as a trial. He did not say that a site's accounts stop being made by an operator, so the first consequence above stands for sites.
+
+*Recovery of a lost password through porter.* This reached the `mise` session second hand, from another session, and not from him. The second consequence above says there is no self-service recovery. That stands until he says otherwise.
