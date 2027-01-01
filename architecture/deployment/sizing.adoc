@@ -3,6 +3,7 @@ ifndef::root[:root: ../../]
 :status: Planning draft
 :measured: 2026-12-13
 :mise: https://github.com/HARBOR-Medical-AI/mise/blob/adb6c41af9bc0310bc036824516dfbbd4f40e983
+:runs: https://github.com/HARBOR-Medical-AI/ChRIS-mise/blob/38af98dc034d364304e29406843e500a28c80fba/docs/stratus.adoc#cluster-runs
 :charts: https://github.com/FNNDSC/charts/blob/2ec2fad1d5ac55210f4fd8bd1b98a8d5084eeccc/charts/chris
 :osdocs: https://github.com/openshift/openshift-docs/blob/c8a06ed9a22963950560869e5aaa9cec5c5d48fb
 :ref-chart: ({charts}/values.yaml[ChRIS chart 1.1.0])
@@ -183,7 +184,7 @@ The file store is billed by what it holds and is left out, as is the Red Hat sub
 
 == What is not known
 
-* No size has been built on a real cloud. The sizes, the joining of workers and the file store are tested against a stand-in for the cloud.
+* One size has been built on a real cloud: the basic size, on 2026-12-27 and 2026-12-28, in more than one attempt link:{runs}[(stratus design, "What has run on a cluster on a real cloud")]. The compact and standard sizes are tested against a stand-in for the cloud. Nothing was measured on the cluster that was built, so the items below stand.
 * What a node keeps for itself, and therefore how many analyses a size truly runs, has not been measured.
 * What the services that receive medical images add has not been measured.
 * An analysis states its own requests through its plugin. The figure of 16 GiB for an analysis of the class of FreeSurfer is Rudolph Pienaar's and has no cited source.

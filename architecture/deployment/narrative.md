@@ -38,7 +38,7 @@ Trusted Domain: what a deployment produces, in three layers an institution contr
 
 ### Results
 
-9. Oracle Cloud first. A cluster built live on 2026-10-23, from applying infrastructure to installed in 51 minutes, with ten of ten verification checks passing; the ChRIS steps built the same day. How the driver meets Oracle Cloud: the SDK for reads and writes, Resource Manager to run `terraform`, an API-key profile for identity. What has been decided and tested since, and not yet run on a real cloud, is said in one paragraph and listed in `status.adoc`. Sources: `miseStratus` (D14, "Order of work"), `ociResourceManager`.
+9. Oracle Cloud first. A cluster built live on 2026-10-23, from applying infrastructure to installed in 51 minutes, with ten of ten verification checks passing; the ChRIS steps built the same day. How the driver meets Oracle Cloud: the SDK for reads and writes, Resource Manager to run `terraform`, an API-key profile for identity. What has been decided and tested since is said in one paragraph and listed in `status.adoc`; that paragraph also reports the cluster of the basic size built on 2026-12-27 and 28 with ChRIS on it, in more than one attempt. Sources: `miseStratus` (D14, "Order of work"), `ociResourceManager`.
 
 10. The layering holds. The same ChRIS layer on a second foundation, a virtual machine, and on a third, a host on the metal. The measure is the number of lines changed in the ChRIS layer for each new foundation, with a target of zero. Each foundation is reported as run or as planned, never blended. Sources: `miseStratus` (D16, D18), the run records themselves.
 
@@ -50,7 +50,7 @@ Trusted Domain: what a deployment produces, in three layers an institution contr
 
 13. State. Where the record of a build lives, how drift between the record and the tenancy is counted, and what teardown removes and leaves: what is kept on purpose, what is left by accident, and when a Trusted Domain is retired. Sources: `miseStratus` (D6, D15), decisions 0017 and 0021.
 
-14. Limits. One cloud driver, one region, one tenancy. No cluster of the present sizes has been built on a real cloud. The claim of shielding the deployer from each cloud is tested only when a second cloud driver exists; the chapter says what that test would be and does not claim its result.
+14. Limits. One cloud driver, one region, one tenancy. One cluster of the present sizes, the basic size, has been built on a real cloud, not in one clean run; the other two sizes have not. The claim of shielding the deployer from each cloud is tested only when a second cloud driver exists; the chapter says what that test would be and does not claim its result.
 
 ### Conclusion
 

@@ -56,3 +56,7 @@ The mechanism is section D19 of {mise}/docs/stratus.adoc[stratus.adoc].
 *The name of the compute service.* The digest notes that `pman` was merged into `pfcon` in 2025-09 and should no longer be described as current. When this record was written, on 2026-12-13, the deployment chapter counted "two compute services" from version 1.0.8 of the chart, and the `stratus` document at the pinned commit still named `pman` in D19. The chapter has since moved to version 1.1.0 of the chart, which has one compute service.
 
 *How the contract checks it.* `stratus` makes the storage on a cluster it builds. How the ChRIS layer learns that a cluster it did not build offers such storage, and what it says when the cluster does not, is not designed.
+
+== Run since
+
+The section "What is not verified" says that no file store has been built on a real cloud. One now has. A dated record in the `stratus` design link:https://github.com/HARBOR-Medical-AI/ChRIS-mise/blob/38af98dc034d364304e29406843e500a28c80fba/docs/stratus.adoc#cluster-runs[("What has run on a cluster on a real cloud")] says that the store was made in the build of a cluster on 2026-12-27, and that the ChRIS deployed there on 2026-12-28 keeps its files on it. Keeping the store through a teardown, which is half of what this decision rules, has not run on a real cloud. The decision is unchanged.
