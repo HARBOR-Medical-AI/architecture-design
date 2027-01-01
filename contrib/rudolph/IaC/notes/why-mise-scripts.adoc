@@ -5,7 +5,7 @@ _The main reason below is Rudolph Pienaar's; Claude Code wrote the text and chec
 
 An engineer who runs OpenShift will look at a `.mise` file and ask why HARBOR invented a scripting language, when Terraform, Helm, Ansible and bash exist. This note answers that, and says where the engineer has a point.
 
-A `.mise` script is a list of commands in a file, one a line, with named settings at the top. It has no loops and no conditionals. Two complete examples, one that builds a Trusted Domain on OpenShift and one on a virtual machine, are in the mise repository with a table of what each line does and what it calls: https://github.com/HARBOR-Medical-AI/ChRIS-mise/blob/a28025bcc4924599869ee02dd57501ca2b99c5d3/docs/domain-scripts.adoc[A Trusted Domain as a script].
+A `.mise` script is a list of commands in a file, one a line, with named settings at the top. It has no loops and no conditionals. Two complete examples, one that builds a Trusted Domain on OpenShift and one on a virtual machine, are in the mise repository with a table of what each line does and what it calls: https://github.com/HARBOR-Medical-AI/ChRIS-mise/blob/6759bff494ef42298c2be9a73a2ac0b8229d18e5/docs/domain-scripts.adoc[A Trusted Domain as a script].
 
 == The reason: a web page can run the same command
 
@@ -67,4 +67,4 @@ The architecture session checked the note on 2026-12-31 and changed the followin
 * The paragraph that ties the main reason to tenet 4 is new. The author then narrowed it: the note claims the tenet's direction and not that the interface is documented and versioned.
 * The limit about tenet 8 is new. It is the reviewer's point; the author supplied what stratus does and does not record, from its code at the commit named above and from a run.
 
-The review found nothing that contradicts a tenet or an open decision record. It did not run mise, so the statements about how the commands behave rest on the author's checks. The link is pinned to a commit on a branch that is not merged, and should be moved to the merge commit.
+The review found nothing that contradicts a tenet or an open decision record. It did not run mise, so the statements about how the commands behave rest on the author's checks. The link into the mise repository was first pinned to a commit on an unmerged branch; on 2027-01-01 it was moved to the merge commit `6759bff4` on that repository's main branch. The author's checks were made at `a28025bc`, as the opening says.
