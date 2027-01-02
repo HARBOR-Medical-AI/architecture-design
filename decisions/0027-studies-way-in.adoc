@@ -63,7 +63,7 @@ That the Orthanc viewers lose their route in porter is an inference of the `mise
 
 == Not settled
 
-*Whether studies may wait on a disk of porter's, and for how long.* This is the consequence of the design that was not in the option put to him.
+*Whether studies may wait on a disk of porter's, and for how long.* This is the consequence of the design that was not in the option put to him. The `mise` session reports that it then put the question to him on 2027-01-01, after explaining that porter would hold a series until all of it had arrived and remove its copy once CUBE had it: "May porter keep incoming studies on its disk until CUBE has them?" It reports his answer as: "Yes". That is relayed, and it covers that question only. He was not asked how long a series that never completes may stay, or whether that disk is encrypted.
 
 *Who may read a site's studies.* One group, `pacs_users`, reads all of them today. With several sites sending into one ChRIS, every reader sees every site's studies. The alternative is a group for each site. This is a choice about the providers' data.
 
