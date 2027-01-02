@@ -34,3 +34,7 @@ Two consequences follow.
 
 * The plugin signs in to Orthanc with a user name and password today. Behind porter it is to present a porter token instead, which also removes the Orthanc password from the parameters of the pipelines that run the plugin. This change is not built.
 * A sender that can speak only C-STORE, such as a scanner that pushes directly, is a later variant: a network load balancer on port 4242 restricted to that sender's addresses. It is never part of the base package.
+
+== Under review
+
+xref:{root}decisions/0027-studies-way-in.adoc[Record 0027], opened on 2027-01-01, asks whether the path inside the site changes: from porter to oxidicom without Orthanc, with studies read from the ChRIS backend. It is open. Until it is ruled on, this decision stands as written.
