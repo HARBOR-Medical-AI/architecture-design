@@ -1,0 +1,76 @@
+= 0027: How do studies from outside reach a site's ChRIS, and where are they read?
+ifndef::root[:root: ../]
+:status: open
+:opened: 2027-01-01
+:mise: https://github.com/HARBOR-Medical-AI/ChRIS-mise/blob/895e9f89946317841d1fac3c7f08ae2be19f234d
+:rr: {mise}/docs/reading-room.adoc
+:push: https://github.com/FNNDSC/pl-orthanc_push/blob/3361de9bf2c518ece32cd5ba036575c7d586d179
+
+Status: *{status}* since {opened}
+
+== Question
+
+xref:{root}decisions/0010-orthanc-ingress.adoc[Decision 0010] ruled that studies from outside reach a site's Orthanc over HTTPS through porter, and that Orthanc then passes them to ChRIS. Its question was how studies reach Orthanc. A design merged in the `mise` repository on 2027-01-01 takes Orthanc out of that path and out of reading. Does the way in now end at oxidicom, and are studies read from the ChRIS backend (CUBE) alone?
+
+This record is open. It was written by the session that keeps these records, from the merged design {rr}[(the reading room)] and from what the `mise` session relayed. Rudolph Pienaar's words below reached this record through that session and were not heard by its author. A ruling here would replace decision 0010 and withdraw parts of three others, so it is his to make in this record.
+
+== What decision 0010 rules, and what stays
+
+Decision 0010 has three parts. Studies come in over HTTPS only, through porter, with a token that porter issues. No DICOM port is opened to the internet, and a sender that can speak only the classic protocol is a later variant. Inside the site, Orthanc receives the upload and forwards each study to oxidicom, which registers it in CUBE.
+
+The design keeps the first two parts and changes the third.
+
+== What Rudolph Pienaar said, as relayed
+
+The `mise` session reports that it put an option to him on 2027-01-01 in these terms: an HTTPS upload at porter, a login for each site, porter handing each image to oxidicom over the classic protocol inside the cluster, and the ChRIS server staying private. It reports his answer as: "2. Sounds reasonable. We only used orthanc since we could push to it via dicomweb. Which then necessitated the ohif front end to dicomweb to orthanc".
+
+On reading, it reports his words when he opened the work: "Basically I want to cut out ohif and have that experience directly in Argus with niivue etc."
+
+On the order of work (the list of studies and opening one, then two studies side by side, then the way in, then the missing tools) it reports: "Seems reasonable".
+
+The design document says these three points were settled with him that day. This record does not mark them decided, because "sounds reasonable" was said of a sketch that has since changed in one respect he has not seen: porter now keeps studies on disk.
+
+== The proposal of the `mise` session
+
+All of this is proposed. None of the way in is built.
+
+*The path.* A site sends over HTTPS to porter with a token of its own. porter keeps what it receives until a series is complete, sends the series to oxidicom over one connection inside the site, and removes its copy once CUBE has the series. oxidicom files it under `SERVICES/PACS/<site>/` and registers it in CUBE {rr}#way-in[(the reading room, "The way in")].
+
+*Why porter keeps a series.* The sketch put to Rudolph had porter hand on each image as it came. The design found that this loses images: oxidicom registers a series when the connection that carried it closes, and CUBE refuses a series it already has. Sent one connection to an image, the first would register the series and the rest would be refused. So porter holds a series on disk until it is whole. Medical images then rest, for a time, in the one service that faces the internet. The design answers with a volume of its own inside the site, encrypted as the file store is, mounted by nothing else, with no route that reads an image back, and removal once CUBE has the series or after a set time.
+
+*The sender's identity.* A site's token is a local account at the receiving site's door, made by its operator under xref:{root}decisions/0007-site-local-accounts.adoc[decision 0007]. It says nothing about who the site is elsewhere, so it does not touch xref:{root}decisions/0003-identity-mint-authority.adoc[decision 0003]. porter sets the sender's DICOM name from the token, and that name decides the folder.
+
+*The fence around oxidicom.* oxidicom accepts any sender and has no TLS. A site's folder can therefore be trusted only as far as a network policy that lets porter reach oxidicom and nothing else, with a test that sends from another pod and must fail.
+
+*What a sender calls.* The store request of the DICOMweb standard, STOW-RS, is the contract. The upload of Orthanc's own interface is answered as well, for the plugin that sites already have ({push}/orthanc_push/orthanc_push.py[pl-orthanc_push]). The design notes that this plugin logs a failed upload and still ends well, so a site using it unchanged can lose images without knowing.
+
+*What a sender is told.* An upload's answer means received by porter, not present in ChRIS. A second call says where a study stands: receiving, sent on, in CUBE, or refused and why.
+
+*Reading.* Studies are read in ARGUS, the web interface of the mise stack, from CUBE's file interface. Orthanc and OHIF take no part. The command that lists studies is in an open pull request; the viewer and side-by-side reading are planned.
+
+== What a ruling would change elsewhere
+
+Nothing below has been changed. Each is listed so that the ruling can say which it withdraws.
+
+* Decision 0010: replaced as a whole, with its first two parts carried over.
+* xref:{root}decisions/0006-chris-profiles.adoc[Decision 0006]: the `complete` profile is defined as including Orthanc with its DICOMweb interface and its two viewers.
+* Decision 0007, third consequence: the Orthanc web interface and its viewers reached through a route in porter.
+* xref:{root}decisions/0012-porter-in-every-chris.adoc[Decision 0012]: the Orthanc viewers are in the list of what porter carries.
+* The data chapter, the identity chapter, the glossary entry for Orthanc, and the mechanics of MVP 0001, which each state the path through Orthanc.
+* The visualization narrative, which has a person at the Hub view a study held in a Spoke through DICOMweb. The design reads files and not DICOMweb, and does not claim to cover that case.
+
+That the Orthanc viewers lose their route in porter is an inference of the `mise` session from "cut out ohif". He has not said that the third consequence of decision 0007 or the list in decision 0012 is withdrawn.
+
+== Not settled
+
+*Whether studies may wait on a disk of porter's, and for how long.* This is the consequence of the design that was not in the option put to him.
+
+*Who may read a site's studies.* One group, `pacs_users`, reads all of them today. With several sites sending into one ChRIS, every reader sees every site's studies. The alternative is a group for each site. This is a choice about the providers' data.
+
+*Whether Orthanc stays in the `complete` profile.* Without it the service that queries a hospital's archive has nothing to query on a cluster, the deployment's own image test loses its path, and a site has no DICOMweb server until CUBE's serves images.
+
+*Whether the Orthanc viewers keep a route in porter* for an operator's use.
+
+*How a sender says a series is complete.* The design takes a call of porter's own, or the plugin's request to forward, or a quiet period. A sender slower than the quiet period has later images refused.
+
+*What a sender can rely on.* oxidicom has two known faults on this path: a connection that opens and sends nothing stops later storing, and a refused registration reaches no sender. The design works around both. Whether the way in waits for them to be fixed is not said.
