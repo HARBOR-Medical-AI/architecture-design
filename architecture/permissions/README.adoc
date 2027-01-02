@@ -1,0 +1,154 @@
+[[permissions-chapter]]
+= Permissions in ChRIS
+ifndef::root[:root: ../../]
+:status: Planning draft
+:institution: unassigned
+:lead: unassigned
+:rows: 4.4
+:cube: https://github.com/HARBOR-Medical-AI/ChRIS_ultron_backEnd/blob/d4978b146ee4b8a11fbd777ffd593f86a43e3185/chris_backend
+:cube-issue: https://github.com/HARBOR-Medical-AI/ChRIS_ultron_backEnd/issues
+:ref-posix-perm: (https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap04.html#tag_04_05[POSIX.1-2017, Base Definitions 4.5])
+:ref-posix-path: (https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap04.html#tag_04_13[POSIX.1-2017, Base Definitions 4.13])
+:ref-drf: (https://www.django-rest-framework.org/api-guide/permissions/[Django REST framework: permissions])
+:ref-ldap: (https://django-auth-ldap.readthedocs.io/en/latest/reference.html[django-auth-ldap reference])
+
+[horizontal]
+Chapter status:: {status}. A first draft, written by a software agent from the ChRIS backend source at one commit. Its storyboard, link:https://github.com/HARBOR-Medical-AI/architecture-design/blob/main/architecture/permissions/narrative.md[narrative.md], has not been approved, and no person has checked its claims.
+Lead institution:: {institution}
+Technical lead:: {lead}
+Related schedule sections:: {rows}
+
+[abstract]
+== Abstract
+
+ChRIS, the platform that runs containerized applications on medical images, presents its storage to a person as a POSIX file system would: there are users and groups, every object has an owner, each user has a home folder, one account may do anything, and access is granted as read or write. The mechanism underneath is different. ChRIS is a web interface over a database and an object store, and its programs are jobs and not processes of a user. This chapter sets out the permission model of the ChRIS backend as its source states it at one commit, rule by rule, and places each rule beside the corresponding rule of POSIX. The vocabulary is kept. Seven rules are changed: there is no search permission on folders, grants form a list and not three classes, inheritance is a copy made when a grant or an object is created, the owner of a folder keeps write access to what others place in it, "other" is split into the public and the signed-in, administration is divided between two kinds of account, and a running job holds its owner's token in place of a user identity. The source history records almost no reasons for these choices, so the reasons given here are inferences and are marked as such. Nothing has been run for this chapter. It reports a reading of the source and states the checks that would confirm it.
+
+== Introduction
+
+Other chapters of this architecture lean on the permission model of ChRIS without stating it. The identity chapter places a site's accounts and groups in ChRIS, and a ruling admits "a signed-in member of a named group" to a service (xref:{root}decisions/0007-site-local-accounts.adoc[decision 0007]). Another ruling has a site's policies shown and set at its ChRIS (xref:{root}decisions/0016-policy-surfaced-at-chris.adoc[decision 0016]). Each assumes that a group, a grant and an administrator mean something definite. This chapter says what they mean today.
+
+The model invites comparison with POSIX, because it borrows the words and because most people who will administer a ChRIS know Unix. POSIX decides access to a file from nine permission bits: read, write and execute or search, for each of three classes, which are the file's owner, the file's group, and everyone else. A process belongs to exactly one class for a given file. A process with appropriate privileges is granted read, write and search without regard to the bits {ref-posix-perm}. A file is reached by resolving its pathname one directory at a time, and each directory on the way is a file whose search permission is consulted {ref-posix-path}. Two things are assumed throughout: that there is a path to walk, and that whatever asks for access is a process with a user identity.
+
+ChRIS has neither. Its backend, called CUBE, is a web application built on Django. Folders, files and link files are rows in a database, the bytes are in an object store, and a request names an object by its identifier or its whole path. An application runs as a container started by a separate compute service. The permission model is what remains of POSIX after those two assumptions are removed, with additions that the removal made necessary.
+
+The contribution of this chapter is the model in one place: each rule with the file that states it, a table that sets it against POSIX, and the consequences for a person who administers a ChRIS with Unix habits. Everything under Methods describes what exists in the source at commit `d4978b1` of 2026-12-23. The chapter proposes nothing.
+
+== Methods
+
+=== The case followed
+
+One case is used throughout. A user, `ana`, holds results in the folder `home/ana/results`. She grants a second user, `ben`, write access to that folder. `ben` then uploads a file into it. The sections below say what each step consults and what it leaves behind. A figure of this case is planned and not yet drawn.
+
+=== What is kept from POSIX
+
+*Accounts.* A user has a name of 4 to 32 characters that contains no slash and no comma. The name cannot be changed after the account is made ({cube}/users/serializers.py[users/serializers.py]). It is also the name of the user's home folder, which is why it is fixed. Anyone may create an account through the interface unless the site sets `DISABLE_USER_ACCOUNT_CREATION`, and the interface offers no way to delete one ({cube}/users/views.py[users/views.py]).
+
+*A tree with homes.* On its first save an account receives `home/<name>`, with the folders `uploads` and `feeds` and two link files named `public` and `shared` ({cube}/users/models.py[users/models.py]). The top of the tree is fixed when the backend starts: the root, `home`, `SHARED`, `PUBLIC`, `PIPELINES` and `SERVICES`, all owned by the superuser ({cube}/core/apps.py[core/apps.py]; {cube}/core/models.py[core/models.py], `ChrisFolder.save`).
+
+*An owner, and groups.* Every folder, file and link file has exactly one owner. Groups are Django's groups. Two exist from the start: `all_users` and `pacs_users`, and every new account is placed in both ({cube}/users/models.py[users/models.py], `UserProxy.save`).
+
+*Links.* A link file holds a path, as a symbolic link does. Sharing a feed places a link to it in `SHARED`, and making one public places a link in `PUBLIC` ({cube}/core/models.py[core/models.py], `create_shared_link`, `create_public_link`).
+
+*Read and write, and who may grant.* A grant gives read (`r`) or write (`w`). Only an object's owner and the superuser may grant or withdraw access to it ({cube}/filebrowser/permissions.py[filebrowser/permissions.py]).
+
+=== The rule of access
+
+One function states who may read an object. A user may read a folder, a file or a link file when they own it, or are the superuser, or the object is public, or they hold any grant on it, directly or through a group ({cube}/core/models.py[core/models.py], `user_can_access_obj`). To change it they must own it, be the superuser, or hold a `w` grant ({cube}/filebrowser/permissions.py[filebrowser/permissions.py]). Because any grant satisfies the test for reading, write includes read.
+
+In the case, `ana`'s grant creates one row that joins `ben`, the folder `home/ana/results` and the letter `w`. Nothing else about `ben` is consulted when he later asks for that folder.
+
+=== What is changed
+
+Table 1 sets the two models side by side. The paragraphs after it take the changed rules in turn.
+
+.ChRIS and POSIX, rule by rule. ChRIS as read from the source at commit `d4978b1`. The POSIX column rests on the two cited sections for the rows on classes, kinds of access, reaching an object and the administrator; its rows on inheritance, on a file made in another's directory and on changing the owner are stated from general knowledge and still need their citations.
+[cols="2,3,3",options="header"]
+|===
+| Rule | POSIX | ChRIS
+
+| Who is asking
+| A process with a user id and group ids
+| The user of a web request. A running job is not a user.
+
+| Classes of grantee
+| Three: owner, one group, other
+| The owner, then any number of users and groups, each with its own grant
+
+| Kinds of access
+| Read, write, execute or search
+| Read, write. Write includes read.
+
+| Reaching an object
+| Search permission on every directory of the path
+| Decided on the object alone
+
+| Inheritance
+| None in the base model. A new file's mode comes from the creating process.
+| Copied downward when a grant is made, and from the nearest folder above when an object is made
+
+| A file made in another's directory
+| Belongs to its creator. The directory's owner controls the entry, not the content.
+| Belongs to its creator, and the folder's owner receives write on it
+
+| Everyone else
+| One class, "other"
+| Two: `public`, which includes people not signed in, and the group `all_users`
+
+| The administrator
+| Appropriate privileges, in practice one user
+| The account named `chris` for everything; the staff flag for groups, applications and compute resources
+
+| Changing the owner
+| `chown`
+| Not offered by the interface
+|===
+
+*No search permission.* Access is decided on the object and never on the folders above it. A file can therefore be readable to a person who cannot read the folder that holds it. POSIX would stop that person at the folder {ref-posix-path}. The source records no reason. The likely one is that nothing walks a path: a request names the object directly, so a rule about the folders above would have to be computed for every request and every row of every list. Nothing in ChRIS is executed in place either, which leaves the third bit without a use.
+
+*A list of grants.* An object carries any number of grants to users and to groups, one per grantee, each `r` or `w` ({cube}/core/models.py[core/models.py], `FolderUserPermission`, `FolderGroupPermission` and their counterparts for files and link files). There is no owning group. This is the shape of an access control list and not of mode bits. It has no entry that denies.
+
+*Inheritance by copy.* When `ana` grants `ben` write on `home/ana/results`, the backend writes the same grant on every folder, file and link file beneath it at that moment, replacing any grant `ben` already had on them ({cube}/core/models.py[core/models.py], `FolderUserPermission.save`). When the grant is withdrawn, only grants beneath that are equal to it are removed. When `ben` uploads a file, the new object copies the public flag and the grants of the nearest existing folder above it ({cube}/userfiles/serializers.py[userfiles/serializers.py], `create`; {cube}/filebrowser/serializers.py[filebrowser/serializers.py], `create`). The tree thus stores what POSIX would compute, and a check is one lookup. Two consequences follow. A narrower grant made lower in a tree is overwritten by a later grant made above it. And the stored grants are a record of past acts: the source examined does not show them being derived again when an object moves, and what a move does to them was not established.
+
+*The folder's owner keeps control.* The file `ben` uploads belongs to `ben`. Because he is not the owner of the folder it went into, the backend also grants that folder's owner, `ana`, write on it (the same `create` functions). In POSIX the file would be `ben`'s alone (a statement that still needs its citation). The ChRIS rule keeps a shared folder under the hand of the person who shared it.
+
+*Two kinds of everyone.* The public flag lets anyone read an object, including a request with no user ({cube}/filebrowser/services.py[filebrowser/services.py]). The group `all_users` is everyone who has signed in. The top-level folders use both: the root, `PUBLIC` and `PIPELINES` are public, and `home`, `SHARED` and `SERVICES` are granted to `all_users` for reading ({cube}/core/apps.py[core/apps.py]). POSIX has one "other" because it has no one who is not a user.
+
+*Two administrators.* The superuser is tested by name. The permission classes compare the user's name with the string `chris` and do not consult Django's superuser flag ({cube}/core/permissions.py[core/permissions.py] and the `permissions.py` of each application). Separately, an account with the staff flag may create and delete groups, change their membership, and register and remove applications and compute resources, because those views use the framework's `IsAdminUser`, which admits a user whose `is_staff` is true ({cube}/users/permissions.py[users/permissions.py]; {cube}/plugins/admin.py[plugins/admin.py]; {ref-drf}). The staff flag gives nothing over another person's files or feeds. The flag is read-only in the interface ({cube}/users/serializers.py[users/serializers.py]). POSIX has one privileged identity for both kinds of work.
+
+*Jobs are not users.* When a person starts an application, each path among its parameters is checked against that person by the rule of access ({cube}/plugininstances/serializers.py[plugininstances/serializers.py], `validate_paths`), and the check is made again where link files are followed ({cube}/plugininstances/services/assembly.py[services/assembly.py]). The container that then runs is started by the compute service and has no ChRIS identity at the level of files. It is given its owner's token for the web interface ({cube}/plugininstances/services/pluginjobs.py[services/pluginjobs.py]), so through that interface it can do whatever its owner can. A proposal to give it a narrower token that expires is open ({cube-issue}/742[issue 742]). In POSIX the access of a process is decided for each request it makes {ref-posix-perm}.
+
+=== Objects that are not files
+
+The same words are applied to four other kinds of object, each with its own rule.
+
+A _feed_ is a tree of runs with an output folder under its owner's home. A feed is shared with a user or a group, or it is not: there is no read-only share. Sharing a feed grants write on its folder, and a person it is shared with may change the feed ({cube}/feeds/models.py[feeds/models.py]; {cube}/feeds/permissions.py[feeds/permissions.py]). The two records are linked in one direction only. A grant made on the feed's folder does not share the feed.
+
+A _pipeline_ can be read by anyone unless it is locked. While it is locked only its owner and the superuser can see it ({cube}/pipelines/permissions.py[pipelines/permissions.py]).
+
+Files received from a hospital's image archive are kept under `SERVICES/PACS`. Members of `pacs_users` may read them, and only the superuser may register them ({cube}/pacsfiles/permissions.py[pacsfiles/permissions.py]). Since every new account joins `pacs_users`, the group is one an administrator removes people from.
+
+A _run_ of an application can be changed by its owner and the superuser, and read by those who can read its feed ({cube}/plugininstances/permissions.py[plugininstances/permissions.py]).
+
+=== Identity from a directory
+
+A site may have CUBE authenticate against an LDAP directory. An account is then created at a person's first sign-in, the staff flag follows membership of a directory group, and the person's groups are set to match the directory's at each sign-in, except for the groups the site lists, which by default is `all_users` alone ({cube}/config/settings/production.py[production settings]; {ref-ldap}). By that default `pacs_users` is not excepted. It follows, as an inference from the settings and not a tested result, that at such a site a person reads archive files only if the directory has a group of that name with them in it.
+
+== Results
+
+Nothing was run for this chapter. Every statement under Methods is a reading of the source at one commit, and a reading can be wrong about behavior.
+
+The planned check is the case itself, played on a running ChRIS: `ana` makes the folder, grants `ben` write, `ben` uploads, and each row of Table 1 is turned into a request whose answer is recorded. The same session is to establish what the chapter could not: what a move does to copied grants, and which objects are removed with an account, a group, an application or a compute resource.
+
+== Discussion
+
+*What a Unix administrator will get wrong.* Closing a folder does not close what is in it, since nothing consults the folder on the way to a file. Withdrawing a grant on a folder does not return the tree beneath to its earlier state, since only equal grants are removed and earlier narrower ones were already overwritten. Sharing a feed is sharing with write. Staff is not root. Every new person can read the archive files until someone removes them from `pacs_users`.
+
+*What the model cannot express.* HARBOR will ask several things of it that it has no place for today: a grant that expires, a grant that depends on the site a study came from, an entry that denies, and a record of who granted what and when. The first and last bear on the proposed tenets on provider control and on records. Whether they belong in this model or in a layer above it is not decided, and no decision record has been opened.
+
+*The token in the job.* The rule of access is enforced at the web interface, and a running job holds a token that passes it as its owner. The model's guarantee at run time is therefore that of its owner's whole account and not of the inputs that were checked. The security chapter should take this up.
+
+*Why.* The history of the source gives dates for these rules and almost no reasons. The reasons in this chapter are inferences from the structure of the system. They should be confirmed or replaced by the people who made the choices.
+
+== Conclusion
+
+ChRIS keeps the nouns of POSIX: user, group, owner, home, read and write. Its mechanism is a list of grants held on each object, copied down the tree when it is made, and checked at a web interface against the person who asks. Where a job runs, it carries a token in place of an identity. An administrator is better served by reading the model as an access control list with Unix names than as Unix.

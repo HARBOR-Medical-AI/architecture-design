@@ -62,6 +62,11 @@ All chapters are planning drafts. They are not equally far along, and the table 
 | Questions, with a site's own accounts decided.
 | 0003 (open), 0007, 0012, 0022, 0023
 
+| xref:permissions/README.adoc#permissions-chapter[Permissions in ChRIS]
+| What may a user, a group and an administrator do in a ChRIS today, and how does that differ from POSIX?
+| A first draft from the source of the ChRIS backend. Its link:https://github.com/HARBOR-Medical-AI/architecture-design/blob/main/architecture/permissions/narrative.md[narrative] awaits approval, and nothing has been run.
+| 0007, 0016
+
 | xref:security/README.adoc#security-chapter[Security]
 | What protects medical data, and who may act on a site?
 | Questions. A link:https://github.com/HARBOR-Medical-AI/architecture-design/blob/main/architecture/security/narrative.md[narrative] is drafted and awaits approval.
@@ -126,6 +131,8 @@ include::deployment/README.adoc[leveloffset=+1]
 include::data/README.adoc[leveloffset=+1]
 
 include::identity/README.adoc[leveloffset=+1]
+
+include::permissions/README.adoc[leveloffset=+1]
 
 include::security/README.adoc[leveloffset=+1]
 
