@@ -36,7 +36,7 @@ Object: a folder, a file or a link file in ChRIS's storage tree. Owner: the one 
 
 9. No search bit. Access is decided on the object alone, never on the folders above it. Why: an object is addressed by its whole path in one request; nothing walks the path. Source: core/models.py `user_can_access_obj`.
 10. Grants are a list, not three classes. Any number of users and groups, each with `r` or `w`; `w` includes `r`. Closer to an access control list than to mode bits.
-11. Inheritance is a copy, made once. A grant on a folder is written to every object under it at that moment; a new object copies the grants of the nearest folder above it when it is made. A check is then one lookup. Cost: the tree stores what POSIX computes.
+11. Inheritance is a copy, made once. A grant on a folder is written to every object under it at that moment; a new object copies the grants of the nearest folder above it when it is made. A check is then one lookup. Cost: the tree stores what POSIX computes. A move copies nothing and drops nothing. Source: core/models.py `_move_rows`.
 12. The folder's owner keeps write on what others put in it. POSIX gives the file to its creator.
 13. "Other" is two things: `public`, which includes people not signed in, and the group `all_users`, which is everyone signed in.
 14. Two administrators, not one. `chris`, tested by name, may do anything to anything. Staff may manage groups and register applications and compute resources, and gain nothing over other people's files.
@@ -55,7 +55,7 @@ Object: a folder, a file or a link file in ChRIS's storage tree. Owner: the one 
 
 19. What an administrator should expect that POSIX would not: hiding a folder does not hide what is in it; a revoked folder grant removes only matching grants below; a share of a feed is a share with write.
 20. What the model cannot say today, and HARBOR will ask of it: a grant that expires, a grant per site of origin, a denial, a record of who granted what.
-21. Open: why each departure was made. The CUBE session found almost no reason recorded in the history; the reasons the chapter gives are inferences and are marked so. Also open: what a move does to grants.
+21. Open: why each departure was made. The CUBE session found almost no reason recorded in the history; the reasons the chapter gives are inferences and are marked so.
 
 ### Conclusion
 
